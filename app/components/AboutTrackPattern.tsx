@@ -3,44 +3,95 @@
 import { useScroll, motion } from "framer-motion";
 import React, { useEffect, useRef, useState } from "react";
 
+// M145 0.5 — the path's first point, until getPointAtLength can measure it.
+const PATH_START = { x: 145, y: 0.5 };
+
+/**
+ * Progress along the timeline path.
+ *
+ * The original offset was ["start center", "end center"]: 0 when the path's
+ * top hits the viewport center, 1 when its bottom does. On a tall window the
+ * path already starts above that center at scroll 0, so the 0-progress scroll
+ * position is negative and unreachable. The dot then rests partway down the
+ * path (just past the first curve) no matter how far you scroll back up.
+ *
+ * Anchor the start of the range at scroll 0 when that center boundary is
+ * above the page. When the boundary is still below the fold, keep it, so the
+ * dot still waits at the start until the path reaches the center.
+ */
+function trackScrollProgress({
+  scrollY,
+  docTop,
+  height,
+  viewportHeight,
+}: {
+  scrollY: number;
+  docTop: number;
+  height: number;
+  viewportHeight: number;
+}) {
+  if (height <= 0 || viewportHeight <= 0) return 0;
+
+  const naturalStart = docTop - viewportHeight / 2;
+  const naturalEnd = docTop + height - viewportHeight / 2;
+  const start = Math.max(0, naturalStart);
+  const range = naturalEnd - start;
+  if (range <= 0) return 0;
+
+  return Math.min(1, Math.max(0, (scrollY - start) / range));
+}
+
 export function AboutTrackPattern() {
   const containerRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
-  const verticalPathRef = useRef<SVGPathElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start center", "end center"],
-  });
-
-  const [pathLength, setPathLength] = useState(0);
-  const [position, setPosition] = useState({ x: 145, y: 0 });
+  const pathLengthRef = useRef(0);
+  const [position, setPosition] = useState(PATH_START);
+  const { scrollY } = useScroll();
 
   useEffect(() => {
-    if (!pathRef.current && !verticalPathRef.current) return;
-    const length =
-      pathRef.current?.getTotalLength() ||
-      verticalPathRef.current?.getTotalLength() ||
-      0;
-    setPathLength(length);
-  }, []);
+    const update = () => {
+      const container = containerRef.current;
+      const path = pathRef.current;
+      if (!container || !path) return;
 
-  useEffect(() => {
-    if ((!pathRef.current && !verticalPathRef.current) || !pathLength) return;
+      const rect = container.getBoundingClientRect();
+      // The track SVG is display:none below the lg breakpoint.
+      if (rect.height <= 0) return;
 
-    return scrollYProgress.on("change", (latest) => {
-      const clampedProgress = Math.max(0, Math.min(latest, 1));
-      if (latest > 0) {
-        // Get the active path based on screen size
-        const activePath =
-          window.innerWidth >= 1024 ? pathRef.current : verticalPathRef.current;
-        if (!activePath) return;
-
-        const point = activePath.getPointAtLength(pathLength * clampedProgress);
-        setPosition({ x: point.x, y: point.y });
+      if (pathLengthRef.current <= 0) {
+        pathLengthRef.current = path.getTotalLength();
       }
-    });
-  }, [pathLength, scrollYProgress]);
+      const pathLength = pathLengthRef.current;
+      if (pathLength <= 0) return;
+
+      const progress = trackScrollProgress({
+        scrollY: window.scrollY,
+        docTop: rect.top + window.scrollY,
+        height: rect.height,
+        viewportHeight: window.innerHeight,
+      });
+      const point = path.getPointAtLength(pathLength * progress);
+      setPosition((current) =>
+        current.x === point.x && current.y === point.y
+          ? current
+          : { x: point.x, y: point.y },
+      );
+    };
+
+    update();
+    const unsubscribe = scrollY.on("change", update);
+    window.addEventListener("resize", update);
+    // Content above the path (photos, type) can change its document offset
+    // without a window resize or a scroll.
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener("resize", update);
+      observer.disconnect();
+    };
+  }, [scrollY]);
 
   return (
     <div ref={containerRef}>
