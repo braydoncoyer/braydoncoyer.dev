@@ -20,7 +20,10 @@ export function SpeakingBento() {
         <span className="absolute bottom-16 left-1/2 z-20 -translate-x-1/2">
           <AudioIndicator isHovered={isHovered} />
         </span>
-        <div className="flex justify-around">
+        {/* The fade below is painted after this row. Without a z-index,
+            only the center portrait (z-20) escaped it and the side photos
+            rendered under the white gradient as if they had failed to load. */}
+        <div className="relative z-10 flex justify-around">
           <motion.span
             className="mt-16"
             initial={{ y: 0 }}
