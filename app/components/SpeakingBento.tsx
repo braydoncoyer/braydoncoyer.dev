@@ -20,7 +20,8 @@ export function SpeakingBento() {
         <span className="absolute bottom-16 left-1/2 z-20 -translate-x-1/2">
           <AudioIndicator isHovered={isHovered} />
         </span>
-        <div className="flex justify-around">
+        {/* Above the white fade so the side portraits stay as solid as the center one. */}
+        <div className="relative z-10 flex justify-around">
           <motion.span
             className="mt-16"
             initial={{ y: 0 }}
@@ -252,8 +253,11 @@ function AudioIndicator({ isHovered }: { isHovered: boolean }) {
 }
 
 function PrimaryPhoto() {
+  // inline-block, not inline: WebKit ignores an inline relative span as the
+  // containing block. left/top then compute to 0 and the preflight
+  // img { max-width: 100% } collapses the photo to 0px wide.
   return (
-    <span className="relative">
+    <span className="relative inline-block">
       <svg
         width="117"
         height="116"
@@ -323,8 +327,9 @@ function PrimaryPhoto() {
 }
 
 function SecondaryPhoto({ imgSrc }: { imgSrc: string }) {
+  // Same inline-block containing block as PrimaryPhoto. See that comment.
   return (
-    <span className="relative">
+    <span className="relative inline-block">
       <svg
         width="76"
         height="76"
