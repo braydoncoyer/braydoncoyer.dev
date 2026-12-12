@@ -20,9 +20,7 @@ export function SpeakingBento() {
         <span className="absolute bottom-16 left-1/2 z-20 -translate-x-1/2">
           <AudioIndicator isHovered={isHovered} />
         </span>
-        {/* The fade below is painted after this row. Without a z-index,
-            only the center portrait (z-20) escaped it and the side photos
-            rendered under the white gradient as if they had failed to load. */}
+        {/* Above the white fade so the side portraits stay as solid as the center one. */}
         <div className="relative z-10 flex justify-around">
           <motion.span
             className="mt-16"
@@ -255,8 +253,11 @@ function AudioIndicator({ isHovered }: { isHovered: boolean }) {
 }
 
 function PrimaryPhoto() {
+  // inline-block, not inline: WebKit ignores an inline relative span as the
+  // containing block. left/top then compute to 0 and the preflight
+  // img { max-width: 100% } collapses the photo to 0px wide.
   return (
-    <span className="relative">
+    <span className="relative inline-block">
       <svg
         width="117"
         height="116"
@@ -326,8 +327,9 @@ function PrimaryPhoto() {
 }
 
 function SecondaryPhoto({ imgSrc }: { imgSrc: string }) {
+  // Same inline-block containing block as PrimaryPhoto. See that comment.
   return (
-    <span className="relative">
+    <span className="relative inline-block">
       <svg
         width="76"
         height="76"
