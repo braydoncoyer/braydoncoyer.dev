@@ -6,7 +6,6 @@ import { type CurrentlyPlaying } from "app/db/spotify";
 import Link from "next/link";
 import { BentoCard } from "./BentoCard";
 import { CirclePattern } from "./SpeakingBento";
-import { getCurrentlyPlaying } from "@/app/db/actions";
 
 const favorite: CurrentlyPlaying = {
   artist: "Bear McCreary",
@@ -20,10 +19,18 @@ const favorite: CurrentlyPlaying = {
   isPlaying: false,
 };
 
+async function fetchCurrentlyPlaying(
+  url: string,
+): Promise<CurrentlyPlaying | null> {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Now playing failed (${response.status})`);
+  return response.json();
+}
+
 export function CurrentlyPlayingBento() {
   const { data: playing, isLoading } = useSWR(
-    "currently-playing",
-    getCurrentlyPlaying,
+    "/api/now-playing",
+    fetchCurrentlyPlaying,
     {
       revalidateOnFocus: true,
       refreshInterval: 60000,
