@@ -1,7 +1,6 @@
 "use server";
 
 import { createSupabaseAdminClient } from "../lib/supabase/server";
-import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { v4 as uuidv4 } from "uuid";
 import { type CurrentlyPlaying, getCurrentlyPlaying as getSpotifyCurrentlyPlaying } from "./spotify";
@@ -205,8 +204,6 @@ export async function toggleReaction(slug: string, reactionType: ReactionType) {
       httpOnly: true,
       sameSite: 'lax'
     });
-    
-    revalidatePath(`/blog/${slug}`);
     
     return { 
       success: true, 
