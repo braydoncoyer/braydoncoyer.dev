@@ -4,6 +4,7 @@ import Navbar from "app/components/Navbar";
 import { siteMetadata } from "app/data/siteMetadata";
 import { Footer } from "./components/Footer";
 import { BgGradient } from "./components/BgGradient";
+import { InSiteNavigationMarker } from "./components/InSiteNavigationMarker";
 import { cx } from "./lib/utils";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
@@ -55,6 +56,7 @@ export default function RootLayout({
             "relative flex flex-1 flex-col overflow-x-hidden border-x border-border-primary/50",
           )}
         >
+          <InSiteNavigationMarker />
           <Navbar />
           <div className="grid flex-1 grid-cols-1 lg:grid-cols-[32px_1fr_32px]">
             <div className="hidden w-full border-r border-border-primary opacity-75 [background-image:linear-gradient(45deg,theme(colors.border-primary)_12.50%,transparent_12.50%,transparent_50%,theme(colors.border-primary)_50%,theme(colors.border-primary)_62.50%,transparent_62.50%,transparent_100%)] [background-size:5px_5px] lg:block"></div>
