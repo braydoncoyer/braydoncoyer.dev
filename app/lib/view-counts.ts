@@ -2,7 +2,8 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createSupabaseAdminClient } from "./supabase/server";
 
-// PostgREST returns at most 1000 rows per request by default.
+// Supabase caps the rows per request (1000 by default, configurable), so keep
+// reading until the reported total is reached.
 const PAGE_SIZE = 1000;
 const TIMEOUT_MS = 3000;
 
@@ -12,18 +13,20 @@ async function fetchViewCounts() {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   const counts: Record<string, number> = {};
 
-  for (let from = 0; ; from += PAGE_SIZE) {
-    const { data, error } = await supabase
+  let loaded = 0;
+  while (true) {
+    const { data, count, error } = await supabase
       .from("article_views")
-      .select("slug, view_count")
+      .select("slug, view_count", { count: "exact" })
       .order("slug")
-      .range(from, from + PAGE_SIZE - 1)
+      .range(loaded, loaded + PAGE_SIZE - 1)
       .abortSignal(signal);
 
     if (error) throw new Error(`Failed to load view counts: ${error.message}`);
 
     for (const row of data) counts[row.slug] = row.view_count;
-    if (data.length < PAGE_SIZE) return counts;
+    loaded += data.length;
+    if (data.length === 0 || loaded >= (count ?? 0)) return counts;
   }
 }
 
