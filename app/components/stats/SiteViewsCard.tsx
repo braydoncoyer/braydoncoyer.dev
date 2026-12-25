@@ -160,8 +160,10 @@ function RisingWave({ isHovered, delay, shouldReduceAnimations }: { isHovered: b
             y: isHovered ? -3 : 0,
           }}
           transition={{
-            opacity: { duration: 1, repeat: Infinity },
-            scale: { duration: 1, repeat: Infinity },
+            // Repeat only while hovered, or the ring keeps animating after the
+            // pointer leaves.
+            opacity: { duration: 1, repeat: isHovered ? Infinity : 0 },
+            scale: { duration: 1, repeat: isHovered ? Infinity : 0 },
             y: { duration: 0.3 }
           }}
         />
