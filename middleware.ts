@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
+import { withTimeout } from "@/app/lib/with-timeout";
 import { NextResponse, type NextRequest } from "next/server";
 import { siteMetadata } from "@/app/data/siteMetadata";
-import { withTimeout } from "@/app/lib/with-timeout";
 
 // URLs that should return 410 Gone (crawler errors, never existed)
 const GONE_URLS = [
