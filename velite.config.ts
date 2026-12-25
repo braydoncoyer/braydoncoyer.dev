@@ -1,5 +1,7 @@
 import { defineConfig, defineCollection, s } from "velite";
 import rehypeRaw from "rehype-raw";
+import path from "path";
+import sharp from "sharp";
 import {
   TocHeading,
   extractHeadingsFromMdx,
@@ -9,6 +11,32 @@ const computedFields = <T extends { slug: string }>(data: T) => ({
   ...data,
   slugAsParams: data.slug.split("/").slice(1).join("/"),
 });
+
+// Adds the real size to our own images in articles, so the page can keep the
+// right space for them before they load.
+const remarkImageSize = () => async (tree: any) => {
+  const images: any[] = [];
+  const collect = (node: any) => {
+    if (node.type === "image" && /^\/(blog|article-images)\//.test(node.url)) {
+      images.push(node);
+    }
+    node.children?.forEach(collect);
+  };
+  collect(tree);
+
+  await Promise.all(
+    images.map(async (node) => {
+      try {
+        const file = path.join("public", decodeURI(node.url));
+        const { width, height } = await sharp(file).metadata();
+        node.data = { ...node.data, hProperties: { width, height } };
+      } catch {
+        // An error here would leave the whole article out of the site.
+        console.warn(`No size for ${node.url}: is the file in public/?`);
+      }
+    }),
+  );
+};
 
 export const posts = defineCollection({
   name: "Blog", // collection type name
@@ -71,6 +99,6 @@ export default defineConfig({
     rehypePlugins: [
       [rehypeRaw, { passThrough: ['mdxJsxFlowElement', 'mdxJsxTextElement'] }]
     ],
-    remarkPlugins: [],
+    remarkPlugins: [remarkImageSize],
   },
 });

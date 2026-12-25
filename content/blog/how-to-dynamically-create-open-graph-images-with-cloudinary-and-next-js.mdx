@@ -12,7 +12,7 @@ I [revamped my blogfolio](https://braydoncoyer.dev/blog/introducing-my-new-blogf
 
 I'm extremely happy with the result - now when I share my articles online, my Open Graph images look something like this:
 
-![Open Graph image contains article title, author, domain and article banner as an image underlay aligned on the right](https://res.cloudinary.com/braydoncoyer/image/upload/v1640022889/dynamic_og_images_preview_ovwxw9.png)
+![Open Graph image contains article title, author, domain and article banner as an image underlay aligned on the right](/article-images/how-to-dynamically-create-open-graph-images-with-cloudinary-and-next-js/1.webp)
 
 In this article, I'll show you how to leverage the powerful Cloudinary API to create dynamic Open Graph images and banners for your website or blog.
 
@@ -48,11 +48,11 @@ The Twitter card images shown in the feed are a 1.91:1 ratio. **If you're creati
 
 As an example, here is a preview of the template I created for my blog. It contains the basic layout, a transparent section on the right-hand side for the article banner to be used as an underlay, and most importantly, contains the text that will remain constant for each social sharing image we create.
 
-![For the purpose of this preview, I’ve included a visual transparent section of the template. When you export to png, this will not be visible.](https://res.cloudinary.com/braydoncoyer/image/upload/v1640023518/dynamic_og_template_preview_tjknx7.png)
+![For the purpose of this preview, I’ve included a visual transparent section of the template. When you export to png, this will not be visible.](/article-images/how-to-dynamically-create-open-graph-images-with-cloudinary-and-next-js/2.webp)
 
 Once you've found or created a template, upload the image to Cloudinary under the Media Library.
 
-![](https://res.cloudinary.com/braydoncoyer/image/upload/v1640023795/dynamic_og_upload_cloudinary_vzpacl.png)
+![](/article-images/how-to-dynamically-create-open-graph-images-with-cloudinary-and-next-js/3.webp)
 
 ### Add Article images to Cloudinary
 
@@ -308,7 +308,7 @@ return (
 
 Once everything is hooked up and configured appropriately, you should be able to run your Next.js project ( `npm run dev` ) and see the `meta` tags on the DOM under the `head` element.
 
-![](https://res.cloudinary.com/braydoncoyer/image/upload/v1640024175/dynamic_og_constructued_url_ls7uma.png)
+![](/article-images/how-to-dynamically-create-open-graph-images-with-cloudinary-and-next-js/4.webp)
 
 Look for the `og:image` tag, copy the URL and paste it in a new tab. If everything works, you should see your new dynamic Open Graph image that will appear on social media outlets!
 
@@ -316,7 +316,7 @@ Look for the `og:image` tag, copy the URL and paste it in a new tab. If everythi
 
 Once your application is published, grab the full article slug and paste it into the textbox on [socialsharepreview.com](http://socialsharepreview.com) - a tool that validates that your meta tags are correctly configured for the web.
 
-![](https://res.cloudinary.com/braydoncoyer/image/upload/v1640024270/dynamic_og_check_preview_lkzcxh.png)
+![](/article-images/how-to-dynamically-create-open-graph-images-with-cloudinary-and-next-js/5.webp)
 
 ## Conclusion
 
