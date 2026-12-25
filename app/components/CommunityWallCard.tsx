@@ -9,6 +9,21 @@ type CommunityWallCardProps = {
   className?: string;
 };
 
+// Three times the 32px avatar slot, so it stays sharp on 3x screens.
+const AVATAR_PIXELS = 96;
+
+/** Asks GitHub for a small avatar. Any other URL is returned unchanged. */
+function getAvatarSrc(src: string) {
+  try {
+    const url = new URL(src);
+    if (url.hostname !== "avatars.githubusercontent.com") return src;
+    url.searchParams.set("s", String(AVATAR_PIXELS));
+    return url.href;
+  } catch {
+    return src;
+  }
+}
+
 export function CommunityWallCard({
   patternIndex,
   message = "",
@@ -34,7 +49,7 @@ export function CommunityWallCard({
       </div>
       <div className="flex w-full items-center space-x-2">
         <img
-          src={profilePicture}
+          src={getAvatarSrc(profilePicture)}
           className="p2 h-8 w-8 flex-shrink-0 rounded-full border-2 border-transparent ring-1 ring-slate-300"
           alt={`${author}'s avatar`}
         />

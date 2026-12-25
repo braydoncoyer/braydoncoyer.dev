@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { MDXContent } from "@/app/components/mdx";
 import { NewsletterSignUp } from "@/app/components/NewsletterSignUp";
 import { fetchAndSortChangelogPosts } from "@/app/lib/utils";
@@ -10,6 +11,10 @@ export const metadata = pageMetadata({
     "What's new and exciting on braydoncoyer.dev, one update at a time.",
   path: "/changelog",
 });
+
+// Width of the image column at each breakpoint, so phones get small files.
+const IMAGE_SIZES =
+  "(min-width: 1280px) 879px, (min-width: 768px) calc(75vw - 51px), calc(100vw - 58px)";
 
 export default async function ChangelogPage() {
   const allChangelogItems = await fetchAndSortChangelogPosts();
@@ -27,7 +32,7 @@ export default async function ChangelogPage() {
       <ul className="flex flex-col">
         {allChangelogItems.length > 0 ? (
           <>
-            {allChangelogItems.map((post) => {
+            {allChangelogItems.map((post, index) => {
               return (
                 <li key={post.slug}>
                   <div
@@ -66,10 +71,14 @@ export default async function ChangelogPage() {
                         {post.title}
                       </h2>
                       {post.imageName ? (
-                        <img
-                          className="drama-shadow mb-12 aspect-video rounded-xl object-cover"
+                        <Image
+                          className="drama-shadow mb-12 aspect-video h-auto w-full rounded-xl object-cover"
                           src={`/${post.imageName}`}
                           alt=""
+                          width={1600}
+                          height={900}
+                          sizes={IMAGE_SIZES}
+                          priority={index === 0}
                         />
                       ) : null}
                       <MDXContent code={post.code} />
