@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CommunityWallModal } from "@/app/components/CommunityWallModal";
-import createSupabaseServerClient from "@/app/lib/supabase/server";
+import { getCommunityWallMessages } from "@/app/lib/communityWall/messages";
 import { InfiniteCanvas } from "@/app/components/InfiniteCanvas";
 import { CommunityWallCard } from "@/app/components/CommunityWallCard";
 import { GridWrapper } from "../components/GridWrapper";
@@ -18,17 +18,17 @@ type SearchParamProps = {
   searchParams: Promise<{ show: string }>;
 };
 
+function MessagesUnavailable() {
+  return (
+    <p className="text-center text-text-secondary">
+      The messages can&apos;t be loaded right now. Please try again in a moment.
+    </p>
+  );
+}
+
 export default async function Page({ searchParams }: SearchParamProps) {
-  const supabase = await createSupabaseServerClient();
-
-  const { data: messages } = await supabase
-    .from("messages")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  console.log(messages);
-
   const show = (await searchParams).show === "true";
+  const messages = await getCommunityWallMessages();
 
   return (
     <>
@@ -64,6 +64,7 @@ export default async function Page({ searchParams }: SearchParamProps) {
       <div className="block min-h-screen md:hidden">
         {/* Messages Grid with extra bottom padding */}
         <div className="flex flex-wrap justify-center gap-12 p-6 pb-40">
+          {messages === null && <MessagesUnavailable />}
           {messages?.map((message) => (
             <CommunityWallCard
               key={message.id}
@@ -106,7 +107,13 @@ export default async function Page({ searchParams }: SearchParamProps) {
 
       {/* Desktop: Infinite Canvas */}
       <GridWrapper className="hidden md:block">
-        <InfiniteCanvas messages={messages || []} />
+        {messages ? (
+          <InfiniteCanvas messages={messages} />
+        ) : (
+          <div className="flex h-[600px] items-center justify-center">
+            <MessagesUnavailable />
+          </div>
+        )}
       </GridWrapper>
     </>
   );

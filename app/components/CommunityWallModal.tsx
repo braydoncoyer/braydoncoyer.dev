@@ -1,5 +1,8 @@
+import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { COMMUNITY_WALL_TAG } from "../lib/communityWall/messages";
 import createSupabaseServerClient from "../lib/supabase/server";
+import { withTimeout } from "../lib/with-timeout";
 import { CreateCommunityNoteBuilder } from "./CreateCommunityNoteBuilder";
 import { SignInWithGitHub } from "./SignInWithGitHub";
 
@@ -30,15 +33,16 @@ async function handleCreateCommunityNote(formData: FormData) {
   const { error } = await supabase.from("messages").insert(newNote).select();
 
   if (!error) {
+    // Drop the cached messages first, so the redirect shows the new note.
+    revalidateTag(COMMUNITY_WALL_TAG);
     redirect("/community-wall");
   }
 }
 
 export async function CommunityWallModal() {
   const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const result = await withTimeout(supabase.auth.getUser(), 3000);
+  const user = result?.data.user;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/70">
