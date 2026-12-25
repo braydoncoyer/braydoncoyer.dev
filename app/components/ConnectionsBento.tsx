@@ -1,5 +1,6 @@
 "use client";
 
+import { OptimizedImage } from "./OptimizedImage";
 import { BentoCard } from "./BentoCard";
 import { motion, useAnimation } from "framer-motion";
 import clsx from "clsx";
@@ -95,9 +96,11 @@ export function ConnectionsBento({
                   </filter>
                 </defs>
               </svg>
-              <img
+              <OptimizedImage
                 className="absolute left-1/2 top-1/2 h-[100px] w-[100px] -translate-x-1/2 -translate-y-1/2 transform rounded-full"
                 src="/braydon_headshot_3.jpg"
+                width={100}
+                height={100}
                 alt=""
               />
             </div>
@@ -160,9 +163,11 @@ export function ConnectionsBento({
               sizeClass="w-10 h-10"
               className="absolute left-4 top-6 md:left-24"
             >
-              <img
+              <OptimizedImage
                 className="rounded-full"
                 src="/shashi_lo.jpg"
+                width={64}
+                height={64}
                 alt="Connection"
               />
             </ConnectionCircle>
@@ -170,9 +175,11 @@ export function ConnectionsBento({
               sizeClass="w-12 h-12"
               className="absolute bottom-20 left-14 md:left-52"
             >
-              <img
+              <OptimizedImage
                 className="rounded-full"
                 src="/amy_dutton.jpg"
+                width={64}
+                height={64}
                 alt="Connection"
               />
             </ConnectionCircle>
@@ -180,9 +187,11 @@ export function ConnectionsBento({
               sizeClass="w-14 h-14"
               className="absolute right-16 top-4 md:right-52"
             >
-              <img
+              <OptimizedImage
                 className="rounded-full"
                 src="/james_q_quick.jpg"
+                width={64}
+                height={64}
                 alt="Connection"
               />
             </ConnectionCircle>
@@ -190,9 +199,11 @@ export function ConnectionsBento({
               sizeClass="w-11 h-11"
               className="absolute bottom-20 right-4 md:right-12"
             >
-              <img
+              <OptimizedImage
                 className="rounded-full"
                 src="/colby_fayock.jpg"
+                width={64}
+                height={64}
                 alt="Connection"
               />
             </ConnectionCircle>
@@ -345,7 +356,13 @@ function AnimatedConnectionCircle({
       className={`absolute ${sizeClass} ${paddingClass} z-10`}
     >
       <ConnectionCircle sizeClass={sizeClass} paddingClass={paddingClass}>
-        <img className="rounded-full" src={src} alt="Connection" />
+        <OptimizedImage
+          className="rounded-full"
+          src={src}
+          width={64}
+          height={64}
+          alt="Connection"
+        />
       </ConnectionCircle>
     </motion.div>
   );

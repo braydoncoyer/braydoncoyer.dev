@@ -2,6 +2,7 @@ import { NewsletterSignUp } from "@/app/components/NewsletterSignUp";
 import { HorizontalLine } from "@/app/components/HorizontalLine";
 import { getTimeOfDayGreeting } from "app/lib/utils";
 import React from "react";
+import { OptimizedImage } from "@/app/components/OptimizedImage";
 import { CurrentlyPlayingBento } from "@/app/components/CurrentlyPlayingBento";
 import { ConnectionsBento } from "@/app/components/ConnectionsBento";
 import { ScrapbookBento } from "@/app/components/ScrapbookBento";
@@ -103,9 +104,11 @@ export default function AboutPage() {
                 <div className="mb-8 lg:hidden">
                   <div className="relative mx-auto w-fit">
                     <ShadowBox width={188} height={278}></ShadowBox>
-                    <img
+                    <OptimizedImage
                       className="absolute left-0 top-0 h-[270px] w-[180px] rotate-[-8deg] rounded-lg object-cover shadow"
                       src="/knights_kwest.jpeg"
+                      width={210}
+                      height={270}
                       alt="A headshot"
                     />
                   </div>
@@ -125,9 +128,11 @@ export default function AboutPage() {
               <div className="hidden lg:order-1 lg:block">
                 <div className="relative mx-auto w-fit">
                   <ShadowBox width={188} height={278}></ShadowBox>
-                  <img
+                  <OptimizedImage
                     className="absolute left-0 top-0 h-[270px] w-[180px] rotate-[-8deg] rounded-lg object-cover shadow"
                     src="/knights_kwest.jpeg"
+                    width={210}
+                    height={270}
                     alt="A headshot"
                   />
                 </div>
@@ -140,9 +145,11 @@ export default function AboutPage() {
                 <div className="mb-8 lg:hidden">
                   <div className="relative mx-auto w-fit">
                     <ShadowBox width={188} height={278}></ShadowBox>
-                    <img
+                    <OptimizedImage
                       className="absolute left-0 top-0 h-[270px] w-[180px] rotate-[8deg] rounded-lg object-cover shadow"
                       src="/c3_speaker_head.png"
+                      width={270}
+                      height={270}
                       alt="Speaking at C3 Conf!"
                     />
                   </div>
@@ -162,9 +169,11 @@ export default function AboutPage() {
               <div className="hidden lg:block">
                 <div className="relative mx-auto w-fit">
                   <ShadowBox width={188} height={278}></ShadowBox>
-                  <img
+                  <OptimizedImage
                     className="absolute left-0 top-0 h-[270px] w-[180px] rotate-[8deg] rounded-lg object-cover shadow"
                     src="/braydon_headshot_3.jpg"
+                    width={270}
+                    height={270}
                     alt="Speaking at C3 Conf!"
                   />
                 </div>
@@ -177,9 +186,11 @@ export default function AboutPage() {
                 <div className="mb-8 lg:hidden">
                   <div className="relative mx-auto w-fit">
                     <ShadowBox width={188} height={278}></ShadowBox>
-                    <img
+                    <OptimizedImage
                       className="absolute left-0 top-0 h-[270px] w-[180px] rotate-[-8deg] rounded-lg object-cover shadow"
                       src="/braydon_and_pj.jpeg"
+                      width={181}
+                      height={270}
                       alt="A headshot"
                     />
                   </div>
@@ -204,9 +215,11 @@ export default function AboutPage() {
               <div className="hidden lg:block">
                 <div className="relative mx-auto w-fit">
                   <ShadowBox width={188} height={278}></ShadowBox>
-                  <img
+                  <OptimizedImage
                     className="absolute left-0 top-0 h-[270px] w-[180px] rotate-[-8deg] rounded-lg object-cover shadow"
                     src="/braydon_and_pj.jpeg"
+                    width={181}
+                    height={270}
                     alt="A headshot"
                   />
                 </div>
@@ -219,9 +232,11 @@ export default function AboutPage() {
                 <div className="mb-8 lg:hidden">
                   <div className="relative mx-auto w-fit">
                     <ShadowBox width={188} height={278}></ShadowBox>
-                    <img
+                    <OptimizedImage
                       className="absolute left-0 top-0 h-[270px] w-[180px] rotate-[8deg] rounded-lg object-cover shadow"
                       src="/braydon_speaking_photo.jpeg"
+                      width={270}
+                      height={270}
                       alt="A headshot"
                     />
                   </div>
@@ -246,9 +261,11 @@ export default function AboutPage() {
               <div className="hidden lg:block">
                 <div className="relative mx-auto w-fit">
                   <ShadowBox width={188} height={278}></ShadowBox>
-                  <img
+                  <OptimizedImage
                     className="absolute left-0 top-0 h-[270px] w-[180px] rotate-[8deg] rounded-lg object-cover shadow"
                     src="/braydon_speaking_photo.jpeg"
+                    width={270}
+                    height={270}
                     alt="A headshot"
                   />
                 </div>

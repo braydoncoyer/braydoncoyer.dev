@@ -3,6 +3,7 @@
 import { BentoCard } from "./BentoCard";
 import { motion } from "framer-motion";
 import React from "react";
+import { OptimizedImage } from "./OptimizedImage";
 
 export function SpeakingBento() {
   const [isHovered, setIsHovered] = React.useState(false);
@@ -317,9 +318,11 @@ function PrimaryPhoto() {
         </defs>
       </svg>
 
-      <img
+      <OptimizedImage
         className="absolute left-1/2 top-1/2 h-[100px] w-[100px] -translate-x-1/2 -translate-y-1/2 transform rounded-full object-cover"
         src="/braydon_speaking_photo.jpeg"
+        width={100}
+        height={100}
         alt=""
       />
     </span>
@@ -388,9 +391,11 @@ function SecondaryPhoto({ imgSrc }: { imgSrc: string }) {
           </filter>
         </defs>
       </svg>
-      <img
+      <OptimizedImage
         className="absolute left-1/2 top-1/2 h-[64px] w-[64px] -translate-x-1/2 -translate-y-1/2 transform rounded-full object-cover"
         src={imgSrc}
+        width={64}
+        height={64}
         alt=""
       />
     </span>
