@@ -1,18 +1,88 @@
 "use server";
 
-import { unstable_cache } from "next/cache";
+import { cachedStat } from "./cached-stat";
 import type { GitHubStats, ContributionData } from "./types";
 
 const GITHUB_REPO = "braydoncoyer/braydoncoyer.dev";
 const GITHUB_USERNAME = "braydoncoyer";
 
-async function fetchContributions(token: string): Promise<ContributionData | null> {
-  // Calculate rolling 365-day window ending today
-  const today = new Date();
-  const oneYearAgo = new Date();
-  oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+const REVALIDATE_SECONDS = 86400; // Every 24 hours
+const TIMEOUT_MS = 10_000;
 
-  const query = `
+async function fetchGitHub(path: string, init?: { method: "POST"; body: string }) {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) throw new Error("GITHUB_TOKEN not set");
+
+  const response = await fetch(`https://api.github.com${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: "application/vnd.github.v3+json",
+      "Content-Type": "application/json",
+    },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    throw new Error(`GitHub responded with ${response.status} for ${path}`);
+  }
+
+  return response;
+}
+
+const getRepo = cachedStat(
+  "github-repo",
+  async () => {
+    const response = await fetchGitHub(`/repos/${GITHUB_REPO}`);
+    const repo = await response.json();
+
+    if (
+      typeof repo.stargazers_count !== "number" ||
+      typeof repo.forks_count !== "number"
+    ) {
+      throw new Error("No star or fork count in the GitHub response");
+    }
+
+    return {
+      stars: repo.stargazers_count as number,
+      forks: repo.forks_count as number,
+    };
+  },
+  REVALIDATE_SECONDS,
+);
+
+// The commit count is the number of the last page with one commit per page
+const getCommits = cachedStat(
+  "github-commits",
+  async () => {
+    const response = await fetchGitHub(
+      `/repos/${GITHUB_REPO}/commits?per_page=1`,
+    );
+    const linkHeader = response.headers.get("Link");
+
+    if (linkHeader) {
+      const match = linkHeader.match(/page=(\d+)>; rel="last"/);
+      if (!match) throw new Error("No last page in the GitHub Link header");
+      return parseInt(match[1], 10);
+    }
+
+    // If no pagination, there's only one page
+    const commits = await response.json();
+    if (!Array.isArray(commits)) throw new Error("No commits from GitHub");
+    return commits.length;
+  },
+  REVALIDATE_SECONDS,
+);
+
+const getContributions = cachedStat(
+  "github-contributions",
+  async (): Promise<ContributionData> => {
+    // Calculate rolling 365-day window ending today
+    const today = new Date();
+    const oneYearAgo = new Date();
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+    const query = `
     query {
       user(login: "${GITHUB_USERNAME}") {
         contributionsCollection(from: "${oneYearAgo.toISOString()}", to: "${today.toISOString()}") {
@@ -31,115 +101,35 @@ async function fetchContributions(token: string): Promise<ContributionData | nul
     }
   `;
 
-  try {
-    const response = await fetch("https://api.github.com/graphql", {
+    const response = await fetchGitHub("/graphql", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
       body: JSON.stringify({ query }),
     });
-
-    if (!response.ok) {
-      console.error("Failed to fetch contributions:", response.status);
-      return null;
-    }
-
     const data = await response.json();
-    const calendar = data?.data?.user?.contributionsCollection?.contributionCalendar;
+    const calendar =
+      data?.data?.user?.contributionsCollection?.contributionCalendar;
 
-    if (!calendar) {
-      return null;
-    }
+    if (!calendar) throw new Error("No contributions in the GitHub response");
 
     return {
       totalContributions: calendar.totalContributions,
       weeks: calendar.weeks,
     };
-  } catch (error) {
-    console.error("Error fetching contributions:", error);
-    return null;
-  }
-}
-
-export const getGitHubStats = unstable_cache(
-  async (): Promise<GitHubStats> => {
-    const token = process.env.GITHUB_TOKEN;
-
-    if (!token) {
-      console.warn("GITHUB_TOKEN not set, returning default values");
-      return {
-        stars: 0,
-        forks: 0,
-        commits: 0,
-        contributions: null,
-      };
-    }
-
-    const headers: HeadersInit = {
-      Authorization: `Bearer ${token}`,
-      Accept: "application/vnd.github.v3+json",
-    };
-
-    try {
-      // Fetch repository info (stars, forks)
-      const repoResponse = await fetch(
-        `https://api.github.com/repos/${GITHUB_REPO}`,
-        { headers }
-      );
-
-      let stars = 0;
-      let forks = 0;
-
-      if (repoResponse.ok) {
-        const repoData = await repoResponse.json();
-        stars = repoData.stargazers_count || 0;
-        forks = repoData.forks_count || 0;
-      }
-
-      // Fetch commit count via pagination headers
-      const commitsResponse = await fetch(
-        `https://api.github.com/repos/${GITHUB_REPO}/commits?per_page=1`,
-        { headers }
-      );
-
-      let commits = 0;
-
-      if (commitsResponse.ok) {
-        // Parse Link header for total count
-        const linkHeader = commitsResponse.headers.get("Link");
-        if (linkHeader) {
-          const match = linkHeader.match(/page=(\d+)>; rel="last"/);
-          if (match) {
-            commits = parseInt(match[1], 10);
-          }
-        } else {
-          // If no pagination, there's only one page
-          const data = await commitsResponse.json();
-          commits = Array.isArray(data) ? data.length : 0;
-        }
-      }
-
-      // Fetch contribution graph data
-      const contributions = await fetchContributions(token);
-
-      return {
-        stars,
-        forks,
-        commits,
-        contributions,
-      };
-    } catch (error) {
-      console.error("Error fetching GitHub stats:", error);
-      return {
-        stars: 0,
-        forks: 0,
-        commits: 0,
-        contributions: null,
-      };
-    }
   },
-  ["github-stats"],
-  { revalidate: 86400 } // Revalidate every 24 hours
+  REVALIDATE_SECONDS,
 );
+
+export async function getGitHubStats(): Promise<GitHubStats> {
+  const [repo, commits, contributions] = await Promise.all([
+    getRepo(),
+    getCommits(),
+    getContributions(),
+  ]);
+
+  return {
+    stars: repo?.stars ?? null,
+    forks: repo?.forks ?? null,
+    commits,
+    contributions,
+  };
+}

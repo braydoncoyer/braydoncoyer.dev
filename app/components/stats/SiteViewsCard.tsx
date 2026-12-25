@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 
 interface SiteViewsCardProps {
-  value: number;
+  value: number | null;
   delay?: number;
 }
 
@@ -218,6 +218,8 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
+    if (value === null) return;
+
     // Skip expensive counting animation for users with reduced motion preference
     if (shouldReduceAnimations) {
       setDisplayValue(value);
@@ -270,7 +272,7 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
           </div>
 
           <p className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary">
-            {displayValue.toLocaleString()}
+            {value === null ? "—" : displayValue.toLocaleString()}
           </p>
         </div>
       </div>
@@ -301,7 +303,7 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary"
         >
-          {displayValue.toLocaleString()}
+          {value === null ? "—" : displayValue.toLocaleString()}
         </motion.p>
       </div>
     </motion.div>
