@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { incrementViewCount } from "../db/actions";
-import { createSupabaseAdminClient } from "../lib/supabase/server";
+import { getViewCount } from "../lib/view-counts";
 
 export async function ViewCounter({
   slug,
@@ -20,19 +20,4 @@ export async function ViewCounter({
       {viewCount} {viewCount === 1 ? "read" : "reads"}
     </span>
   );
-}
-
-async function getViewCount(slug: string) {
-  try {
-    const supabase = await createSupabaseAdminClient();
-    const { data } = await supabase
-      .from("article_views")
-      .select("view_count")
-      .eq("slug", slug)
-      .maybeSingle();
-
-    return data?.view_count || 0;
-  } catch {
-    return 0;
-  }
 }
