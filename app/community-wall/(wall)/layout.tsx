@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { CommunityWallModal } from "@/app/components/CommunityWallModal";
 import { getCommunityWallMessages } from "@/app/lib/communityWall/messages";
 import { InfiniteCanvas } from "@/app/components/InfiniteCanvas";
 import { CommunityWallCard } from "@/app/components/CommunityWallCard";
-import { GridWrapper } from "../components/GridWrapper";
-import { Button } from "../components/Button";
+import { GridWrapper } from "@/app/components/GridWrapper";
+import { Button } from "@/app/components/Button";
 import { pageMetadata } from "@/app/lib/seo";
 
 export const metadata = pageMetadata({
@@ -14,10 +13,6 @@ export const metadata = pageMetadata({
   path: "/community-wall",
 });
 
-type SearchParamProps = {
-  searchParams: Promise<{ show: string }>;
-};
-
 function MessagesUnavailable() {
   return (
     <p className="text-center text-text-secondary">
@@ -26,13 +21,20 @@ function MessagesUnavailable() {
   );
 }
 
-export default async function Page({ searchParams }: SearchParamProps) {
-  const show = (await searchParams).show === "true";
+// The wall itself, shared by the static page and the "Leave a note" page. Keep
+// cookies, headers and other per-visitor data out of here, or the static page
+// becomes dynamic. The (wall) folder keeps template.tsx, which scrolls to the
+// top, from running again when the note window opens or closes.
+export default async function CommunityWallLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const messages = await getCommunityWallMessages();
 
   return (
     <>
-      {show ? <CommunityWallModal /> : null}
+      {children}
 
       {/* Page Header */}
       <div className="mt-14 pb-8 md:mt-16">
@@ -52,7 +54,11 @@ export default async function Page({ searchParams }: SearchParamProps) {
             </div>
             {/* Desktop Add Button */}
             <div className="hidden pb-2 text-center md:block">
-              <Button variant="primary" href="/community-wall?show=true">
+              <Button
+                variant="primary"
+                href="/community-wall?show=true"
+                prefetch={true}
+              >
                 Leave a note
               </Button>
             </div>
@@ -80,7 +86,7 @@ export default async function Page({ searchParams }: SearchParamProps) {
 
         {/* Sticky button container */}
         <div className="pointer-events-none sticky bottom-0 -mt-40 mb-8 flex h-32 items-end justify-center bg-gradient-to-b from-transparent to-zinc-300 pb-8">
-          <Link href="/community-wall?show=true">
+          <Link href="/community-wall?show=true" prefetch={true}>
             <button
               className="group pointer-events-auto flex h-[60px] w-[60px] items-center justify-center rounded-full bg-dark-primary shadow-lg transition-transform hover:scale-110"
               aria-label="Add new item"

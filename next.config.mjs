@@ -23,6 +23,20 @@ const config = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      // Before the pages are matched, because /community-wall is one of them.
+      beforeFiles: [
+        // The wall is static. Only its "Leave a note" window reads the session,
+        // so only that address goes to a page rendered on every request.
+        {
+          source: "/community-wall",
+          has: [{ type: "query", key: "show", value: "true" }],
+          destination: "/community-wall/note",
+        },
+      ],
+    };
+  },
   async redirects() {
     return [
       // The blog filter used to be a query string. Next puts the value into the
@@ -56,6 +70,12 @@ const config = {
         source: "/newsletter/",
         destination: "/",
         permanent: true,
+      },
+      // The page behind the rewrite above has no address of its own
+      {
+        source: "/community-wall/note",
+        destination: "/community-wall?show=true",
+        permanent: false,
       },
       // Fix apostrophe encoding in URL
       {
@@ -101,6 +121,20 @@ const config = {
         destination: "/blog/how-i-define-mvp",
         permanent: true,
       },
+      // Send the production *.vercel.app hosts to the real domain so search
+      // engines stop indexing a duplicate copy of the site. Preview deployments
+      // keep working on their own URLs.
+      ...(process.env.VERCEL_ENV === "production"
+        ? [
+            {
+              source:
+                "/:path((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpe?g|gif|svg|webp|avif|mp3|pdf)$).*)",
+              has: [{ type: "host", value: ".+\\.vercel\\.app" }],
+              destination: "https://www.braydoncoyer.dev/:path",
+              permanent: true,
+            },
+          ]
+        : []),
     ];
   },
 };
