@@ -21,6 +21,12 @@ import { GridWrapper } from "@/app/components/GridWrapper";
 import { StatsPageWrapper } from "@/app/components/stats/StatsPageWrapper";
 import { pageMetadata } from "@/app/lib/seo";
 
+// Each stat has its own, longer cache time. This is how soon the page shows a
+// new value, or retries one that failed to load.
+export const revalidate = 300;
+// Refreshing the Lighthouse scores can take most of a minute.
+export const maxDuration = 60;
+
 export const metadata = pageMetadata({
   title: "Stats",
   description:
