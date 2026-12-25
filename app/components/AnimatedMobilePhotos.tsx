@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ShadowBox } from "./ShadowBox";
 
 interface AnimatedMobilePhotosProps {
@@ -12,15 +11,9 @@ export function AnimatedMobilePhotos({ delay }: AnimatedMobilePhotosProps) {
     <div className="relative -mx-12 lg:hidden">
       <div className="relative w-full overflow-hidden py-12">
         <div className="flex items-center justify-center space-x-14">
-          <motion.div
-            className="relative w-fit"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.4,
-              ease: "easeOut",
-              delay: delay,
-            }}
+          <div
+            className="relative w-fit motion-safe:animate-rise-in"
+            style={{ animationDuration: "0.4s", animationDelay: `${delay}s` }}
           >
             <ShadowBox width={170} height={252}></ShadowBox>
             <img
@@ -28,15 +21,12 @@ export function AnimatedMobilePhotos({ delay }: AnimatedMobilePhotosProps) {
               src="/c3_speaker_head.png"
               alt="A headshot"
             />
-          </motion.div>
-          <motion.div
-            className="relative w-fit"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.4,
-              ease: "easeOut",
-              delay: delay + 0.1,
+          </div>
+          <div
+            className="relative w-fit motion-safe:animate-rise-in"
+            style={{
+              animationDuration: "0.4s",
+              animationDelay: `${delay + 0.1}s`,
             }}
           >
             <ShadowBox width={188} height={278}></ShadowBox>
@@ -45,15 +35,12 @@ export function AnimatedMobilePhotos({ delay }: AnimatedMobilePhotosProps) {
               src="/braydon_speaking_photo.jpeg"
               alt="A headshot"
             />
-          </motion.div>
-          <motion.div
-            className="relative w-fit"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{
-              duration: 0.4,
-              ease: "easeOut",
-              delay: delay + 0.2,
+          </div>
+          <div
+            className="relative w-fit motion-safe:animate-rise-in"
+            style={{
+              animationDuration: "0.4s",
+              animationDelay: `${delay + 0.2}s`,
             }}
           >
             <ShadowBox width={170} height={252}></ShadowBox>
@@ -62,7 +49,7 @@ export function AnimatedMobilePhotos({ delay }: AnimatedMobilePhotosProps) {
               src="/braydon_headshot_4.jpg"
               alt="A headshot"
             />
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>
