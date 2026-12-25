@@ -9,6 +9,20 @@ if (!process.env.VELITE_STARTED && (isDev || isBuild)) {
 /** @type {import('next').NextConfig} */
 const config = {
   trailingSlash: false,
+  async headers() {
+    return [
+      {
+        // Let browsers reuse images and audio from public/ for an hour instead
+        // of rechecking every file on every visit. The names are not hashed, so
+        // keep this short: a replaced file, or a 404 for a missing one, can be
+        // remembered for that long.
+        // _next/ files are hashed and already cached for a year.
+        source:
+          "/:file((?!_next/|api/).+\\.(?:png|jpg|jpeg|gif|svg|webp|avif|mp3))",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600" }],
+      },
+    ];
+  },
   async redirects() {
     return [
       // Handle trailing slashes on blog posts (Google Search Console 404s)
