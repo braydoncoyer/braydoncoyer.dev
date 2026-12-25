@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { MDXContent } from "@/app/components/mdx";
-import { unstable_noStore as noStore } from "next/cache";
 import { SectionTitlePill } from "@/app/components/SectionTitlePill";
 import { HorizontalLine } from "@/app/components/HorizontalLine";
 import { NewsletterSignUp } from "@/app/components/NewsletterSignUp";
@@ -10,9 +9,11 @@ import { FeaturedBlogCard } from "@/app/components/FeaturedBlogCard";
 import { BgGradient } from "@/app/components/BgGradient";
 import readingDuration from "reading-duration";
 import clsx from "clsx";
-import { ViewCounter } from "@/app/components/ViewCounter";
-import ArticleReactionWrapper from "@/app/components/ArticleReactionsWrapper";
-import { Suspense } from "react";
+import {
+  ArticleReactionsLoader,
+  ArticleStatsProvider,
+  ArticleViews,
+} from "@/app/components/ArticleStats";
 import { Metadata } from "next";
 import { siteMetadata } from "@/app/data/siteMetadata";
 import { feedAlternates, postOgImageUrl } from "@/app/lib/seo";
@@ -25,8 +26,17 @@ interface BlogPageProps {
   }>;
 }
 
+// Articles are built ahead of time and served from the CDN. Views and reactions
+// load in the browser (ArticleStats). Rebuilding hourly keeps the "(3mo ago)"
+// in the date current.
+export const revalidate = 3600;
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return posts.map((post) => ({ slug: post.slug }));
+}
+
 function formatDate(date: string) {
-  noStore();
   let currentDate = new Date();
   if (!date.includes("T")) {
     date = `${date}T00:00:00`;
@@ -79,7 +89,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
   });
 
   return (
-    <>
+    <ArticleStatsProvider slug={post.slug}>
       {/* Table of Contents - fixed position, outside content flow */}
       <TableOfContents headings={post.headings} />
 
@@ -230,9 +240,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
                     strokeWidth="1.5"
                   ></circle>
                 </svg>
-                <Suspense fallback={<span>...</span>}>
-                  <ViewCounter slug={post.slug} increment={true} />
-                </Suspense>
+                <ArticleViews />
               </div>
             </div>
           </div>
@@ -257,9 +265,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
       {/* Similar Posts */}
       <section className="space-y-16">
         <div className="mx-auto w-fit">
-          <Suspense fallback={<div>Loading reactions...</div>}>
-            <ArticleReactionWrapper slug={post.slug} />
-          </Suspense>
+          <ArticleReactionsLoader slug={post.slug} />
         </div>
         <div className="relative space-y-4">
           <span className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2">
@@ -296,7 +302,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
       </section>
       <NewsletterSignUp />
       </article>
-    </>
+    </ArticleStatsProvider>
   );
 }
 

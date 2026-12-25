@@ -2,7 +2,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import { toggleReaction } from "../db/actions";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -354,7 +353,6 @@ export default function ArticleReactions({
   initialReactions,
   initialUserReactions,
 }: ArticleReactionsProps) {
-  const router = useRouter();
   const [reactions, setReactions] =
     useState<Record<string, number>>(initialReactions);
   const [userReactions, setUserReactions] =
@@ -390,7 +388,6 @@ export default function ArticleReactions({
       if (result.success && result.userReactions) {
         // Update with actual server values
         setUserReactions(result.userReactions);
-        router.refresh(); // Refresh to get updated counts from server
       } else {
         // If there was an error, revert optimistic update
         console.error("Error toggling reaction");
