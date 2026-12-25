@@ -4,6 +4,7 @@ import { hardwareData, softwareData } from "app/data/toolbox";
 import { HorizontalLine } from "@/app/components/HorizontalLine";
 import { GridWrapper } from "@/app/components/GridWrapper";
 import { pageMetadata } from "@/app/lib/seo";
+import { getThumbnail } from "@/app/lib/thumbnail";
 
 export const metadata = pageMetadata({
   title: "Toolbox",
@@ -58,7 +59,10 @@ export default function ToolboxPage() {
                       <img
                         className="h-10 w-10"
                         alt={item.title}
-                        src={item.imgSrc}
+                        src={getThumbnail(item.imgSrc)}
+                        width={40}
+                        height={40}
+                        loading="lazy"
                       />
                     </div>
                   </div>

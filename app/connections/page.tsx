@@ -1,6 +1,7 @@
 import { HorizontalLine } from "@/app/components/HorizontalLine";
 import { GridWrapper } from "@/app/components/GridWrapper";
 import { pageMetadata } from "@/app/lib/seo";
+import { getThumbnail } from "@/app/lib/thumbnail";
 
 export const metadata = pageMetadata({
   title: "Connections",
@@ -16,6 +17,7 @@ type Connection = {
   connectedDate?: Date;
 };
 
+// After adding a picture, run `npx tsx scripts/generate-thumbnails.ts`.
 const connections: Connection[] = [
   {
     name: "Tejas Kumar",
@@ -702,7 +704,10 @@ export default function ConnectionsPage() {
                         !person.isConnected ? "grayscale" : ""
                       }`}
                       alt={person.name}
-                      src={person.profile_picture}
+                      src={getThumbnail(person.profile_picture)}
+                      width={56}
+                      height={56}
+                      loading="lazy"
                     />
                   </div>
                 </div>
