@@ -31,7 +31,7 @@ export function GET() {
       <description>${escapeXml(post.summary)}</description>
       <dc:creator>${escapeXml(siteMetadata.author)}</dc:creator>
 ${categories}
-      <enclosure url="${escapeXml(absoluteUrl(postOgImageUrl(post)))}" type="image/png" length="0" />
+      <enclosure url="${escapeXml(absoluteUrl(postOgImageUrl(post)))}" type="image/jpeg" length="0" />
     </item>`;
     })
     .join("\n");
