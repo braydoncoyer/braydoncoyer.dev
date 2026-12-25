@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { OptimizedImage } from "./OptimizedImage";
 import { Changelog } from "@/.velite";
 import { fetchAndSortChangelogEntrees } from "app/lib/utils";
 import { BentoCard } from "./BentoCard";
@@ -23,7 +23,7 @@ function BookCover() {
   return (
     <div className="relative aspect-video h-full w-96 overflow-hidden rounded bg-red-500">
       <div className="absolute left-5 h-full w-2 bg-slate-900/20 blur-sm"></div>
-      <Image
+      <OptimizedImage
         src="/red_rising_cover.jpeg"
         width={384}
         height={578}

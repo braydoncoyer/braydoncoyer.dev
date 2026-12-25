@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 export function ProfilePicture() {
   const [imageSrc, setImageSrc] = useState("/braydon_headshot_1.jpeg");
   const [isChanging, setIsChanging] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
   const changeImage = () => {
     setIsChanging(true);
@@ -33,6 +34,8 @@ export function ProfilePicture() {
     alt: "",
     width: 100,
     height: 100,
+    // If the optimizer fails, show the original file.
+    unoptimized: failedSrc === imageSrc,
   }).props;
 
   return (
@@ -131,6 +134,7 @@ export function ProfilePicture() {
               srcSet={srcSet}
               src={src}
               alt=""
+              onError={() => setFailedSrc(imageSrc)}
               onClick={changeImage}
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}

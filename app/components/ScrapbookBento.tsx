@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { OptimizedImage } from "./OptimizedImage";
 import { AnimatePresence, motion } from "framer-motion";
 import { useClickAnyWhere, useMediaQuery } from "usehooks-ts";
 
@@ -211,7 +211,7 @@ export function ScrapbookBento({ className }: { className?: string }) {
             caption="THAT Conference was my favorite tech event of 2024! I even kicked off my speaking season with my very first talk of the year there!"
             index={0}
           >
-            <Image
+            <OptimizedImage
               width={80}
               height={118}
               src="/that_conf_sticker.png"
@@ -224,7 +224,7 @@ export function ScrapbookBento({ className }: { className?: string }) {
             caption={`I became an international speaker at C3 Dev Fest, where I shared insights on "The Power of a Second Brain in a Developer's Workflow."`}
             index={1}
           >
-            <Image
+            <OptimizedImage
               width={96}
               height={96}
               src="/c3_conf_sticker.png"
@@ -238,7 +238,7 @@ export function ScrapbookBento({ className }: { className?: string }) {
             caption="I'm a huge Lord of the Rings nerd and host an epic 3-day marathon every year to watch the extended editions with friends and family."
             index={2}
           >
-            <Image
+            <OptimizedImage
               width={130}
               height={106}
               src="/lotr_sticker.png"
@@ -251,7 +251,7 @@ export function ScrapbookBento({ className }: { className?: string }) {
             caption="I helped create, organize, and speak at the inaugural Commit Your Code Conference in 2024, where every penny went to charity!"
             index={3}
           >
-            <Image
+            <OptimizedImage
               width={160}
               height={88}
               src="/cyc_sticker.png"

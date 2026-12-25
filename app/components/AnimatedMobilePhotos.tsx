@@ -1,7 +1,7 @@
 "use client";
 
 import { ShadowBox } from "./ShadowBox";
-import Image from "next/image";
+import { OptimizedImage } from "./OptimizedImage";
 
 interface AnimatedMobilePhotosProps {
   delay: number;
@@ -17,7 +17,7 @@ export function AnimatedMobilePhotos({ delay }: AnimatedMobilePhotosProps) {
             style={{ animationDuration: "0.4s", animationDelay: `${delay}s` }}
           >
             <ShadowBox width={170} height={252}></ShadowBox>
-            <Image
+            <OptimizedImage
               className="absolute left-0 top-2 h-[245px] w-[163px] rotate-[-5deg] rounded-lg object-cover"
               src="/c3_speaker_head.png"
               // The size the square source is drawn at once object-cover fills
@@ -36,7 +36,7 @@ export function AnimatedMobilePhotos({ delay }: AnimatedMobilePhotosProps) {
             }}
           >
             <ShadowBox width={188} height={278}></ShadowBox>
-            <Image
+            <OptimizedImage
               className="absolute left-0 top-0 h-[280px] w-[190px] rotate-[-8deg] rounded-lg object-cover shadow-lg shadow-black/20"
               src="/braydon_speaking_photo.jpeg"
               width={280}
@@ -52,7 +52,7 @@ export function AnimatedMobilePhotos({ delay }: AnimatedMobilePhotosProps) {
             }}
           >
             <ShadowBox width={170} height={252}></ShadowBox>
-            <Image
+            <OptimizedImage
               className="absolute left-0 top-0 h-[245px] w-[163px] rotate-[10deg] rounded-lg object-cover shadow-lg shadow-black/20"
               src="/braydon_headshot_4.jpg"
               width={245}

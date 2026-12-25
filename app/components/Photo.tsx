@@ -1,20 +1,12 @@
 "use client";
 
-import { Ref, forwardRef, useState, useEffect } from "react";
-import Image, { ImageProps } from "next/image";
+import { useState, useEffect } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 
 import { cn } from "../lib/utils";
+import { OptimizedImage } from "./OptimizedImage";
 import { getRandomNumberInRange } from "@/app/lib/getRandomNumberInRange";
 
-const MotionImage = motion(
-  forwardRef(function MotionImage(
-    props: ImageProps,
-    ref: Ref<HTMLImageElement>,
-  ) {
-    return <Image ref={ref} {...props} />;
-  }),
-);
 type Direction = "left" | "right";
 
 export const Photo = ({
@@ -98,7 +90,7 @@ export const Photo = ({
       tabIndex={0}
     >
       <div className="relative h-full w-full overflow-hidden rounded-lg shadow-sm shadow-slate-900/30">
-        <MotionImage
+        <OptimizedImage
           className={cn("absolute inset-0 h-full w-full rounded-lg object-cover")}
           width={coverWidth}
           height={height}
