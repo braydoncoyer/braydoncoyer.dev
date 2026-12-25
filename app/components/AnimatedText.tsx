@@ -1,7 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
 import { ReactNode } from "react";
+import { cn } from "../lib/utils";
 
 type AnimatedTextProps = {
   children: ReactNode;
@@ -16,20 +14,12 @@ export function AnimatedText({
   delay = 0,
   duration = 0.6,
   className = "",
-  as = "div",
+  as: Component = "div",
 }: AnimatedTextProps) {
-  const Component = motion[as];
-
   return (
     <Component
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        duration,
-        ease: "easeOut",
-        delay,
-      }}
-      className={className}
+      className={cn("motion-safe:animate-rise-in", className)}
+      style={{ animationDuration: `${duration}s`, animationDelay: `${delay}s` }}
     >
       {children}
     </Component>
