@@ -3,7 +3,6 @@
 import { createSupabaseAdminClient } from "../lib/supabase/server";
 import { cookies } from "next/headers";
 import { v4 as uuidv4 } from "uuid";
-import { type CurrentlyPlaying, getCurrentlyPlaying as getSpotifyCurrentlyPlaying } from "./spotify";
 
 type ReactionType = "like" | "heart" | "celebrate" | "insightful";
 const VALID_REACTIONS: ReactionType[] = [
@@ -252,13 +251,3 @@ export async function createContact(
     return { success: false, error: "Failed to create contact" };
   }
 }
-
-export async function getCurrentlyPlaying(): Promise<CurrentlyPlaying | null> {
-  try {
-    const result = await getSpotifyCurrentlyPlaying();
-    return result || null;
-  } catch (error) {
-    console.error("Error fetching Spotify data:", error);
-    return null;
-  }
-} 
