@@ -27,8 +27,8 @@ export async function middleware(request: NextRequest) {
     );
   }
 
-  // Everything else that gets here is the community wall, the only page that
-  // reads the Supabase session.
+  // Everything else that gets here is the "Leave a note" window on the community
+  // wall, the only page that reads the Supabase session.
   if (!pathname.startsWith("/community-wall")) {
     return NextResponse.next();
   }
@@ -71,7 +71,10 @@ export async function middleware(request: NextRequest) {
 // that need it instead of matching everything.
 export const config = {
   matcher: [
-    "/community-wall/:path*",
+    {
+      source: "/community-wall",
+      has: [{ type: "query", key: "show", value: "true" }],
+    },
     "/blog/:slug.md",
     "/blog/themeContext",
     "/blog/greeting",

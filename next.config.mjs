@@ -23,6 +23,20 @@ const config = {
       },
     ];
   },
+  async rewrites() {
+    return {
+      // Before the pages are matched, because /community-wall is one of them.
+      beforeFiles: [
+        // The wall is static. Only its "Leave a note" window reads the session,
+        // so only that address goes to a page rendered on every request.
+        {
+          source: "/community-wall",
+          has: [{ type: "query", key: "show", value: "true" }],
+          destination: "/community-wall/note",
+        },
+      ],
+    };
+  },
   async redirects() {
     return [
       // Handle trailing slashes on blog posts (Google Search Console 404s)
@@ -47,6 +61,12 @@ const config = {
         source: "/newsletter/",
         destination: "/",
         permanent: true,
+      },
+      // The page behind the rewrite above has no address of its own
+      {
+        source: "/community-wall/note",
+        destination: "/community-wall?show=true",
+        permanent: false,
       },
       // Fix apostrophe encoding in URL
       {

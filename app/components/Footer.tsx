@@ -6,6 +6,7 @@ interface FooterLink {
   href: string;
   label: string;
   isExternal?: boolean;
+  prefetch?: false;
 }
 
 interface FooterSection {
@@ -33,7 +34,8 @@ const footerSections: FooterSection[] = [
         label: "Products",
         isExternal: true,
       },
-      { href: "/community-wall", label: "Community Wall" },
+      // A prefetch would download every note, on every page of the site
+      { href: "/community-wall", label: "Community Wall", prefetch: false },
     ],
   },
   {
@@ -57,7 +59,11 @@ export function Footer(): JSX.Element {
         </a>
       );
     }
-    return <Link href={link.href}>{link.label}</Link>;
+    return (
+      <Link href={link.href} prefetch={link.prefetch}>
+        {link.label}
+      </Link>
+    );
   };
 
   return (
