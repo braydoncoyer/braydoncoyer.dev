@@ -14,13 +14,14 @@ export interface CategoryCount {
   count: number;
 }
 
+// A stat is null when it has never been loaded successfully
 export interface ServerStats {
-  totalViews: number;
-  totalReactions: number;
-  reactionsByType: Record<ReactionType, number>;
+  totalViews: number | null;
+  totalReactions: number | null;
+  reactionsByType: Record<ReactionType, number> | null;
   topViewedArticles: ArticleMetric[];
   topReactedArticles: ArticleMetric[];
-  communityWallMessages: number;
+  communityWallMessages: number | null;
 }
 
 export interface ArticleMetric {
@@ -31,9 +32,9 @@ export interface ArticleMetric {
 }
 
 export interface GitHubStats {
-  stars: number;
-  forks: number;
-  commits: number;
+  stars: number | null;
+  forks: number | null;
+  commits: number | null;
   contributions: ContributionData | null;
 }
 

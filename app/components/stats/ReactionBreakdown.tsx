@@ -6,7 +6,7 @@ import type { ReactionType } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 
 interface ReactionBreakdownProps {
-  reactions: Record<ReactionType, number>;
+  reactions: Record<ReactionType, number> | null;
   delay?: number;
 }
 
@@ -137,7 +137,9 @@ export function ReactionBreakdown({
   const { shouldReduceAnimations } = usePerformanceMode();
   const [isHovered, setIsHovered] = useState(false);
   const [hoveredReaction, setHoveredReaction] = useState<ReactionType | null>(null);
-  const total = Object.values(reactions).reduce((sum, count) => sum + count, 0);
+  const total = reactions
+    ? Object.values(reactions).reduce((sum, count) => sum + count, 0)
+    : null;
 
   const cardClassName = "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border-primary bg-bg-primary p-6 transition-all duration-300 hover:border-indigo-400 hover:bg-white";
 
@@ -150,13 +152,13 @@ export function ReactionBreakdown({
         <div className="relative z-20 flex h-full flex-col">
           <h2 className="mb-2 font-medium text-text-primary">Reactions</h2>
           <p className="mb-4 text-3xl font-bold tabular-nums tracking-tight text-purple-primary">
-            {total.toLocaleString()}
+            {total?.toLocaleString() ?? "—"}
             <span className="ml-2 text-sm font-normal text-text-tertiary">total</span>
           </p>
 
           <div className="grid flex-1 grid-cols-2 gap-3">
             {(Object.keys(REACTION_CONFIG) as ReactionType[]).map((type) => {
-              const count = reactions[type] || 0;
+              const count = reactions ? reactions[type] || 0 : null;
               const config = REACTION_CONFIG[type];
 
               return (
@@ -164,7 +166,7 @@ export function ReactionBreakdown({
                   <div className="mb-2">
                     <config.Icon isHovered={false} shouldReduceAnimations={shouldReduceAnimations} />
                   </div>
-                  <span className="text-lg font-semibold tabular-nums text-text-primary">{count.toLocaleString()}</span>
+                  <span className="text-lg font-semibold tabular-nums text-text-primary">{count?.toLocaleString() ?? "—"}</span>
                   <span className="text-xs text-text-tertiary">{config.label}</span>
                 </div>
               );
@@ -194,13 +196,13 @@ export function ReactionBreakdown({
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="mb-4 text-3xl font-bold tabular-nums tracking-tight text-purple-primary"
         >
-          {total.toLocaleString()}
+          {total?.toLocaleString() ?? "—"}
           <span className="ml-2 text-sm font-normal text-text-tertiary">total</span>
         </motion.p>
 
         <div className="grid flex-1 grid-cols-2 gap-3">
           {(Object.keys(REACTION_CONFIG) as ReactionType[]).map((type, index) => {
-            const count = reactions[type] || 0;
+            const count = reactions ? reactions[type] || 0 : null;
             const config = REACTION_CONFIG[type];
             const isReactionHovered = hoveredReaction === type;
 
@@ -229,7 +231,7 @@ export function ReactionBreakdown({
                   animate={{ scale: isReactionHovered ? 1.1 : 1 }}
                   className="text-lg font-semibold tabular-nums text-text-primary"
                 >
-                  {count.toLocaleString()}
+                  {count?.toLocaleString() ?? "—"}
                 </motion.span>
                 <span className="text-xs text-text-tertiary">{config.label}</span>
               </motion.div>

@@ -9,7 +9,7 @@ type GitHubStatType = "stars" | "forks" | "commits";
 interface GitHubStatsCardProps {
   type: GitHubStatType;
   label: string;
-  value: number;
+  value: number | null;
   delay?: number;
 }
 
@@ -116,6 +116,8 @@ export function GitHubStatsCard({
   const theme = themeConfig[type];
 
   useEffect(() => {
+    if (value === null) return;
+
     if (shouldReduceAnimations) {
       setDisplayValue(value);
       return;
@@ -209,7 +211,7 @@ export function GitHubStatsCard({
           <h2 className="mb-1 text-sm font-medium text-text-primary">{label}</h2>
 
           <p className="mt-auto text-2xl font-semibold tracking-tight text-purple-primary">
-            {displayValue.toLocaleString()}
+            {value === null ? "—" : displayValue.toLocaleString()}
           </p>
         </div>
       </div>
@@ -311,7 +313,7 @@ export function GitHubStatsCard({
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="mt-auto text-2xl font-semibold tracking-tight text-purple-primary"
         >
-          {displayValue.toLocaleString()}
+          {value === null ? "—" : displayValue.toLocaleString()}
         </motion.p>
       </div>
     </motion.div>
