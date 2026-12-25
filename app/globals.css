@@ -71,6 +71,11 @@ html {
   .animate-rise-in {
     animation: rise-in 0.6s ease-out backwards;
   }
+
+  /* Only the first page of a visit fades in (see InSiteNavigationMarker) */
+  html[data-in-site] .animate-rise-in {
+    animation: none;
+  }
 }
 
 /* This addresses the issue of the iframe being too close to the bottom of the article pages or other elements */
