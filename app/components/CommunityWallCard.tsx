@@ -52,6 +52,7 @@ export function CommunityWallCard({
           src={getAvatarSrc(profilePicture)}
           className="p2 h-8 w-8 flex-shrink-0 rounded-full border-2 border-transparent ring-1 ring-slate-300"
           alt={`${author}'s avatar`}
+          loading="lazy"
         />
         <p className="truncate text-text-secondary">{author}</p>
       </div>
