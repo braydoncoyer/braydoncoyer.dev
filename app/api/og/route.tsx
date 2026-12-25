@@ -2,8 +2,11 @@ import { ImageResponse } from "next/og";
 import { NextRequest } from "next/server";
 import fs from "fs";
 import path from "path";
+import { posts } from "#site/content";
 
 export const runtime = "nodejs";
+
+const blogImageNames = new Set(posts.map((post) => post.imageName));
 
 export async function GET(request: NextRequest) {
   try {
@@ -18,7 +21,7 @@ export async function GET(request: NextRequest) {
 
     // Read the blog image
     let blogImageSrc = "";
-    if (imageName) {
+    if (blogImageNames.has(imageName)) {
       const blogImagePath = path.join(publicDir, "blog", imageName);
       if (fs.existsSync(blogImagePath)) {
         const blogImageBuffer = fs.readFileSync(blogImagePath);
