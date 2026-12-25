@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { MDXContent } from "@/app/components/mdx";
 import { NewsletterSignUp } from "@/app/components/NewsletterSignUp";
+import { OptimizedImage } from "@/app/components/OptimizedImage";
 import { fetchAndSortChangelogPosts } from "@/app/lib/utils";
 import { GridWrapper } from "@/app/components/GridWrapper";
 import { pageMetadata } from "@/app/lib/seo";
@@ -71,7 +71,7 @@ export default async function ChangelogPage() {
                         {post.title}
                       </h2>
                       {post.imageName ? (
-                        <Image
+                        <OptimizedImage
                           className="drama-shadow mb-12 aspect-video h-auto w-full rounded-xl object-cover"
                           src={`/${post.imageName}`}
                           alt=""
