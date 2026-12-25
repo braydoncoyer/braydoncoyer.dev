@@ -1,4 +1,4 @@
-import * as Headless from "@headlessui/react";
+import { DataInteractive } from "@headlessui/react";
 import NextLink, { type LinkProps } from "next/link";
 import { forwardRef } from "react";
 
@@ -7,8 +7,8 @@ export const Link = forwardRef(function Link(
   ref: React.ForwardedRef<HTMLAnchorElement>,
 ) {
   return (
-    <Headless.DataInteractive>
+    <DataInteractive>
       <NextLink ref={ref} {...props} />
-    </Headless.DataInteractive>
+    </DataInteractive>
   );
 });
