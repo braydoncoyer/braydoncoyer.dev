@@ -20,12 +20,9 @@ export function absoluteUrl(path: string) {
   return new URL(path, siteMetadata.siteUrl).toString();
 }
 
-export function postOgImageUrl(post: {
-  title: string;
-  summary: string;
-  imageName: string;
-}) {
-  return `/api/og?title=${encodeURIComponent(post.title)}&summary=${encodeURIComponent(post.summary)}&image=${encodeURIComponent(post.imageName)}`;
+// Built ahead of time by app/og/[slug]/route.tsx.
+export function postOgImageUrl(post: { slug: string }) {
+  return `/og/${post.slug}.jpg`;
 }
 
 // Metadata for a top-level page: title, description, canonical URL and social
