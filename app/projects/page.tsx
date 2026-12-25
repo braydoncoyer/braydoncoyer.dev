@@ -1,4 +1,5 @@
 import { GridWrapper } from "@/app/components/GridWrapper";
+import { OptimizedImage } from "@/app/components/OptimizedImage";
 import { pageMetadata } from "@/app/lib/seo";
 
 export const metadata = pageMetadata({
@@ -12,6 +13,8 @@ interface Project {
   title: string;
   description: string;
   image: string;
+  imageWidth: number;
+  imageHeight: number;
   url: string;
 }
 
@@ -21,6 +24,8 @@ const projects: Project[] = [
     description:
       "A web development conference for charity, the Commit Your Code Conference website was designed and built by me using Figma, Next.js and Tailwind CSS.",
     image: "/projects/commit_your_code_project.jpeg",
+    imageWidth: 2460,
+    imageHeight: 1782,
     url: "https://www.commityourcode.com/",
   },
   {
@@ -28,15 +33,15 @@ const projects: Project[] = [
     description:
       "Pomegradient is a web-based gradient solution that allows you to find, save and craft gradients with a creative community!",
     image: "/projects/pomegradient_project.jpeg",
+    imageWidth: 3018,
+    imageHeight: 2100,
     url: "https://www.pomegradient.com/",
   },
 ];
 
-function ProjectImage(props) {
-  return (
-    <img src={props.src} alt={props.alt} className="drama-shadow rounded-xl" />
-  );
-}
+// Width of the image at each breakpoint, so phones get small files.
+const IMAGE_SIZES =
+  "(min-width: 1280px) 1134px, (min-width: 1024px) calc(100vw - 146px), calc(100vw - 106px)";
 
 export default function ProjectPage() {
   return (
@@ -48,10 +53,18 @@ export default function ProjectPage() {
       </GridWrapper>
 
       <GridWrapper className="space-y-12">
-        {projects.map((project) => (
+        {projects.map((project, index) => (
           <div key={project.title} className="space-y-12">
             <GridWrapper className="px-10">
-              <ProjectImage src={project.image} alt={project.title} />
+              <OptimizedImage
+                src={project.image}
+                alt={project.title}
+                width={project.imageWidth}
+                height={project.imageHeight}
+                sizes={IMAGE_SIZES}
+                priority={index === 0}
+                className="drama-shadow rounded-xl"
+              />
             </GridWrapper>
             <GridWrapper className="px-10">
               <div className="max-w-2xl text-balance">
