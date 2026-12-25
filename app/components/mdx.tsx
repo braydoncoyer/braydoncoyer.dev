@@ -8,6 +8,7 @@ import { BgGradient } from "./BgGradient";
 import { CodePlayground } from "./CodePlayground";
 import { Details, DetailsSummary } from "./Details";
 import { LinkPreview } from "./LinkPreview";
+import { OptimizedImage } from "./OptimizedImage";
 import type { LinkPreviewData, LinkPreviewManifest } from "@/app/lib/link-previews/types";
 
 interface MDXProps {
@@ -146,8 +147,24 @@ function CustomLink({ href, children, ...rest }: { href: string; children: React
 }
 
 function RoundedImage(props) {
+  const className = "drama-shadow rounded-xl";
+
+  // Only our own files go through the image optimizer.
+  if (!props.src?.startsWith("/blog/")) {
+    return <img src={props.src} alt={props.alt} className={className} />;
+  }
+
+  // 805px is the article column. The real ratio takes over once it loads, so
+  // these load eagerly: lazy ones would move the page during jumps to a heading.
   return (
-    <img src={props.src} alt={props.alt} className="drama-shadow rounded-xl" />
+    <OptimizedImage
+      src={props.src}
+      alt={props.alt ?? ""}
+      width={805}
+      height={453}
+      loading="eager"
+      className={`${className} w-full`}
+    />
   );
 }
 
