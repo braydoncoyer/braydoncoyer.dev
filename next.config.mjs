@@ -92,6 +92,20 @@ const config = {
         destination: "/blog/how-i-define-mvp",
         permanent: true,
       },
+      // Send the production *.vercel.app hosts to the real domain so search
+      // engines stop indexing a duplicate copy of the site. Preview deployments
+      // keep working on their own URLs.
+      ...(process.env.VERCEL_ENV === "production"
+        ? [
+            {
+              source:
+                "/:path((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpe?g|gif|svg|webp|avif|mp3|pdf)$).*)",
+              has: [{ type: "host", value: ".+\\.vercel\\.app" }],
+              destination: "https://www.braydoncoyer.dev/:path",
+              permanent: true,
+            },
+          ]
+        : []),
     ];
   },
 };
