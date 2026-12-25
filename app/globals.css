@@ -58,6 +58,21 @@ html {
   animation-play-state: paused;
 }
 
+/* Entrance fade. Runs from CSS so it starts at first paint, not after hydration.
+   "backwards" (not "both") leaves no styles behind when it ends. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@layer utilities {
+  .animate-rise-in {
+    animation: rise-in 0.6s ease-out backwards;
+  }
+}
+
 /* This addresses the issue of the iframe being too close to the bottom of the article pages or other elements */
 iframe {
   margin-bottom: 2rem;
