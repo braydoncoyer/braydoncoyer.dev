@@ -6,6 +6,7 @@ import { NewsletterSignUp } from "@/app/components/NewsletterSignUp";
 import { posts } from "#site/content";
 import { getRelatedBlogPosts } from "@/app/lib/utils";
 import { FeaturedBlogCard } from "@/app/components/FeaturedBlogCard";
+import { OptimizedImage } from "@/app/components/OptimizedImage";
 import { BgGradient } from "@/app/components/BgGradient";
 import readingDuration from "reading-duration";
 import clsx from "clsx";
@@ -118,13 +119,24 @@ export default async function BlogPage({ params }: BlogPageProps) {
         <span className="absolute bottom-12 right-[44.5px] z-20 hidden h-px w-2 bg-white md:block"></span>
         <span className="absolute bottom-[44.5px] right-[48px] z-20 hidden h-2 w-px bg-white md:block"></span>
 
-        <div
-          className="drama-shadow flex h-[350px] w-full flex-col justify-end rounded-2xl bg-cover bg-center bg-no-repeat p-8 md:mb-16 md:h-[600px] md:p-16"
-          style={{
-            backgroundImage: `linear-gradient(to top, rgba(99, 102, 241, 1) 0%, rgba(99, 102, 241, 0.1) 30%, transparent 35%), url('/blog/${post.imageName}')`,
-          }}
-        >
-          <div className="mt-auto">
+        <div className="drama-shadow flex h-[350px] w-full flex-col justify-end rounded-2xl p-8 md:mb-16 md:h-[600px] md:p-16">
+          <OptimizedImage
+            src={`/blog/${post.imageName}`}
+            alt=""
+            width={1200}
+            height={675}
+            priority
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full rounded-2xl object-cover"
+          />
+          <div
+            className="absolute inset-0 rounded-2xl"
+            style={{
+              backgroundImage:
+                "linear-gradient(to top, rgba(99, 102, 241, 1) 0%, rgba(99, 102, 241, 0.1) 30%, transparent 35%)",
+            }}
+          />
+          <div className="relative mt-auto">
             <div className="mb-4 hidden gap-2 md:flex md:flex-wrap">
               {post.categories.slice(0, 3).map((category, index) => (
                 <div

@@ -39,6 +39,15 @@ const config = {
   },
   async redirects() {
     return [
+      // The blog filter used to be a query string. Next puts the value into the
+      // destination unencoded, so only plain names match: "?category=.." would
+      // redirect to itself. Anything else stays on the full list.
+      {
+        source: "/blog",
+        has: [{ type: "query", key: "category", value: "(?<category>[\\w-]+)" }],
+        destination: "/blog/category/:category",
+        permanent: true,
+      },
       // Handle trailing slashes on blog posts (Google Search Console 404s)
       {
         source: "/blog/:slug/",

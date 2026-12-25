@@ -17,7 +17,7 @@ export async function ViewCounter({
 
   return (
     <span className={clsx(className)}>
-      {viewCount} {viewCount === 1 ? "read" : "reads"}
+      {viewCount ?? "—"} {viewCount === 1 ? "read" : "reads"}
     </span>
   );
 }

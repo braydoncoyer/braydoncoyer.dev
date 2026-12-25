@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { OptimizedImage } from "./OptimizedImage";
 import Link from "next/link";
 import { useRef } from "react";
 
@@ -42,7 +42,7 @@ export function VideoCard({
           }}
           className="group relative"
         >
-          <Image
+          <OptimizedImage
             src={thumbnailUrl}
             width={400}
             height={225}
@@ -65,7 +65,7 @@ export function VideoCard({
         </div>
       ) : (
         <div className="relative">
-          <Image
+          <OptimizedImage
             src={thumbnailUrl}
             width={400}
             height={225}
