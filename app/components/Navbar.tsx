@@ -20,6 +20,13 @@ const navigationLinks: readonly NavigationLink[] = [
   { name: "Toolbox", link: "/toolbox" },
 ] as const;
 
+// A category page is the blog list with a filter on.
+function isCurrentPage(path: string, link: string) {
+  return (
+    path === link || (link === "/blog" && path.startsWith("/blog/category/"))
+  );
+}
+
 const Navbar: React.FC = () => {
   return (
     <header role="banner">
@@ -33,7 +40,7 @@ function DesktopNav() {
   const path = usePathname();
 
   const determineActiveClass = (link: string): string => {
-    return path === link ? "text-text-primary" : "text-gray-500";
+    return isCurrentPage(path, link) ? "text-text-primary" : "text-gray-500";
   };
 
   return (
@@ -115,9 +122,11 @@ function MobileNav() {
                 href={link}
                 key={link}
                 className={`rounded-lg px-3 py-2 text-xl/9 font-medium ${
-                  path === link ? "text-text-primary" : "text-text-secondary"
+                  isCurrentPage(path, link)
+                    ? "text-text-primary"
+                    : "text-text-secondary"
                 } data-active:bg-gray-950/5`}
-                aria-current={path === link ? "page" : undefined}
+                aria-current={isCurrentPage(path, link) ? "page" : undefined}
               >
                 {name}
               </Link>

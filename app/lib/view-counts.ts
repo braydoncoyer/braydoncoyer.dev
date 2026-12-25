@@ -7,7 +7,8 @@ import { createSupabaseAdminClient } from "./supabase/server";
 const PAGE_SIZE = 1000;
 const TIMEOUT_MS = 3000;
 
-// Throws on failure so that unstable_cache never stores a bad result.
+// Throws on failure so that unstable_cache never stores a bad result and keeps
+// the last good one.
 async function fetchViewCounts() {
   const supabase = await createSupabaseAdminClient();
   const signal = AbortSignal.timeout(TIMEOUT_MS);
@@ -30,25 +31,30 @@ async function fetchViewCounts() {
   }
 }
 
-// Shared between requests for up to a minute. The minute is part of the key, so
-// an old entry is never served while a refresh runs in the background: Next
-// doesn't keep the function alive for a refresh started inside a streamed
-// component, and it could be cut off when the response ends.
+// Only call this from pages that are built ahead of time (`revalidate`). While
+// such a page refreshes, Next waits for counts older than a minute to reload,
+// and falls back to the old ones when that fails. In a page rendered per
+// request it would serve the old ones and reload in the background, where the
+// reload can be cut off when the response ends.
 const getCachedViewCounts = unstable_cache(
-  (_minute: number) => fetchViewCounts(),
+  fetchViewCounts,
   ["article-view-counts"],
   { revalidate: 60 },
 );
 
 // React's cache makes every article in one render share a single lookup.
-const getViewCounts = cache(() =>
-  getCachedViewCounts(Math.floor(Date.now() / 60_000)),
-);
-
-export async function getViewCount(slug: string) {
+const getViewCounts = cache(async () => {
   try {
-    return (await getViewCounts())[slug] || 0;
-  } catch {
-    return 0;
+    return await getCachedViewCounts();
+  } catch (error) {
+    console.error("No view counts:", error);
+    return null;
   }
+});
+
+// Resolves to null when the counts have never been loaded, so that a failure
+// isn't shown as 0 reads.
+export async function getViewCount(slug: string) {
+  const counts = await getViewCounts();
+  return counts && (counts[slug] ?? 0);
 }

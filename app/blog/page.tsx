@@ -13,39 +13,25 @@ import { pageMetadata } from "@/app/lib/seo";
 const BLOG_DESCRIPTION =
   "Articles on front-end engineering, AI-assisted development, Angular, React, CSS, Tailwind and testing.";
 
-// A filtered list (/blog?category=angular) points search engines at the
-// matching category page, so the two URLs don't compete.
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
-  const category = (await searchParams).category?.toLowerCase();
-  return pageMetadata({
-    title: "Blog",
-    description: BLOG_DESCRIPTION,
-    path: category ? `/blog/category/${encodeURIComponent(category)}` : "/blog",
-  });
-}
+// Built ahead of time and refreshed every minute for the read counts. Reading
+// searchParams here would make it render on every request again, so a filtered
+// list is its own page (/blog/category/angular) and next.config.mjs redirects
+// the old /blog?category=angular links to it.
+export const revalidate = 60;
 
-export default async function BlogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ category?: string }>;
-}) {
+export const metadata = pageMetadata({
+  title: "Blog",
+  description: BLOG_DESCRIPTION,
+  path: "/blog",
+});
+
+export default function BlogPage() {
   const allPublishedBlogPosts = fetchAndSortBlogPosts();
   const categories = Array.from(
     extractUniqueBlogCategories(allPublishedBlogPosts),
   );
-  const category = (await searchParams).category?.toLowerCase() || "";
 
-  const displayedPosts = category
-    ? allPublishedBlogPosts.filter((post) =>
-        post.categories?.map((cat) => cat.toLowerCase()).includes(category),
-      )
-    : allPublishedBlogPosts;
-
-  const featuredPosts = !category && (
+  const featuredPosts = (
     <GridWrapper>
       <ul className="z-50 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
         {allPublishedBlogPosts.length > 0 ? (
@@ -75,22 +61,18 @@ export default async function BlogPage({
     <div className="mt-14 space-y-16 md:mt-16">
       <GridWrapper>
         <h1 className="mx-auto max-w-2xl text-center text-4xl font-medium leading-tight tracking-tighter text-text-primary md:text-6xl md:leading-[64px]">
-          {category
-            ? `Articles about ${category}`
-            : "Insightful && helpful content curated for you."}
+          {"Insightful && helpful content curated for you."}
         </h1>
       </GridWrapper>
 
       {featuredPosts}
       <div>
-        <CategorySelect categories={categories} currentCategory={category} />
-        <BlogPostList posts={displayedPosts} />
+        <CategorySelect categories={categories} currentCategory="" />
+        <BlogPostList posts={allPublishedBlogPosts} />
       </div>
 
       <NewsletterSignUp
-        title={
-          category ? `Stay updated on ${category} articles` : "Stay updated"
-        }
+        title="Stay updated"
         description="Sign up to receive notifications about new blog posts, insights, and exclusive content directly in your inbox."
         buttonText="Get Notified"
       />
