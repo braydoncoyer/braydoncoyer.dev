@@ -36,6 +36,13 @@ export default {
       },
       animation: {
         "spin-slow": "spin 14s linear infinite",
+        "pulse-ring": "pulse-ring 1.5s ease-out infinite",
+      },
+      keyframes: {
+        "pulse-ring": {
+          from: { transform: "scale(1)", opacity: "0.6" },
+          to: { transform: "scale(2)", opacity: "0" },
+        },
       },
     },
   },

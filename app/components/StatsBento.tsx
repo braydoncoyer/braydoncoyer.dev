@@ -160,26 +160,35 @@ function TrendLineWithIndicator({
             : "drop-shadow(0 0 3px rgba(139, 92, 246, 0.5))",
         }}
       />
-
-      {/* Pulse ring */}
-      <motion.circle
-        cx={animatedX}
-        cy={animatedY}
-        r="2.5"
-        fill="none"
-        stroke="rgb(139, 92, 246)"
-        strokeWidth="1"
-        vectorEffect="non-scaling-stroke"
-        animate={{
-          scale: [1, 2],
-          opacity: [0.6, 0],
-        }}
-        transition={{
-          scale: { duration: 1.5, repeat: Infinity, ease: "easeOut" },
-          opacity: { duration: 1.5, repeat: Infinity, ease: "easeOut" },
-        }}
-      />
     </svg>
+  );
+}
+
+// Pulse ring around the indicator dot. It is its own element, not a circle in the
+// chart SVG, so the endless animation runs on the compositor and leaves the main
+// thread idle. The wrapper matches the chart SVG's box, which is always square.
+function PulseRing({ animatedX }: { animatedX: ReturnType<typeof useSpring> }) {
+  // The ring is 5% of the chart wide, so offset by half to center it on the dot
+  const left = useTransform(animatedX, (x) => `${x - 2.5}%`);
+  const top = useTransform(animatedX, (x) => `${getYOnLine(x) - 2.5}%`);
+
+  return (
+    <div className="pointer-events-none absolute -right-6 left-0 top-8 aspect-square">
+      <motion.svg
+        aria-hidden="true"
+        className="absolute h-[5%] w-[5%] overflow-visible opacity-0 motion-safe:animate-pulse-ring"
+        style={{ left, top }}
+      >
+        <circle
+          cx="50%"
+          cy="50%"
+          r="50%"
+          fill="none"
+          stroke="rgb(139, 92, 246)"
+          strokeWidth="0.75"
+        />
+      </motion.svg>
+    </div>
   );
 }
 
@@ -287,6 +296,7 @@ export function StatsBento() {
 
         {/* Trend line with interactive indicator - rendered on top */}
         <TrendLineWithIndicator isHovered={isHovered} animatedX={animatedX} />
+        <PulseRing animatedX={animatedX} />
       </BentoCard>
     </div>
   );
