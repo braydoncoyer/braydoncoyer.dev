@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { withTimeout } from "@/app/lib/with-timeout";
 import { NextResponse, type NextRequest } from "next/server";
 import { siteMetadata } from "@/app/data/siteMetadata";
 
@@ -71,7 +72,8 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  await supabase.auth.getUser();
+  // Don't keep the page waiting when the auth server doesn't answer.
+  await withTimeout(supabase.auth.getUser(), 3000);
 
   return response;
 }
