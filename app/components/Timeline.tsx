@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { OptimizedImage } from "./OptimizedImage";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 
@@ -28,7 +28,13 @@ export function Timeline({ avatarUrl }: TimelineProps) {
         }}
       >
         <div className="relative h-9 w-9 overflow-hidden rounded-full border-2 border-bg-primary bg-bg-primary shadow-md">
-          <Image src={avatarUrl} alt="Profile" fill className="object-cover" />
+          <OptimizedImage
+            src={avatarUrl}
+            alt="Profile"
+            fill
+            sizes="36px"
+            className="object-cover"
+          />
         </div>
       </motion.div>
       <div className="bg-opacity-24 absolute bottom-0 left-1/2 top-0 w-2 -translate-x-1/2 rounded-full bg-[#E8ECEF] shadow-[inset_0_2px_1.5px_rgba(165,174,184,0.32)]">
