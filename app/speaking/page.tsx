@@ -138,6 +138,7 @@ export default function SpeakingPage() {
                 <Photo
                   width={192}
                   height={232}
+                  coverWidth={192}
                   src="/braydon_stir_trek.jpeg"
                   alt="Braydon at Stir Trek 2025."
                   direction="left"
@@ -161,6 +162,7 @@ export default function SpeakingPage() {
                 <Photo
                   width={222}
                   height={192}
+                  coverWidth={288}
                   src="/braydon_commit_your_code.jpeg"
                   alt="Braydon at Commit Your Code conference."
                   direction="left"
@@ -184,6 +186,7 @@ export default function SpeakingPage() {
                 <Photo
                   width={292}
                   height={220}
+                  coverWidth={365}
                   src="/react_miami_stage.jpg"
                   alt="Braydon on stage at React Miami 2026."
                   direction="right"
@@ -230,6 +233,7 @@ export default function SpeakingPage() {
                 <Photo
                   width={192}
                   height={232}
+                  coverWidth={192}
                   src="/braydon_react_miami_headshot.jpg"
                   alt="Braydon speaking at React Miami 2026."
                   direction="right"
@@ -352,12 +356,15 @@ export default function SpeakingPage() {
                       A variety of photos great for speaker headshots
                     </h2>
                   </div>
+                  {/* Raw <img> on purpose: organizers save these headshots, and
+                      next/image would hand them a small webp instead. */}
                   <div className="mt-12 flex w-full space-x-4">
                     <div className="relative">
                       <ShadowBox width={200} height={200}></ShadowBox>
                       <img
                         className="absolute left-1 top-2 h-[186px] w-[186px] rotate-[9deg] rounded-lg object-cover shadow"
                         src="/braydon_headshot_3.jpg"
+                        loading="lazy"
                         alt=""
                       />
                     </div>
@@ -367,6 +374,7 @@ export default function SpeakingPage() {
                       <img
                         className="absolute left-1 top-2 h-[186px] w-[186px] rotate-[-8deg] rounded-lg object-cover shadow"
                         src="/braydon_headshot_6.jpeg"
+                        loading="lazy"
                         alt=""
                       />
                     </div>

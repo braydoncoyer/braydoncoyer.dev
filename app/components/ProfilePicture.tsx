@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { getImageProps } from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 
 export function ProfilePicture() {
@@ -24,6 +25,15 @@ export function ProfilePicture() {
   useEffect(() => {
     changeImage();
   }, []);
+
+  // getImageProps instead of <Image> so the animated element stays a plain
+  // motion.img and only its source changes.
+  const { srcSet, src } = getImageProps({
+    src: imageSrc,
+    alt: "",
+    width: 100,
+    height: 100,
+  }).props;
 
   return (
     <div className="relative my-5 md:mt-9">
@@ -118,7 +128,8 @@ export function ProfilePicture() {
             <motion.img
               key={imageSrc}
               className="h-[100px] w-[100px] cursor-pointer rounded-full object-cover transition-opacity hover:opacity-90"
-              src={imageSrc}
+              srcSet={srcSet}
+              src={src}
               alt=""
               onClick={changeImage}
               initial={{ scale: 0.8, opacity: 0 }}

@@ -24,6 +24,7 @@ export const Photo = ({
   direction,
   width,
   height,
+  coverWidth = Math.max(width, height),
   ...props
 }: {
   src: string;
@@ -32,6 +33,12 @@ export const Photo = ({
   direction?: Direction;
   width: number;
   height: number;
+  /**
+   * How wide the source is drawn once object-cover has filled the box. The
+   * default suits square and portrait sources. A landscape source is drawn
+   * wider than its box, so pass height * (source width / source height).
+   */
+  coverWidth?: number;
 }) => {
   const [rotation, setRotation] = useState<number>(0);
   const x = useMotionValue(200);
@@ -92,8 +99,9 @@ export const Photo = ({
     >
       <div className="relative h-full w-full overflow-hidden rounded-lg shadow-sm shadow-slate-900/30">
         <MotionImage
-          className={cn("rounded-lg object-cover")}
-          fill
+          className={cn("absolute inset-0 h-full w-full rounded-lg object-cover")}
+          width={coverWidth}
+          height={height}
           src={src}
           alt={alt}
           {...props}
