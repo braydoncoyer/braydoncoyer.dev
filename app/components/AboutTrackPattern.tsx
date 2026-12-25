@@ -6,6 +6,35 @@ import React, { useEffect, useRef, useState } from "react";
 // M145 0.5 — the path's first point, until getPointAtLength can measure it.
 const PATH_START = { x: 145, y: 0.5 };
 
+const TRACK_PATH =
+  "M145 0.49999L145 43C145 51.8365 137.836 59 129 59L19.9999 59C11.1633 59 3.99987 66.1634 3.99987 75L3.99962 515C3.99961 523.837 11.163 531 19.9996 531L256 531C264.836 531 272 538.163 272 547L272 830.373C272 834.616 270.314 838.686 267.314 841.686L78.6861 1030.31C75.6855 1033.31 71.6158 1035 67.3724 1035L19.9996 1035C11.163 1035 3.99959 1042.16 3.99959 1051L3.99963 1471C3.99963 1479.84 11.1631 1487 19.9996 1487L256 1487C264.836 1487 272 1494.16 272 1503L272 1757C272 1765.84 279.163 1773 288 1773L380 1773";
+
+// The glow around the dot as [distance from the dot, opacity]. These values
+// trace a 120px circle with a 15px blur, without running a blur filter each
+// time the dot moves.
+const GLOW_RADIUS = 165;
+const GLOW_STOPS = [
+  [0, 0.3],
+  [80, 0.299],
+  [90, 0.292],
+  [100, 0.269],
+  [110, 0.217],
+  [120, 0.141],
+  [130, 0.069],
+  [140, 0.024],
+  [150, 0.006],
+  [GLOW_RADIUS, 0],
+];
+
+const svgProps = {
+  width: "380",
+  height: "1787",
+  viewBox: "-10 -10 380 1795",
+  fill: "none",
+  xmlns: "http://www.w3.org/2000/svg",
+  "aria-hidden": true,
+};
+
 /**
  * Progress along the timeline path.
  *
@@ -93,46 +122,64 @@ export function AboutTrackPattern() {
     };
   }, [scrollY]);
 
+  // Three stacked SVGs, bottom to top: glow, track, dot. The track's inner
+  // shadow is slow to paint in Safari, so there it gets its own layer that the
+  // moving glow and dot can't repaint. Only Safari supports the font value in
+  // the supports-[] check: other browsers paint this fast enough already, and
+  // in Chrome the extra layer makes the photos that overlap it look softer.
   return (
-    <div ref={containerRef}>
+    <div ref={containerRef} className="relative">
       <svg
+        {...svgProps}
         className="user-select-none pointer-events-none hidden lg:block"
-        width="380"
-        height="1787"
-        viewBox="-10 -10 380 1795"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <filter
-            id="purpleGlow"
-            x="-100%"
-            y="-100%"
-            width="300%"
-            height="300%"
-          >
-            <feGaussianBlur stdDeviation="15" result="blur" />
-            <feColorMatrix
-              in="blur"
-              type="matrix"
-              values="0 0 0 0 0.423
-                      0 0 0 0 0.278
-                      0 0 0 0 1
-                      0 0 0 0.6 0"
-            />
-          </filter>
+          <radialGradient id="aboutTrackGlow">
+            {GLOW_STOPS.map(([distance, opacity]) => (
+              <stop
+                key={distance}
+                offset={distance / GLOW_RADIUS}
+                stopColor="#AE90FF"
+                stopOpacity={opacity}
+              />
+            ))}
+          </radialGradient>
 
           {/* Create a mask using the path */}
           <mask id="pathMask">
             <path
-              d="M145 0.49999L145 43C145 51.8365 137.836 59 129 59L19.9999 59C11.1633 59 3.99987 66.1634 3.99987 75L3.99962 515C3.99961 523.837 11.163 531 19.9996 531L256 531C264.836 531 272 538.163 272 547L272 830.373C272 834.616 270.314 838.686 267.314 841.686L78.6861 1030.31C75.6855 1033.31 71.6158 1035 67.3724 1035L19.9996 1035C11.163 1035 3.99959 1042.16 3.99959 1051L3.99963 1471C3.99963 1479.84 11.1631 1487 19.9996 1487L256 1487C264.836 1487 272 1494.16 272 1503L272 1757C272 1765.84 279.163 1773 288 1773L380 1773"
+              d={TRACK_PATH}
               stroke="white"
               strokeWidth="8"
               strokeLinejoin="round"
               fill="none"
             />
           </mask>
+        </defs>
 
+        {/* Container for masked elements */}
+        <g mask="url(#pathMask)">
+          {/* Glowing circle */}
+          <motion.circle
+            cx={position.x}
+            cy={position.y}
+            r={GLOW_RADIUS}
+            fill="url(#aboutTrackGlow)"
+            transition={{
+              type: "spring",
+              damping: 20,
+              stiffness: 100,
+              mass: 0.5,
+            }}
+          />
+        </g>
+      </svg>
+
+      <svg
+        {...svgProps}
+        className="user-select-none pointer-events-none absolute inset-0 hidden supports-[font:-apple-system-body]:will-change-transform lg:block"
+      >
+        <defs>
           <filter
             id="filter0_i_395_898"
             x="0"
@@ -169,39 +216,22 @@ export function AboutTrackPattern() {
             />
           </filter>
         </defs>
-
-        {/* Container for masked elements */}
-        <g mask="url(#pathMask)">
-          {/* Glowing circle */}
-          <motion.circle
-            cx={position.x}
-            cy={position.y}
-            r="120"
-            fill="#6C47FF"
-            filter="url(#purpleGlow)"
-            opacity="0.5"
-            transition={{
-              type: "spring",
-              damping: 20,
-              stiffness: 100,
-              mass: 0.5,
-            }}
-          />
-        </g>
-
-        {/* Path on top */}
         <g filter="url(#filter0_i_395_898)">
           <path
             ref={pathRef}
-            d="M145 0.49999L145 43C145 51.8365 137.836 59 129 59L19.9999 59C11.1633 59 3.99987 66.1634 3.99987 75L3.99962 515C3.99961 523.837 11.163 531 19.9996 531L256 531C264.836 531 272 538.163 272 547L272 830.373C272 834.616 270.314 838.686 267.314 841.686L78.6861 1030.31C75.6855 1033.31 71.6158 1035 67.3724 1035L19.9996 1035C11.163 1035 3.99959 1042.16 3.99959 1051L3.99963 1471C3.99963 1479.84 11.1631 1487 19.9996 1487L256 1487C264.836 1487 272 1494.16 272 1503L272 1757C272 1765.84 279.163 1773 288 1773L380 1773"
+            d={TRACK_PATH}
             stroke="#D6DADE"
             strokeOpacity="0.24"
             strokeWidth="8"
             strokeLinejoin="round"
           />
         </g>
+      </svg>
 
-        {/* Main circle on top */}
+      <svg
+        {...svgProps}
+        className="user-select-none pointer-events-none absolute inset-0 hidden lg:block"
+      >
         <motion.circle
           className="fill-indigo-600"
           cx={position.x}
