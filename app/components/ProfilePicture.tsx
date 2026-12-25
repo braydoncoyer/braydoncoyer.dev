@@ -1,16 +1,54 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getImageProps } from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+
+// getImageProps instead of <Image> so the animated element stays a plain
+// motion.img and only its source changes.
+function getPhotoSource(src: string, unoptimized: boolean) {
+  const { props } = getImageProps({
+    src,
+    alt: "",
+    width: 100,
+    height: 100,
+    unoptimized,
+  });
+  // srcSet first: some browsers fetch src right away if it is set alone.
+  return { srcSet: props.srcSet, src: props.src };
+}
 
 export function ProfilePicture() {
   const [imageSrc, setImageSrc] = useState("/braydon_headshot_1.jpeg");
   const [isChanging, setIsChanging] = useState(false);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  // Photos the image optimizer failed on. These show the original file.
+  const [failedSrcs, setFailedSrcs] = useState<string[]>([]);
+  const nextSrc = useRef<string | null>(null);
+
+  const markFailed = (src: string) =>
+    setFailedSrcs((srcs) => (srcs.includes(src) ? srcs : [...srcs, src]));
+
+  // Load the next photo before swapping, so the current one stays visible on a
+  // slow connection. If the next photo can't load at all, nothing changes.
+  const showWhenLoaded = (src: string, unoptimized: boolean) => {
+    nextSrc.current = src;
+    const source = getPhotoSource(src, unoptimized);
+    const image = new Image();
+    image.onload = () => {
+      if (nextSrc.current !== src) return;
+      setIsChanging(true);
+      setImageSrc(src);
+    };
+    image.onerror = () => {
+      if (unoptimized || nextSrc.current !== src) return;
+      markFailed(src);
+      showWhenLoaded(src, true);
+    };
+    if (source.srcSet) image.srcset = source.srcSet;
+    image.src = source.src;
+  };
 
   const changeImage = () => {
-    setIsChanging(true);
     const images = [
       "/braydon_headshot_1.jpeg",
       "/braydon_headshot_3.jpg",
@@ -20,23 +58,13 @@ export function ProfilePicture() {
     ];
     const availableImages = images.filter((img) => img !== imageSrc);
     const randomIndex = Math.floor(Math.random() * availableImages.length);
-    setImageSrc(availableImages[randomIndex]);
+    const src = availableImages[randomIndex];
+    showWhenLoaded(src, failedSrcs.includes(src));
   };
 
   useEffect(() => {
     changeImage();
   }, []);
-
-  // getImageProps instead of <Image> so the animated element stays a plain
-  // motion.img and only its source changes.
-  const { srcSet, src } = getImageProps({
-    src: imageSrc,
-    alt: "",
-    width: 100,
-    height: 100,
-    // If the optimizer fails, show the original file.
-    unoptimized: failedSrc === imageSrc,
-  }).props;
 
   return (
     <div className="relative my-5 md:mt-9">
@@ -131,10 +159,9 @@ export function ProfilePicture() {
             <motion.img
               key={imageSrc}
               className="h-[100px] w-[100px] cursor-pointer rounded-full object-cover transition-opacity hover:opacity-90"
-              srcSet={srcSet}
-              src={src}
+              {...getPhotoSource(imageSrc, failedSrcs.includes(imageSrc))}
               alt=""
-              onError={() => setFailedSrc(imageSrc)}
+              onError={() => markFailed(imageSrc)}
               onClick={changeImage}
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
