@@ -152,7 +152,7 @@ export function ReactionBreakdown({
         <div className="relative z-20 flex h-full flex-col">
           <h2 className="mb-2 font-medium text-text-primary">Reactions</h2>
           <p className="mb-4 text-3xl font-bold tabular-nums tracking-tight text-purple-primary">
-            {total?.toLocaleString() ?? "—"}
+            {total?.toLocaleString("en-US") ?? "—"}
             <span className="ml-2 text-sm font-normal text-text-tertiary">total</span>
           </p>
 
@@ -166,7 +166,7 @@ export function ReactionBreakdown({
                   <div className="mb-2">
                     <config.Icon isHovered={false} shouldReduceAnimations={shouldReduceAnimations} />
                   </div>
-                  <span className="text-lg font-semibold tabular-nums text-text-primary">{count?.toLocaleString() ?? "—"}</span>
+                  <span className="text-lg font-semibold tabular-nums text-text-primary">{count?.toLocaleString("en-US") ?? "—"}</span>
                   <span className="text-xs text-text-tertiary">{config.label}</span>
                 </div>
               );
@@ -196,7 +196,7 @@ export function ReactionBreakdown({
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="mb-4 text-3xl font-bold tabular-nums tracking-tight text-purple-primary"
         >
-          {total?.toLocaleString() ?? "—"}
+          {total?.toLocaleString("en-US") ?? "—"}
           <span className="ml-2 text-sm font-normal text-text-tertiary">total</span>
         </motion.p>
 
@@ -231,7 +231,7 @@ export function ReactionBreakdown({
                   animate={{ scale: isReactionHovered ? 1.1 : 1 }}
                   className="text-lg font-semibold tabular-nums text-text-primary"
                 >
-                  {count?.toLocaleString() ?? "—"}
+                  {count?.toLocaleString("en-US") ?? "—"}
                 </motion.span>
                 <span className="text-xs text-text-tertiary">{config.label}</span>
               </motion.div>

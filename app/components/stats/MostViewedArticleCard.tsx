@@ -158,7 +158,7 @@ export function MostViewedArticleCard({
             {/* View count */}
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold tabular-nums tracking-tight text-purple-primary">
-                {effectiveDisplayCount.toLocaleString()}
+                {effectiveDisplayCount.toLocaleString("en-US")}
               </span>
               <span className="text-sm text-text-tertiary">views</span>
             </div>
@@ -298,7 +298,7 @@ export function MostViewedArticleCard({
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
               className="text-3xl font-bold tabular-nums tracking-tight text-purple-primary"
             >
-              {effectiveDisplayCount.toLocaleString()}
+              {effectiveDisplayCount.toLocaleString("en-US")}
             </motion.span>
             <span className="text-sm text-text-tertiary">views</span>
           </div>

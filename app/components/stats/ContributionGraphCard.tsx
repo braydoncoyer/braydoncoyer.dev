@@ -144,7 +144,7 @@ export function ContributionGraphCard({
         </div>
         <div className="text-right">
           <span className="text-2xl font-semibold tracking-tight text-purple-primary">
-            {displayCount.toLocaleString()}
+            {displayCount.toLocaleString("en-US")}
           </span>
           <p className="text-xs text-text-tertiary">contributions</p>
         </div>
@@ -367,7 +367,7 @@ export function ContributionGraphCard({
           className="text-right"
         >
           <span className="text-2xl font-semibold tracking-tight text-purple-primary">
-            {displayCount.toLocaleString()}
+            {displayCount.toLocaleString("en-US")}
           </span>
           <p className="text-xs text-text-tertiary">contributions</p>
         </motion.div>

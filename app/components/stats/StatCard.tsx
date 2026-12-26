@@ -88,7 +88,7 @@ export function StatCard({
           <p className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary">
             {numericValue !== null ? (
               <>
-                {displayValue?.toLocaleString()}
+                {displayValue?.toLocaleString("en-US")}
                 {suffix && (
                   <span className="ml-1 text-lg font-normal text-text-secondary">
                     {suffix}
@@ -137,7 +137,7 @@ export function StatCard({
         >
           {numericValue !== null ? (
             <>
-              {displayValue?.toLocaleString()}
+              {displayValue?.toLocaleString("en-US")}
               {suffix && (
                 <span className="ml-1 text-lg font-normal text-text-secondary">
                   {suffix}

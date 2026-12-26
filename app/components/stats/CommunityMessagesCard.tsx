@@ -180,7 +180,7 @@ export function CommunityMessagesCard({
             </h2>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold tabular-nums tracking-tight text-purple-primary">
-                {count === null ? "—" : displayCount.toLocaleString()}
+                {count === null ? "—" : displayCount.toLocaleString("en-US")}
               </span>
               <span className="text-sm text-text-tertiary">messages</span>
             </div>
@@ -362,7 +362,7 @@ export function CommunityMessagesCard({
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
               className="text-3xl font-bold tabular-nums tracking-tight text-purple-primary"
             >
-              {count === null ? "—" : displayCount.toLocaleString()}
+              {count === null ? "—" : displayCount.toLocaleString("en-US")}
             </motion.span>
             <span className="text-sm text-text-tertiary">messages</span>
           </div>
