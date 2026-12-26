@@ -149,21 +149,25 @@ function CustomLink({ href, children, ...rest }: { href: string; children: React
 function RoundedImage(props) {
   const className = "drama-shadow rounded-xl";
 
-  // Only our own files go through the image optimizer.
-  if (!props.src?.startsWith("/blog/")) {
+  const width = Number(props.width);
+  const height = Number(props.height);
+
+  // Only our own files go through the image optimizer. Velite gives those their
+  // real size (velite.config.ts), so loading them late doesn't move the page.
+  if (!props.src?.startsWith("/") || !width || !height) {
     return <img src={props.src} alt={props.alt} className={className} />;
   }
 
-  // 805px is the article column. The real ratio takes over once it loads, so
-  // these load eagerly: lazy ones would move the page during jumps to a heading.
+  // 805px is the article column. Smaller images keep their own size.
+  const shownWidth = Math.min(width, 805);
+
   return (
     <OptimizedImage
       src={props.src}
       alt={props.alt ?? ""}
-      width={805}
-      height={453}
-      loading="eager"
-      className={`${className} w-full`}
+      width={shownWidth}
+      height={Math.round((height * shownWidth) / width)}
+      className={className}
     />
   );
 }
