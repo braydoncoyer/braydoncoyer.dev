@@ -91,6 +91,7 @@ export function DaysSinceRevamp({
                 month: "short",
                 day: "numeric",
                 year: "numeric",
+                timeZone: "UTC",
               })}
             </p>
           </div>
@@ -146,6 +147,7 @@ export function DaysSinceRevamp({
               month: "short",
               day: "numeric",
               year: "numeric",
+              timeZone: "UTC",
             })}
           </p>
         </div>

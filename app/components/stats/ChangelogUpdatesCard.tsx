@@ -108,6 +108,7 @@ export function ChangelogUpdatesCard({
                       {new Date(item.publishedAt).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
+                        timeZone: "UTC",
                       })}
                     </time>
                   </div>
@@ -216,6 +217,7 @@ export function ChangelogUpdatesCard({
                     {new Date(item.publishedAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
+                      timeZone: "UTC",
                     })}
                   </time>
                 </div>
