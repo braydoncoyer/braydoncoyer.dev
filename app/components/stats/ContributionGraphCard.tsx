@@ -97,11 +97,15 @@ export function ContributionGraphCard({
       const firstDay = week.contributionDays[0];
       if (firstDay) {
         const date = new Date(firstDay.date);
-        const month = date.getMonth();
+        // Dates without a time are midnight UTC
+        const month = date.getUTCMonth();
         if (month !== currentMonth) {
           currentMonth = month;
           months.push({
-            label: date.toLocaleDateString("en-US", { month: "short" }),
+            label: date.toLocaleDateString("en-US", {
+              month: "short",
+              timeZone: "UTC",
+            }),
             index: weekIndex,
           });
         }
