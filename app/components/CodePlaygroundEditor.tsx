@@ -9,6 +9,7 @@ import {
 } from "@codesandbox/sandpack-react";
 
 import type { CodePlaygroundProps } from "./CodePlayground";
+import { StaticPreview } from "./StaticPreview";
 
 interface CodePlaygroundEditorProps extends CodePlaygroundProps {
   activeFile: string;
@@ -95,13 +96,16 @@ export function CodePlaygroundEditor({
           editorHeight={editorHeight}
           showTabs={Object.keys(files).length > 1}
         />
-        {showPreview && (
-          <SandpackPreview
-            style={{ height: `${editorHeight}px` }}
-            showOpenInCodeSandbox={false}
-            showRefreshButton={false}
-          />
-        )}
+        {showPreview &&
+          (template === "static" ? (
+            <StaticPreview height={editorHeight} />
+          ) : (
+            <SandpackPreview
+              style={{ height: `${editorHeight}px` }}
+              showOpenInCodeSandbox={false}
+              showRefreshButton={false}
+            />
+          ))}
       </SandpackLayout>
     </SandpackProvider>
   );
