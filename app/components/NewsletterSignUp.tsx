@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { motion } from "framer-motion";
 import { GridWrapper } from "./GridWrapper";
 import { createContact } from "@/app/db/actions";
+
+const GRADIENT_TRANSITION =
+  "stop-color 0.5s ease-out, stop-opacity 0.5s ease-out";
 
 interface NewsletterSignUpProps {
   title?: string;
@@ -240,7 +242,7 @@ export function NewsletterSignUp({
                     result="effect1_innerShadow_185_3161"
                   />
                 </filter>
-                <motion.linearGradient
+                <linearGradient
                   id="paint0_linear_185_3161"
                   x1="250.5"
                   y1="119.845"
@@ -248,22 +250,22 @@ export function NewsletterSignUp({
                   y2="501"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <motion.stop
-                    animate={{
+                  <stop
+                    style={{
+                      transition: GRADIENT_TRANSITION,
                       stopColor: formState.isSuccess ? "#4f46e5" : "#4B4B4F",
                     }}
-                    transition={{ duration: 0.5 }}
                   />
-                  <motion.stop
+                  <stop
                     offset="1"
-                    animate={{
+                    style={{
+                      transition: GRADIENT_TRANSITION,
                       stopColor: formState.isSuccess ? "#818cf8" : "#3C3C3F",
                       stopOpacity: formState.isSuccess ? 1 : 0,
                     }}
-                    transition={{ duration: 0.5 }}
                   />
-                </motion.linearGradient>
-                <motion.linearGradient
+                </linearGradient>
+                <linearGradient
                   id="paint1_linear_185_3161"
                   x1="236.758"
                   y1="59.688"
@@ -271,20 +273,20 @@ export function NewsletterSignUp({
                   y2="418.249"
                   gradientUnits="userSpaceOnUse"
                 >
-                  <motion.stop
-                    animate={{
+                  <stop
+                    style={{
+                      transition: GRADIENT_TRANSITION,
                       stopColor: formState.isSuccess ? "#4f46e5" : "#4B4B4F",
                     }}
-                    transition={{ duration: 0.5 }}
                   />
-                  <motion.stop
+                  <stop
                     offset="1"
-                    animate={{
+                    style={{
+                      transition: GRADIENT_TRANSITION,
                       stopColor: formState.isSuccess ? "#818cf8" : "#3C3C3F",
                     }}
-                    transition={{ duration: 0.5 }}
                   />
-                </motion.linearGradient>
+                </linearGradient>
               </defs>
             </svg>
           </div>
