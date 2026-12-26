@@ -182,6 +182,7 @@ export function LinkPreview({
             url={href}
             width={preview.width}
             height={preview.height}
+            isLinkActive={isHoveringLink}
             position={supportsAnchor ? null : position}
             anchorName={supportsAnchor ? anchorName : undefined}
             onMouseEnter={() => setIsHoveringPopover(true)}

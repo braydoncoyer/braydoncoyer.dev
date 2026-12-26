@@ -1,12 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+// Long enough to skip links the pointer only passes over, and well inside the
+// 200ms the popover waits before opening.
+const LOAD_DELAY = 50;
 
 interface LinkPreviewImageProps {
   src: string;
   alt: string;
   width: number;
   height: number;
+  /** The link is hovered or focused, so its screenshot is about to be needed */
+  isLinkActive: boolean;
 }
 
 export function LinkPreviewImage({
@@ -14,9 +20,21 @@ export function LinkPreviewImage({
   alt,
   width,
   height,
+  isLinkActive,
 }: LinkPreviewImageProps) {
+  const [shouldLoad, setShouldLoad] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    if (!isLinkActive || isLoaded) return;
+
+    const timeout = setTimeout(() => {
+      setShouldLoad(true);
+      setHasError(false); // Try again if an earlier hover failed
+    }, LOAD_DELAY);
+    return () => clearTimeout(timeout);
+  }, [isLinkActive, isLoaded]);
 
   // If there's an error, don't render anything (graceful degradation)
   if (hasError) {
@@ -39,7 +57,7 @@ export function LinkPreviewImage({
 
       {/* Image with CSS transition */}
       <img
-        src={src}
+        src={shouldLoad ? src : undefined}
         alt={alt}
         width={displayWidth}
         height={displayHeight}
