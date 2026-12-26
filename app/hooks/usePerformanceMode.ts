@@ -27,12 +27,18 @@ export function usePerformanceMode(): PerformanceMode {
         "(prefers-reduced-motion: reduce)"
       ).matches;
 
-      setMode({
-        isMobile,
-        prefersReducedMotion,
-        // Reduce animations for EITHER mobile performance OR accessibility
-        shouldReduceAnimations: isMobile || prefersReducedMotion,
-      });
+      setMode((prev) =>
+        // Resize fires constantly; keep the same object so nothing re-renders
+        prev.isMobile === isMobile &&
+        prev.prefersReducedMotion === prefersReducedMotion
+          ? prev
+          : {
+              isMobile,
+              prefersReducedMotion,
+              // Reduce animations for EITHER mobile performance OR accessibility
+              shouldReduceAnimations: isMobile || prefersReducedMotion,
+            }
+      );
     };
 
     checkPerformanceMode();
