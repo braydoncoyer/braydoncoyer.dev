@@ -9,6 +9,15 @@ if (!process.env.VELITE_STARTED && (isDev || isBuild)) {
 /** @type {import('next').NextConfig} */
 const config = {
   trailingSlash: false,
+  // The social card routes read images from public/ by name, so Next would pack
+  // all of public/ into them, article audio included, and every server function
+  // on the site would start more slowly.
+  outputFileTracingExcludes: {
+    // Needs only the article images and its overlay.
+    "/api/og": ["./public/!(blog|braydoncoyer_og_overlay.png){,/**/*}"],
+    // Drawn at build time, never while the site is running.
+    "/og/*": ["./public/**/*"],
+  },
   async headers() {
     return [
       {
