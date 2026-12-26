@@ -72,7 +72,7 @@ export function TopArticlesCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={cardClassName}
+      className={`${cardClassName} still:!transform-none still:!opacity-100`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -87,6 +87,7 @@ export function TopArticlesCard({
             {articles.map((article, index) => (
               <motion.li
                 key={article.slug}
+                className="still:!transform-none still:!opacity-100"
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: delay + index * 0.1 }}
@@ -111,7 +112,7 @@ export function TopArticlesCard({
                             : "rgb(108, 71, 255)",
                       }}
                       transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-purple-primary/10 text-xs font-medium text-purple-primary"
                     >
                       {index + 1}
                     </motion.span>
@@ -122,7 +123,7 @@ export function TopArticlesCard({
                             ? "rgb(30, 41, 59)"
                             : "rgb(94, 95, 110)",
                       }}
-                      className="line-clamp-2 text-sm leading-relaxed"
+                      className="line-clamp-2 text-sm leading-relaxed text-text-secondary"
                     >
                       {article.title}
                     </motion.span>

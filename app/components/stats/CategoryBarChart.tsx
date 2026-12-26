@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, type MotionStyle } from "framer-motion";
 import { useState } from "react";
 import type { CategoryCount } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
@@ -86,7 +86,7 @@ export function CategoryBarChart({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={cardClassName}
+      className={`${cardClassName} still:!transform-none still:!opacity-100`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -111,7 +111,7 @@ export function CategoryBarChart({
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: delay + index * 0.08 }}
-                className="group/bar"
+                className="group/bar still:!transform-none still:!opacity-100"
                 onMouseEnter={() => setHoveredBar(index)}
                 onMouseLeave={() => setHoveredBar(null)}
               >
@@ -124,7 +124,7 @@ export function CategoryBarChart({
                       scale: isBarHovered ? 1.1 : 1,
                       color: isBarHovered ? "#6C47FF" : "#A5AEB8",
                     }}
-                    className="ml-2 shrink-0 text-xs font-semibold tabular-nums"
+                    className="ml-2 shrink-0 text-xs font-semibold tabular-nums text-text-tertiary"
                   >
                     {category.count}
                   </motion.span>
@@ -148,7 +148,8 @@ export function CategoryBarChart({
                         damping: 20,
                       },
                     }}
-                    className={`absolute inset-y-0 left-0 origin-left rounded-full ${color}`}
+                    className={`absolute inset-y-0 left-0 origin-left rounded-full still:!w-[var(--still)] ${color}`}
+                    style={{ "--still": `${percentage}%` } as MotionStyle}
                   />
                 </div>
               </motion.div>
@@ -159,7 +160,7 @@ export function CategoryBarChart({
         {categories.length > 6 && (
           <motion.p
             animate={{ opacity: isHovered ? 1 : 0.6 }}
-            className="mt-4 text-xs text-text-tertiary"
+            className="mt-4 text-xs text-text-tertiary still:!opacity-60"
           >
             +{categories.length - 6} more categories
           </motion.p>

@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { CountUp } from "./CountUp";
 
 interface SiteViewsCardProps {
   value: number | null;
@@ -97,6 +98,7 @@ function RisingWave({ isHovered, delay, shouldReduceAnimations }: { isHovered: b
         <motion.path
           d={areaPath}
           fill={isHovered ? "url(#waveGradientHover)" : "url(#waveGradient)"}
+          className="still:!transform-none still:!opacity-100"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: isHovered ? -3 : 0 }}
           transition={{
@@ -111,6 +113,7 @@ function RisingWave({ isHovered, delay, shouldReduceAnimations }: { isHovered: b
           stroke={isHovered ? "url(#lineGradHover)" : "url(#lineGrad)"}
           strokeWidth={2}
           strokeLinecap="round"
+          className="still:!opacity-100 still:![stroke-dasharray:none]"
           initial={{ pathLength: 0, opacity: 0 }}
           animate={{ pathLength: 1, opacity: 1, y: isHovered ? -3 : 0 }}
           transition={{
@@ -137,6 +140,7 @@ function RisingWave({ isHovered, delay, shouldReduceAnimations }: { isHovered: b
           cy="10"
           r="4"
           fill="rgb(99, 102, 241)"
+          className="still:!transform-none still:!opacity-100"
           initial={{ opacity: 0, scale: 0 }}
           animate={{ opacity: isHovered ? 1 : 0.5, scale: 1, y: isHovered ? -3 : 0 }}
           transition={{
@@ -201,7 +205,7 @@ function TrendArrow({ isHovered, shouldReduceAnimations }: { isHovered: boolean;
   // Desktop: Animated
   return (
     <motion.div
-      className="flex items-center gap-1 text-emerald-500"
+      className="flex items-center gap-1 text-emerald-500 still:!transform-none still:!opacity-100"
       initial={{ opacity: 0, x: -10 }}
       animate={{ opacity: 1, x: 0, y: isHovered ? -2 : 0 }}
       transition={{
@@ -274,7 +278,7 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
           </div>
 
           <p className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary">
-            {value === null ? "—" : displayValue.toLocaleString("en-US")}
+            {value === null ? "—" : value.toLocaleString("en-US")}
           </p>
         </div>
       </div>
@@ -287,7 +291,7 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={cardClassName}
+      className={`${cardClassName} still:!transform-none still:!opacity-100`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -305,7 +309,7 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary"
         >
-          {value === null ? "—" : displayValue.toLocaleString("en-US")}
+          {value === null ? "—" : <CountUp count={displayValue} value={value} />}
         </motion.p>
       </div>
     </motion.div>

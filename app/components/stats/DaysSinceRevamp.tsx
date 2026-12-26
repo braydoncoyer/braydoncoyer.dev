@@ -79,9 +79,11 @@ export function DaysSinceRevamp({
           <p className="text-sm text-text-secondary">Since last revamp</p>
 
           <div className="mt-auto">
-            <div className="flex items-baseline gap-2">
+            <div
+              className={`flex items-baseline gap-2 ${days === 0 ? "invisible" : ""}`}
+            >
               <span className="text-5xl font-bold tracking-tight text-purple-primary">
-                {displayDays}
+                {days}
               </span>
               <span className="text-lg text-text-secondary">days</span>
             </div>
@@ -106,7 +108,7 @@ export function DaysSinceRevamp({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={cardClassName}
+      className={`${cardClassName} still:!transform-none still:!opacity-100`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -121,7 +123,7 @@ export function DaysSinceRevamp({
           y: isHovered ? -10 : 0,
         }}
         transition={{ type: "spring", stiffness: 200, damping: 15 }}
-        className="absolute -bottom-2 -right-2 text-[100px] leading-none opacity-10"
+        className="absolute -bottom-2 -right-2 text-[100px] leading-none opacity-10 still:![transform:rotate(-5deg)]"
       >
         📅
       </motion.div>
@@ -134,7 +136,8 @@ export function DaysSinceRevamp({
           <motion.div
             animate={{ scale: isHovered ? 1.05 : 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="flex items-baseline gap-2"
+            // The server cannot know today's count: a cached page may be a day old
+            className="flex items-baseline gap-2 still:invisible"
           >
             <span className="text-5xl font-bold tracking-tight text-purple-primary">
               {displayDays}

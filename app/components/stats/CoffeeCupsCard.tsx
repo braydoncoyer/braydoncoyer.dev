@@ -1,8 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, type MotionStyle } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { CountUp } from "./CountUp";
 
 interface CoffeeCupsCardProps {
   cups: number;
@@ -43,9 +44,6 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
 
     requestAnimationFrame(animateCount);
   }, [cups, delay, shouldReduceAnimations]);
-
-  // Use actual value immediately if animations are reduced to prevent flash from 0
-  const effectiveDisplayCups = shouldReduceAnimations ? cups : displayCups;
 
   // Staggered coffee cup decorations
   const coffeeCups = [
@@ -93,7 +91,7 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
           <div className="mt-auto">
             <div className="flex items-baseline gap-1">
               <span className="text-3xl font-semibold tracking-tight text-purple-primary">
-                ~{effectiveDisplayCups.toLocaleString("en-US")}
+                ~{cups.toLocaleString("en-US")}
               </span>
               <span className="text-sm text-text-secondary">cups</span>
             </div>
@@ -112,7 +110,7 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={cardClassName}
+      className={`${cardClassName} still:!transform-none still:!opacity-100`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -137,8 +135,12 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
               rotate: { type: "spring", stiffness: 200, damping: 15 },
               y: { type: "spring", stiffness: 200, damping: 15 },
             }}
-            className="absolute text-2xl"
-            style={{ left: cup.x, top: cup.y }}
+            className="absolute text-2xl still:!opacity-[0.15] still:![transform:var(--still)]"
+            style={{
+              left: cup.x,
+              top: cup.y,
+              "--still": `rotate(${cup.rotate}deg)`,
+            } as MotionStyle}
           >
             ☕
           </motion.span>
@@ -170,7 +172,7 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
             className="flex items-baseline gap-1"
           >
             <span className="text-3xl font-semibold tracking-tight text-purple-primary">
-              ~{effectiveDisplayCups.toLocaleString("en-US")}
+              ~<CountUp count={displayCups} value={cups} />
             </span>
             <span className="text-sm text-text-secondary">cups</span>
           </motion.div>

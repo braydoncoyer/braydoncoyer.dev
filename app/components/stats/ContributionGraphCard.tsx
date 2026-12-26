@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import type { ContributionData, ContributionDay } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { CountUp } from "./CountUp";
 
 interface ContributionGraphCardProps {
   contributions: ContributionData;
@@ -144,7 +145,7 @@ export function ContributionGraphCard({
         </div>
         <div className="text-right">
           <span className="text-2xl font-semibold tracking-tight text-purple-primary">
-            {displayCount.toLocaleString("en-US")}
+            {contributions.totalContributions.toLocaleString("en-US")}
           </span>
           <p className="text-xs text-text-tertiary">contributions</p>
         </div>
@@ -336,7 +337,7 @@ export function ContributionGraphCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={cardClassName}
+      className={`${cardClassName} still:!transform-none still:!opacity-100`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
         setIsHovered(false);
@@ -367,7 +368,10 @@ export function ContributionGraphCard({
           className="text-right"
         >
           <span className="text-2xl font-semibold tracking-tight text-purple-primary">
-            {displayCount.toLocaleString("en-US")}
+            <CountUp
+              count={displayCount}
+              value={contributions.totalContributions}
+            />
           </span>
           <p className="text-xs text-text-tertiary">contributions</p>
         </motion.div>
@@ -411,7 +415,7 @@ export function ContributionGraphCard({
                       delay: delay + 0.3 + weekIndex * 0.005,
                       ease: "easeOut",
                     }}
-                    className="flex flex-col"
+                    className="flex flex-col still:!transform-none still:!opacity-100"
                     style={{ gap: "2px" }}
                   >
                     {week.contributionDays.map((day, dayIndex) => (
@@ -464,7 +468,7 @@ export function ContributionGraphCard({
                     delay: delay + 0.3 + weekIndex * 0.005,
                     ease: "easeOut",
                   }}
-                  className="flex flex-col gap-[3px]"
+                  className="flex flex-col gap-[3px] still:!transform-none still:!opacity-100"
                 >
                   {week.contributionDays.map((day, dayIndex) => (
                     <div

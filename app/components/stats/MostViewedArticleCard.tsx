@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { CountUp } from "./CountUp";
 
 interface MostViewedArticleCardProps {
   title: string;
@@ -54,9 +55,6 @@ export function MostViewedArticleCard({
 
     requestAnimationFrame(animateCount);
   }, [viewCount, delay, shouldReduceAnimations]);
-
-  // Use actual value immediately if animations are reduced to prevent flash from 0
-  const effectiveDisplayCount = shouldReduceAnimations ? viewCount : displayCount;
 
   const cardClassName = "group relative flex h-full min-h-[420px] flex-col overflow-hidden rounded-2xl border border-border-primary bg-bg-primary transition-all duration-300 hover:border-indigo-400 hover:bg-white";
 
@@ -158,7 +156,7 @@ export function MostViewedArticleCard({
             {/* View count */}
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold tabular-nums tracking-tight text-purple-primary">
-                {effectiveDisplayCount.toLocaleString("en-US")}
+                {viewCount.toLocaleString("en-US")}
               </span>
               <span className="text-sm text-text-tertiary">views</span>
             </div>
@@ -192,7 +190,7 @@ export function MostViewedArticleCard({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay, ease: "easeOut" }}
-        className={cardClassName}
+        className={`${cardClassName} still:!transform-none still:!opacity-100`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -209,7 +207,7 @@ export function MostViewedArticleCard({
               y: isHovered ? 3 : 5,
             }}
             transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="absolute inset-4 rounded-lg bg-border-primary/40"
+            className="absolute inset-4 rounded-lg bg-border-primary/40 still:![transform:translate(-5px,5px)_rotate(-3deg)]"
           />
 
           {/* Main paper/article card */}
@@ -219,7 +217,7 @@ export function MostViewedArticleCard({
               y: isHovered ? -4 : 0,
             }}
             transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="absolute inset-4 flex flex-col overflow-hidden rounded-lg border border-border-primary bg-white shadow-sm"
+            className="absolute inset-4 flex flex-col overflow-hidden rounded-lg border border-border-primary bg-white shadow-sm still:![transform:rotate(1.5deg)]"
           >
             {/* Mini article header bar */}
             <div className="flex flex-shrink-0 items-center gap-1.5 border-b border-border-primary/50 bg-slate-50 px-3 py-2">
@@ -298,7 +296,7 @@ export function MostViewedArticleCard({
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
               className="text-3xl font-bold tabular-nums tracking-tight text-purple-primary"
             >
-              {effectiveDisplayCount.toLocaleString("en-US")}
+              <CountUp count={displayCount} value={viewCount} />
             </motion.span>
             <span className="text-sm text-text-tertiary">views</span>
           </div>
@@ -312,7 +310,7 @@ export function MostViewedArticleCard({
             opacity: isHovered ? 1 : 0,
           }}
           transition={{ duration: 0.2 }}
-          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100"
+          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 still:!opacity-0"
         >
           <svg
             className="h-4 w-4 text-indigo-600"

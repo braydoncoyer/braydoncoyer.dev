@@ -1,5 +1,6 @@
 import type { Config } from "tailwindcss";
 import colors from "tailwindcss/colors";
+import plugin from "tailwindcss/plugin";
 
 export default {
   content: ["./app/**/*.{ts,tsx}", "./content/**/*.mdx", "./public/**/*.svg"],
@@ -49,5 +50,14 @@ export default {
   future: {
     hoverOnlyWhenSupported: true,
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addVariant }) => {
+      // Where usePerformanceMode turns animations off. Styles an animated
+      // element as if finished until that hook has run in the browser.
+      addVariant(
+        "still",
+        "@media not all and (min-width: 768px), (prefers-reduced-motion: reduce)"
+      );
+    }),
+  ],
 } satisfies Config;

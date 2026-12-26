@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { CountUp } from "./CountUp";
 
 interface StatCardProps {
   label: string;
@@ -88,7 +89,7 @@ export function StatCard({
           <p className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary">
             {numericValue !== null ? (
               <>
-                {displayValue?.toLocaleString("en-US")}
+                {numericValue.toLocaleString("en-US")}
                 {suffix && (
                   <span className="ml-1 text-lg font-normal text-text-secondary">
                     {suffix}
@@ -110,7 +111,7 @@ export function StatCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={cardClassName}
+      className={`${cardClassName} still:!transform-none still:!opacity-100`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -137,7 +138,7 @@ export function StatCard({
         >
           {numericValue !== null ? (
             <>
-              {displayValue?.toLocaleString("en-US")}
+              <CountUp count={displayValue ?? 0} value={numericValue} />
               {suffix && (
                 <span className="ml-1 text-lg font-normal text-text-secondary">
                   {suffix}
