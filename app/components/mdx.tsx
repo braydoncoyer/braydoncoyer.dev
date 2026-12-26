@@ -117,8 +117,15 @@ function getPreviewFromManifest(
   };
 }
 
+// Our own address, with or without www. The host has to match exactly, so
+// lookalike domains and subdomains stay external.
+const OWN_SITE = /^https?:\/\/(www\.)?braydoncoyer\.dev(?=[/?#]|$)\/*/i;
+
 function CustomLink({ href, children, ...rest }: { href: string; children: React.ReactNode; [key: string]: any }) {
   const manifest = useLinkPreviewManifest();
+  // Many articles link to this site by its full address. Open those in place
+  // like any other in-site link, not as a fresh load in a new tab.
+  href = href.replace(OWN_SITE, "/");
 
   const styles = `font-medium border-b border-indigo-400 hover:border-b-2 text-slate-900 transition-all duration-75`;
 
