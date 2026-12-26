@@ -52,7 +52,7 @@ export function TopArticlesCard({
                       </span>
                     </div>
                     <span className="shrink-0 text-xs font-semibold tabular-nums text-text-tertiary">
-                      {article.count.toLocaleString()}
+                      {article.count.toLocaleString("en-US")}
                     </span>
                   </Link>
                 </li>
@@ -133,7 +133,7 @@ export function TopArticlesCard({
                     }}
                     className="shrink-0 text-xs font-semibold tabular-nums text-text-tertiary"
                   >
-                    {article.count.toLocaleString()}
+                    {article.count.toLocaleString("en-US")}
                   </motion.span>
                 </Link>
               </motion.li>

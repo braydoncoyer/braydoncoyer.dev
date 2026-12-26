@@ -274,7 +274,7 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
           </div>
 
           <p className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary">
-            {value === null ? "—" : displayValue.toLocaleString()}
+            {value === null ? "—" : displayValue.toLocaleString("en-US")}
           </p>
         </div>
       </div>
@@ -305,7 +305,7 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary"
         >
-          {value === null ? "—" : displayValue.toLocaleString()}
+          {value === null ? "—" : displayValue.toLocaleString("en-US")}
         </motion.p>
       </div>
     </motion.div>

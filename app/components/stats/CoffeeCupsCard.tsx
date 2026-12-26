@@ -93,7 +93,7 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
           <div className="mt-auto">
             <div className="flex items-baseline gap-1">
               <span className="text-3xl font-semibold tracking-tight text-purple-primary">
-                ~{effectiveDisplayCups.toLocaleString()}
+                ~{effectiveDisplayCups.toLocaleString("en-US")}
               </span>
               <span className="text-sm text-text-secondary">cups</span>
             </div>
@@ -170,7 +170,7 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
             className="flex items-baseline gap-1"
           >
             <span className="text-3xl font-semibold tracking-tight text-purple-primary">
-              ~{effectiveDisplayCups.toLocaleString()}
+              ~{effectiveDisplayCups.toLocaleString("en-US")}
             </span>
             <span className="text-sm text-text-secondary">cups</span>
           </motion.div>

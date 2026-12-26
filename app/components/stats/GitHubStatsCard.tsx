@@ -211,7 +211,7 @@ export function GitHubStatsCard({
           <h2 className="mb-1 text-sm font-medium text-text-primary">{label}</h2>
 
           <p className="mt-auto text-2xl font-semibold tracking-tight text-purple-primary">
-            {value === null ? "—" : displayValue.toLocaleString()}
+            {value === null ? "—" : displayValue.toLocaleString("en-US")}
           </p>
         </div>
       </div>
@@ -313,7 +313,7 @@ export function GitHubStatsCard({
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="mt-auto text-2xl font-semibold tracking-tight text-purple-primary"
         >
-          {value === null ? "—" : displayValue.toLocaleString()}
+          {value === null ? "—" : displayValue.toLocaleString("en-US")}
         </motion.p>
       </div>
     </motion.div>
