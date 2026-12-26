@@ -27,14 +27,14 @@ function Sticker({
   className?: string;
   preventYOffsetOnMobile?: boolean;
 }) {
-  // Create refs for the sticker and caption, and set up measurement of elements
-  const itemRef = useRef<HTMLDivElement | null>(null);
-  const boundingRect = useElementBoundingRect(itemRef);
-
   // Manage state of stickers
   const [isDragging, setIsDragging] = useState<Boolean>(false);
   const [isCaptionVisible, setIsCaptionVisible] = useState<Boolean>(false);
   const [isModal, setIsModal] = useState<Boolean>(false);
+
+  // Create refs for the sticker and caption, and set up measurement of elements
+  const itemRef = useRef<HTMLDivElement | null>(null);
+  const [boundingRect, updateRect] = useElementBoundingRect(itemRef, !!isModal);
 
   // Use deterministic values based on index to avoid hydration mismatch
   const initialRotation = stickerRotations[index % stickerRotations.length];
@@ -45,6 +45,7 @@ function Sticker({
 
   function onOpen() {
     if (matches) {
+      if (!isModal) updateRect();
       setIsModal(!isModal);
       setIsCaptionVisible(!isModal);
     }
