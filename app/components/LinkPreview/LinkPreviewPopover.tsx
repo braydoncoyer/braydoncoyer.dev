@@ -9,6 +9,7 @@ interface LinkPreviewPopoverProps {
   url: string;
   width: number;
   height: number;
+  isLinkActive: boolean;
   position: { top: number; left: number } | null;
   anchorName?: string;
   onMouseEnter: () => void;
@@ -42,7 +43,7 @@ function formatDisplayUrl(url: string): string {
 export const LinkPreviewPopover = forwardRef<
   HTMLDivElement,
   LinkPreviewPopoverProps
->(({ id, screenshotPath, url, width, height, position, anchorName, onMouseEnter, onMouseLeave }, ref) => {
+>(({ id, screenshotPath, url, width, height, isLinkActive, position, anchorName, onMouseEnter, onMouseLeave }, ref) => {
   const displayUrl = formatDisplayUrl(url);
   const faviconUrl = getFaviconUrl(url);
 
@@ -74,6 +75,7 @@ export const LinkPreviewPopover = forwardRef<
             alt={`Preview of ${displayUrl}`}
             width={width}
             height={height}
+            isLinkActive={isLinkActive}
           />
 
           {/* Subtle gradient overlay at bottom of image */}
