@@ -5,7 +5,6 @@ import { siteMetadata } from "app/data/siteMetadata";
 import { Footer } from "./components/Footer";
 import { BgGradient } from "./components/BgGradient";
 import { cx } from "./lib/utils";
-import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import Script from "next/script";
 import { DEFAULT_OG_IMAGE, feedAlternates } from "./lib/seo";
@@ -47,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`bg-bg-primary ${GeistMono.variable} ${GeistSans.variable}`}
+      className={`bg-bg-primary ${GeistSans.variable}`}
     >
       <body className="flex min-h-screen flex-col font-sans md:max-w-7xl lg:mx-auto lg:flex-row">
         <main
