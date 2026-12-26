@@ -46,13 +46,30 @@ const getCachedMessages = unstable_cache(
   { revalidate: 60, tags: [COMMUNITY_WALL_TAG] },
 );
 
-// Returns null when the messages can't be loaded, so the page can tell a
+// A copy of the last good messages for when the database fails. It has no tag, so
+// it survives a new note dropping the entry above. Pass messages to refresh it;
+// without them it only reads what is there, and throws when nothing is. The page
+// can't be cached for longer than `revalidate`, so a failure is retried sooner.
+function lastGoodMessages(messages?: CommunityWallMessage[]) {
+  return unstable_cache(
+    async () => {
+      if (!messages) throw new Error("No earlier messages to show");
+      return messages;
+    },
+    ["community-wall-last-good"],
+    { revalidate: messages ? 60 : 10 },
+  )();
+}
+
+// Returns null when there are no messages to show at all, so the page can tell a
 // failure from an empty wall.
 export async function getCommunityWallMessages() {
   try {
-    return await getCachedMessages(Math.floor(Date.now() / 60_000));
+    const messages = await getCachedMessages(Math.floor(Date.now() / 60_000));
+    await lastGoodMessages(messages);
+    return messages;
   } catch (error) {
     console.error(error);
-    return null;
+    return lastGoodMessages().catch(() => null);
   }
 }

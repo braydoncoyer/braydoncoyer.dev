@@ -10,6 +10,7 @@ interface BentoCardProps {
   showHoverGradient?: boolean;
   hideOverflow?: boolean;
   linkTo?: string;
+  prefetch?: false;
 }
 
 export function BentoCard({
@@ -21,6 +22,7 @@ export function BentoCard({
   showHoverGradient = true,
   hideOverflow = true,
   linkTo,
+  prefetch,
 }: BentoCardProps) {
   const cardContent = (
     <div
@@ -63,7 +65,7 @@ export function BentoCard({
 
   if (linkTo) {
     return linkTo.startsWith("/") ? (
-      <Link href={linkTo} className="block">
+      <Link href={linkTo} prefetch={prefetch} className="block">
         {cardContent}
       </Link>
     ) : (

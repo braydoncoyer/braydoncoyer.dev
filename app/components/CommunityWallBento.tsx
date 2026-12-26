@@ -58,7 +58,7 @@ const card2Variants = {
 export function CommunityWallBento() {
   return (
     <motion.div initial="initial" whileHover="hover">
-      <BentoCard linkTo="/community-wall" height="h-[276px]">
+      <BentoCard linkTo="/community-wall" prefetch={false} height="h-[276px]">
         {/* Dots */}
         <div className="absolute top-0 h-full w-full bg-[radial-gradient(#e5e7eb_1px,transparent_2px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]"></div>
 

@@ -62,7 +62,7 @@ export function CommunityMessagesCard({
   // Mobile: Plain div (zero animation overhead)
   if (shouldReduceAnimations) {
     return (
-      <Link href="/community-wall" className="block h-full">
+      <Link href="/community-wall" prefetch={false} className="block h-full">
         <div className={cardClassName}>
           {/* Dot pattern background */}
           <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_2px)] [background-size:16px_16px] [mask-image:radial-gradient(ellipse_50%_50%_at_50%_50%,#000_70%,transparent_100%)]" />
@@ -209,7 +209,7 @@ export function CommunityMessagesCard({
 
   // Desktop: Full Framer Motion animations
   return (
-    <Link href="/community-wall" className="block h-full">
+    <Link href="/community-wall" prefetch={false} className="block h-full">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
