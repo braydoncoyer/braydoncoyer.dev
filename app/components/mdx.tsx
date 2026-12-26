@@ -9,6 +9,7 @@ import { CodePlayground } from "./CodePlayground";
 import { Details, DetailsSummary } from "./Details";
 import { LinkPreview } from "./LinkPreview";
 import { OptimizedImage } from "./OptimizedImage";
+import { YouTube } from "./YouTube";
 import type { LinkPreviewData, LinkPreviewManifest } from "@/app/lib/link-previews/types";
 
 interface MDXProps {
@@ -564,6 +565,7 @@ const sharedComponents = {
   CodePlayground,
   Details,
   DetailsSummary,
+  YouTube,
   p: paragraph,
   ol: OrderedList,
   ul: UnorderedList,
