@@ -34,7 +34,7 @@ export function StatsSectionHeader({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay, ease: "easeOut" }}
-      className="mb-4"
+      className="mb-4 still:!transform-none still:!opacity-100"
     >
       <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
       {description && (

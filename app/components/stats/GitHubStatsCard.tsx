@@ -1,8 +1,9 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, type MotionStyle } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { CountUp } from "./CountUp";
 
 type GitHubStatType = "stars" | "forks" | "commits";
 
@@ -211,7 +212,7 @@ export function GitHubStatsCard({
           <h2 className="mb-1 text-sm font-medium text-text-primary">{label}</h2>
 
           <p className="mt-auto text-2xl font-semibold tracking-tight text-purple-primary">
-            {value === null ? "—" : displayValue.toLocaleString("en-US")}
+            {value === null ? "—" : value.toLocaleString("en-US")}
           </p>
         </div>
       </div>
@@ -224,7 +225,7 @@ export function GitHubStatsCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={cardClassName}
+      className={`${cardClassName} still:!transform-none still:!opacity-100`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -250,8 +251,12 @@ export function GitHubStatsCard({
                 rotate: { type: "spring", stiffness: 200, damping: 15 },
                 y: { type: "spring", stiffness: 200, damping: 15 },
               }}
-              className={`absolute ${theme.decorColor}`}
-              style={{ left: star.x, top: star.y }}
+              className={`absolute still:!opacity-[0.3] still:![transform:var(--still)] ${theme.decorColor}`}
+              style={{
+                left: star.x,
+                top: star.y,
+                "--still": `rotate(${star.rotate}deg)`,
+              } as MotionStyle}
             >
               <StarShape size={star.size} />
             </motion.div>
@@ -274,8 +279,12 @@ export function GitHubStatsCard({
                 rotate: { type: "spring", stiffness: 200, damping: 15 },
                 y: { type: "spring", stiffness: 200, damping: 15 },
               }}
-              className={`absolute ${theme.decorColor}`}
-              style={{ left: fork.x, top: fork.y }}
+              className={`absolute still:!opacity-[0.28] still:![transform:var(--still)] ${theme.decorColor}`}
+              style={{
+                left: fork.x,
+                top: fork.y,
+                "--still": `rotate(${fork.rotate}deg)`,
+              } as MotionStyle}
             >
               <BranchShape />
             </motion.div>
@@ -296,7 +305,7 @@ export function GitHubStatsCard({
                 scale: { type: "spring", stiffness: 250, damping: 15 },
                 y: { type: "spring", stiffness: 200, damping: 15 },
               }}
-              className={`absolute ${theme.decorColor}`}
+              className={`absolute still:!transform-none still:!opacity-[0.32] ${theme.decorColor}`}
               style={{ left: commit.x, top: commit.y }}
             >
               <CommitDot />
@@ -313,7 +322,7 @@ export function GitHubStatsCard({
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className="mt-auto text-2xl font-semibold tracking-tight text-purple-primary"
         >
-          {value === null ? "—" : displayValue.toLocaleString("en-US")}
+          {value === null ? "—" : <CountUp count={displayValue} value={value} />}
         </motion.p>
       </div>
     </motion.div>

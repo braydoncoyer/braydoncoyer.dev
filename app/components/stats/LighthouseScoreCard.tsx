@@ -1,9 +1,10 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, type MotionStyle } from "framer-motion";
 import { useState, useEffect } from "react";
 import type { LighthouseScores } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { CountUp } from "./CountUp";
 
 interface LighthouseScoreCardProps {
   scores: LighthouseScores;
@@ -85,12 +86,12 @@ function ScoreBar({ score, label, delay = 0, isHovered, shouldReduceAnimations }
         <div className="flex items-center justify-between">
           <span className="text-xs font-medium text-text-secondary">{label}</span>
           <span className={`text-sm font-bold tabular-nums ${colors.text}`}>
-            {displayScore}
+            {score}
           </span>
         </div>
         <div className={`h-2 w-full overflow-hidden rounded-full ${colors.barBg}`}>
           <div
-            style={{ width: `${displayScore}%` }}
+            style={{ width: `${score}%` }}
             className={`h-full rounded-full ${colors.bar}`}
           />
         </div>
@@ -108,7 +109,7 @@ function ScoreBar({ score, label, delay = 0, isHovered, shouldReduceAnimations }
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
           className={`text-sm font-bold tabular-nums ${colors.text}`}
         >
-          {displayScore}
+          <CountUp count={displayScore} value={score} />
         </motion.span>
       </div>
       <div className={`h-2 w-full overflow-hidden rounded-full ${colors.barBg}`}>
@@ -116,7 +117,8 @@ function ScoreBar({ score, label, delay = 0, isHovered, shouldReduceAnimations }
           initial={{ width: 0 }}
           animate={{ width: `${displayScore}%` }}
           transition={{ duration: 1.2, delay, ease: "easeOut" }}
-          className={`h-full rounded-full ${colors.bar} ${isHovered ? "shadow-lg " + colors.glow : ""}`}
+          style={{ "--still": `${score}%` } as MotionStyle}
+          className={`h-full rounded-full still:!w-[var(--still)] ${colors.bar} ${isHovered ? "shadow-lg " + colors.glow : ""}`}
         />
       </div>
     </div>
@@ -241,7 +243,7 @@ function RadarBackground({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5, delay }}
-      className="pointer-events-none absolute -bottom-16 -right-16"
+      className="pointer-events-none absolute -bottom-16 -right-16 still:!opacity-100"
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         {/* Concentric circles */}
@@ -254,7 +256,7 @@ function RadarBackground({
             fill="none"
             stroke="currentColor"
             strokeWidth={scale === 1 ? 1.5 : 1}
-            className="text-gray-300"
+            className="text-gray-300 still:!opacity-25"
             initial={{ opacity: 0 }}
             animate={{
               opacity: isHovered ? 0.5 : 0.25,
@@ -266,6 +268,7 @@ function RadarBackground({
 
         {/* Cross axes */}
         <motion.g
+          className="still:!opacity-20"
           initial={{ opacity: 0 }}
           animate={{ opacity: isHovered ? 0.4 : 0.2 }}
           transition={{ duration: 0.2 }}
@@ -292,6 +295,7 @@ function RadarBackground({
 
         {/* Score polygon fill */}
         <motion.polygon
+          className="still:!transform-none still:!opacity-25"
           points={getPolygonPoints(scores)}
           fill="url(#radarGradient)"
           stroke="rgba(251, 146, 60, 0.5)"
@@ -322,6 +326,7 @@ function RadarBackground({
               cy={y}
               r={4}
               fill="rgb(251, 146, 60)"
+              className="still:!transform-none still:!opacity-50"
               initial={{ opacity: 0, scale: 0 }}
               animate={{
                 opacity: isHovered ? 0.9 : 0.5,
@@ -373,7 +378,7 @@ function PulseRings({ isHovered, shouldReduceAnimations }: { isHovered: boolean;
       {[0, 1, 2].map((i) => (
         <motion.div
           key={i}
-          className="absolute rounded-full border border-amber-400/30"
+          className="absolute rounded-full border border-amber-400/30 still:!opacity-[0.08]"
           style={{
             width: 140 + i * 50,
             height: 140 + i * 50,
@@ -500,7 +505,7 @@ export function LighthouseScoreCard({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={cardClassName}
+      className={`${cardClassName} still:!transform-none still:!opacity-100`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >

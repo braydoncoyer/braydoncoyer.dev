@@ -61,7 +61,7 @@ export default async function StatsPage() {
 
   return (
     <StatsPageWrapper>
-      <div className="mt-14 space-y-12 pb-16 md:mt-16 md:space-y-16">
+      <div className="mt-14 space-y-12 pb-16 md:mt-16 md:space-y-16 still:[&_*]:!will-change-auto">
         <StatsPageHeader />
 
       {/* Blog Stats Section */}

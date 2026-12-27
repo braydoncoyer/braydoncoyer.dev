@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { changelogItems } from "#site/content";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { CountUp } from "./CountUp";
 
 interface ChangelogUpdatesCardProps {
   count: number;
@@ -128,7 +129,7 @@ export function ChangelogUpdatesCard({
             </h2>
             <div className="flex items-baseline gap-2">
               <span className="text-2xl font-bold tabular-nums tracking-tight text-purple-primary">
-                {displayCount}
+                {count}
               </span>
               <span className="text-sm text-text-tertiary">updates</span>
             </div>
@@ -162,7 +163,7 @@ export function ChangelogUpdatesCard({
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay, ease: "easeOut" }}
-        className={cardClassName}
+        className={`${cardClassName} still:!transform-none still:!opacity-100`}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -191,7 +192,7 @@ export function ChangelogUpdatesCard({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.3, delay: delay + index * 0.05 }}
-                className="absolute"
+                className="absolute still:!opacity-100"
                 style={{
                   top: getTopPosition(index),
                   ...(index % 2 === 1
@@ -241,7 +242,7 @@ export function ChangelogUpdatesCard({
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
               className="text-2xl font-bold tabular-nums tracking-tight text-purple-primary"
             >
-              {displayCount}
+              <CountUp count={displayCount} value={count} />
             </motion.span>
             <span className="text-sm text-text-tertiary">updates</span>
           </div>
@@ -255,7 +256,7 @@ export function ChangelogUpdatesCard({
             opacity: isHovered ? 1 : 0,
           }}
           transition={{ duration: 0.2 }}
-          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100"
+          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 still:!opacity-0"
         >
           <svg
             className="h-4 w-4 text-indigo-600"
