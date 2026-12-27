@@ -1,17 +1,17 @@
 import type { CSSProperties } from "react";
 
 /**
- * Timing, in seconds, for an element that uses `animate-rise-in`. `from` is
- * the transform it starts at, if not 20px lower.
+ * Timing, in seconds, for an element with one of the `animate-stats-*`
+ * classes. `from` is the transform that `animate-stats-in` starts at.
  */
 export function entrance(
   delay: number,
-  duration = 0.5,
-  from?: string
+  duration?: number,
+  from?: string,
 ): CSSProperties {
   return {
     animationDelay: `${delay}s`,
-    animationDuration: `${duration}s`,
-    ...(from && { "--rise-from": from }),
+    ...(duration && { animationDuration: `${duration}s` }),
+    ...(from && { "--stats-from": from }),
   } as CSSProperties;
 }

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 import { entrance } from "./entrance";
-import { CountUp } from "./CountUp";
+import { CountUp, countRow } from "./CountUp";
 
 type GitHubStatType = "stars" | "forks" | "commits";
 
@@ -223,7 +223,7 @@ export function GitHubStatsCard({
   // Desktop: Full Framer Motion animations
   return (
     <div
-      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
       style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -311,7 +311,7 @@ export function GitHubStatsCard({
         <motion.p
           animate={{ scale: isHovered ? 1.02 : 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="mt-auto text-2xl font-semibold tracking-tight text-purple-primary"
+          className={`mt-auto text-2xl font-semibold tracking-tight text-purple-primary ${countRow({ count: displayValue, value: value ?? 0 })}`}
         >
           {value === null ? "—" : <CountUp count={displayValue} value={value} />}
         </motion.p>

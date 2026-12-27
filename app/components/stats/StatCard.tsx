@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 import { entrance } from "./entrance";
-import { CountUp } from "./CountUp";
+import { CountUp, countRow } from "./CountUp";
 
 interface StatCardProps {
   label: string;
@@ -109,7 +109,7 @@ export function StatCard({
   // Desktop: Full Framer Motion animations
   return (
     <div
-      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
       style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -133,7 +133,7 @@ export function StatCard({
         <motion.p
           animate={{ scale: isHovered ? 1.02 : 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary"
+          className={`mt-auto text-3xl font-semibold tracking-tight text-purple-primary ${countRow({ count: displayValue ?? 0, value: numericValue ?? 0 })}`}
         >
           {numericValue !== null ? (
             <>

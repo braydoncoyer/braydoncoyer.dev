@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { changelogItems } from "#site/content";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 import { entrance } from "./entrance";
-import { CountUp } from "./CountUp";
+import { CountUp, countRow } from "./CountUp";
 
 interface ChangelogUpdatesCardProps {
   count: number;
@@ -161,7 +161,7 @@ export function ChangelogUpdatesCard({
   return (
     <Link href="/changelog" className="block h-full">
       <div
-        className={`${cardClassName} motion-safe:md:animate-rise-in`}
+        className={`${cardClassName} motion-safe:md:animate-stats-card`}
         style={entrance(delay)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -188,9 +188,9 @@ export function ChangelogUpdatesCard({
             {recentItems.map((item, index) => (
               <div
                 key={item.publishedAt}
-                className="absolute motion-safe:md:animate-rise-in"
+                className="absolute motion-safe:md:animate-stats-in"
                 style={{
-                  ...entrance(delay + index * 0.05, 0.3, "none"),
+                  ...entrance(delay + index * 0.05),
                   top: getTopPosition(index),
                   ...(index % 2 === 1
                     ? { left: "calc(50% + 6px)" }
@@ -233,7 +233,7 @@ export function ChangelogUpdatesCard({
           <h2 className="mb-1 font-medium text-text-primary">
             Changelog
           </h2>
-          <div className="flex items-baseline gap-2">
+          <div className={`flex items-baseline gap-2 ${countRow({ count: displayCount, value: count })}`}>
             <motion.span
               animate={{ scale: isHovered ? 1.05 : 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}

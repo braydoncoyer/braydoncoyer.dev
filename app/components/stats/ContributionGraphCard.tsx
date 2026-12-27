@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import type { ContributionData, ContributionDay } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 import { entrance } from "./entrance";
-import { CountUp } from "./CountUp";
+import { CountUp, countRow } from "./CountUp";
 
 interface ContributionGraphCardProps {
   contributions: ContributionData;
@@ -335,7 +335,7 @@ export function ContributionGraphCard({
   // Desktop: Full Framer Motion animations
   return (
     <div
-      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
       style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
@@ -364,7 +364,10 @@ export function ContributionGraphCard({
         <motion.div
           animate={{ scale: isHovered ? 1.05 : 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="text-right"
+          className={`text-right ${countRow({
+            count: displayCount,
+            value: contributions.totalContributions,
+          })}`}
         >
           <span className="text-2xl font-semibold tracking-tight text-purple-primary">
             <CountUp
@@ -453,7 +456,7 @@ export function ContributionGraphCard({
               {contributions.weeks.map((week, weekIndex) => (
                 <div
                   key={weekIndex}
-                  className="flex flex-col gap-[3px] motion-safe:md:animate-rise-in"
+                  className="flex flex-col gap-[3px] motion-safe:md:animate-stats-in"
                   style={entrance(delay + 0.3 + weekIndex * 0.005, 0.3, "scale(0.5)")}
                 >
                   {week.contributionDays.map((day, dayIndex) => (

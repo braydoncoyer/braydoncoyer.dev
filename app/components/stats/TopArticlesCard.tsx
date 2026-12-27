@@ -70,7 +70,7 @@ export function TopArticlesCard({
   // Desktop: Full Framer Motion animations
   return (
     <div
-      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
       style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -86,7 +86,7 @@ export function TopArticlesCard({
             {articles.map((article, index) => (
               <li
                 key={article.slug}
-                className="motion-safe:md:animate-rise-in"
+                className="motion-safe:md:animate-stats-in"
                 style={entrance(delay + index * 0.1, 0.3, "translateX(-10px)")}
                 onMouseEnter={() => setHoveredItem(index)}
                 onMouseLeave={() => setHoveredItem(null)}

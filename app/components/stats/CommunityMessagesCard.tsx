@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 import { entrance } from "./entrance";
-import { CountUp } from "./CountUp";
+import { CountUp, countRow } from "./CountUp";
 
 interface CommunityMessagesCardProps {
   count: number | null;
@@ -213,7 +213,7 @@ export function CommunityMessagesCard({
   return (
     <Link href="/community-wall" prefetch={false} className="block h-full">
       <div
-        className={`${cardClassName} motion-safe:md:animate-rise-in`}
+        className={`${cardClassName} motion-safe:md:animate-stats-card`}
         style={entrance(delay)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -351,7 +351,7 @@ export function CommunityMessagesCard({
           <h2 className="mb-1 font-medium text-text-primary">
             Community Messages
           </h2>
-          <div className="flex items-baseline gap-2">
+          <div className={`flex items-baseline gap-2 ${countRow({ count: displayCount, value: count ?? 0 })}`}>
             <motion.span
               animate={{ scale: isHovered ? 1.05 : 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}

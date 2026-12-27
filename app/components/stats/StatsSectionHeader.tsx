@@ -13,7 +13,7 @@ export function StatsSectionHeader({
 }: StatsSectionHeaderProps) {
   return (
     <div
-      className="mb-4 motion-safe:md:animate-rise-in"
+      className="motion-safe:md:animate-stats-in mb-4"
       style={entrance(delay, 0.4, "translateY(10px)")}
     >
       <h2 className="text-lg font-semibold text-text-primary">{title}</h2>

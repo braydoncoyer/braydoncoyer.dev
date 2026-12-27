@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 import { entrance } from "./entrance";
-import { CountUp } from "./CountUp";
+import { CountUp, countRow } from "./CountUp";
 
 interface SiteViewsCardProps {
   value: number | null;
@@ -206,8 +206,8 @@ function TrendArrow({ isHovered, shouldReduceAnimations }: { isHovered: boolean;
   // Desktop: Animated
   return (
     <motion.div
-      className="flex items-center gap-1 text-emerald-500 motion-safe:md:animate-rise-in"
-      style={entrance(0.8, 0.5, "none")}
+      className="flex items-center gap-1 text-emerald-500 motion-safe:md:animate-stats-in"
+      style={entrance(0.8, 0.5)}
       animate={{ y: isHovered ? -2 : 0 }}
       transition={{ duration: 0.2 }}
     >
@@ -286,7 +286,7 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
   // Desktop: Full Framer Motion animations
   return (
     <div
-      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
       style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -303,7 +303,7 @@ export function SiteViewsCard({ value, delay = 0 }: SiteViewsCardProps) {
         <motion.p
           animate={{ scale: isHovered ? 1.02 : 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className="mt-auto text-3xl font-semibold tracking-tight text-purple-primary"
+          className={`mt-auto text-3xl font-semibold tracking-tight text-purple-primary ${countRow({ count: displayValue, value: value ?? 0 })}`}
         >
           {value === null ? "—" : <CountUp count={displayValue} value={value} />}
         </motion.p>

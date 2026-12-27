@@ -84,7 +84,7 @@ export function CategoryBarChart({
   // Desktop: Full Framer Motion animations
   return (
     <div
-      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
       style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -107,7 +107,7 @@ export function CategoryBarChart({
             return (
               <div
                 key={category.name}
-                className="group/bar motion-safe:md:animate-rise-in"
+                className="group/bar motion-safe:md:animate-stats-in"
                 style={entrance(delay + index * 0.08, 0.3, "translateX(-20px)")}
                 onMouseEnter={() => setHoveredBar(index)}
                 onMouseLeave={() => setHoveredBar(null)}
@@ -130,10 +130,10 @@ export function CategoryBarChart({
                   <motion.div
                     animate={{ scaleY: isBarHovered ? 1.15 : 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    className={`absolute inset-y-0 left-0 origin-left rounded-full motion-safe:md:animate-grow-in ${color}`}
+                    className={`absolute inset-y-0 left-0 origin-left rounded-full motion-safe:md:animate-stats-grow ${color}`}
                     style={{
                       width: `${percentage}%`,
-                      ...entrance(delay + index * 0.08 + 0.2, 0.8),
+                      ...entrance(delay + index * 0.08 + 0.2),
                     }}
                   />
                 </div>

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 import { entrance } from "./entrance";
-import { CountUp } from "./CountUp";
+import { CountUp, countRow } from "./CountUp";
 
 interface CoffeeCupsCardProps {
   cups: number;
@@ -108,7 +108,7 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
   // Desktop: Full Framer Motion animations
   return (
     <div
-      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
       style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -132,7 +132,7 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
               rotate: { type: "spring", stiffness: 200, damping: 15 },
               y: { type: "spring", stiffness: 200, damping: 15 },
             }}
-            className="absolute text-2xl motion-safe:md:animate-rise-in"
+            className="absolute text-2xl motion-safe:md:animate-stats-in"
             style={{
               left: cup.x,
               top: cup.y,
@@ -167,7 +167,7 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
           <motion.div
             animate={{ scale: isHovered ? 1.05 : 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="flex items-baseline gap-1"
+            className={`flex items-baseline gap-1 ${countRow({ count: displayCups, value: cups })}`}
           >
             <span className="text-3xl font-semibold tracking-tight text-purple-primary">
               ~<CountUp count={displayCups} value={cups} />

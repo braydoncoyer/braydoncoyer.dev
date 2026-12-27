@@ -181,7 +181,7 @@ export function ReactionBreakdown({
   // Desktop: Full Framer Motion animations
   return (
     <div
-      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
       style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -208,10 +208,10 @@ export function ReactionBreakdown({
             return (
               <div
                 key={type}
-                style={entrance(delay + index * 0.1, 0.3, "scale(0.9)")}
+                style={entrance(delay + index * 0.1)}
                 onMouseEnter={() => setHoveredReaction(type)}
                 onMouseLeave={() => setHoveredReaction(null)}
-                className={`flex flex-col items-center justify-center rounded-xl border border-border-primary/50 p-3 transition-all duration-200 motion-safe:md:animate-rise-in ${
+                className={`flex flex-col items-center justify-center rounded-xl border border-border-primary/50 p-3 transition-all duration-200 motion-safe:md:animate-stats-tile ${
                   isReactionHovered
                     ? `${config.hoverBg} border-transparent`
                     : "bg-white/50"

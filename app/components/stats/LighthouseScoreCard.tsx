@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import type { LighthouseScores } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 import { entrance } from "./entrance";
-import { CountUp } from "./CountUp";
+import { CountUp, countRow } from "./CountUp";
 
 interface LighthouseScoreCardProps {
   scores: LighthouseScores;
@@ -108,7 +108,7 @@ function ScoreBar({ score, label, delay = 0, isHovered, shouldReduceAnimations }
         <motion.span
           animate={{ scale: isHovered ? 1.1 : 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className={`text-sm font-bold tabular-nums ${colors.text}`}
+          className={`text-sm font-bold tabular-nums ${colors.text} ${countRow({ count: displayScore, value: score })}`}
         >
           <CountUp count={displayScore} value={score} />
         </motion.span>
@@ -241,8 +241,8 @@ function RadarBackground({
   // Desktop: Animated radar
   return (
     <div
-      className="pointer-events-none absolute -bottom-16 -right-16 motion-safe:md:animate-rise-in"
-      style={entrance(delay, 0.5, "none")}
+      className="pointer-events-none absolute -bottom-16 -right-16 motion-safe:md:animate-stats-in"
+      style={entrance(delay, 0.5)}
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         {/* Concentric circles */}
@@ -499,7 +499,7 @@ export function LighthouseScoreCard({
   // Desktop: Full Framer Motion animations
   return (
     <div
-      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
       style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

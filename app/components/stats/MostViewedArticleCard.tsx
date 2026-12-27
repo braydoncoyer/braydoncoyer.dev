@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
 import { entrance } from "./entrance";
-import { CountUp } from "./CountUp";
+import { CountUp, countRow } from "./CountUp";
 
 interface MostViewedArticleCardProps {
   title: string;
@@ -188,7 +188,7 @@ export function MostViewedArticleCard({
   return (
     <Link href={`/blog/${slug}`} className="block h-full">
       <div
-        className={`${cardClassName} motion-safe:md:animate-rise-in`}
+        className={`${cardClassName} motion-safe:md:animate-stats-card`}
         style={entrance(delay)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -292,7 +292,7 @@ export function MostViewedArticleCard({
           </h3>
 
           {/* View count */}
-          <div className="flex items-baseline gap-2">
+          <div className={`flex items-baseline gap-2 ${countRow({ count: displayCount, value: viewCount })}`}>
             <motion.span
               animate={{ scale: isHovered ? 1.05 : 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
