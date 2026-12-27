@@ -1,24 +1,36 @@
 "use client";
 
 import Link from "next/link";
+import { unstable_rethrow } from "next/navigation";
 import { useEffect, useState } from "react";
 import { patterns } from "../lib/communityWall/types";
 import { CommunityWallCard } from "./CommunityWallCard";
 
 export function CreateCommunityNoteBuilder({
   onSubmit,
+  initialPatternIndex,
   creator_name,
   creator_avatar_url,
 }: {
   onSubmit: (formData: FormData) => Promise<void>;
+  initialPatternIndex: number;
   creator_name: string;
   creator_avatar_url: string;
 }) {
   const [message, setMessage] = useState("");
-  const [patternIndex, setPatternIndex] = useState(() =>
-    Math.floor(Math.random() * patterns.length),
-  );
+  const [patternIndex, setPatternIndex] = useState(initialPatternIndex);
   const [rotation, setRotation] = useState(0);
+
+  const handleSubmit = async (formData: FormData) => {
+    try {
+      await onSubmit(formData);
+    } catch (error) {
+      // Lets the redirect to the wall through.
+      unstable_rethrow(error);
+      // Without a connection. The error page would replace the unsent note.
+      console.error("Error posting note:", error);
+    }
+  };
 
   const handlePrevPattern = () => {
     setPatternIndex((prev) => (prev - 1 + patterns.length) % patterns.length);
@@ -37,7 +49,7 @@ export function CreateCommunityNoteBuilder({
 
   return (
     <form
-      action={onSubmit}
+      action={handleSubmit}
       className="flex h-full flex-col items-center justify-center gap-6"
     >
       <div className="flex items-center gap-6">
