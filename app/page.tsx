@@ -23,6 +23,11 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
+// Regenerate in the background at most once an hour so date-dependent UI
+// (the booking calendar) is prerendered with the current month. The page is
+// still served as static HTML from the cache.
+export const revalidate = 3600;
+
 export default async function Home() {
   const allPublishedBlogPosts = await fetchAndSortBlogPosts();
   const featuredArticles = allPublishedBlogPosts.slice(0, 4);

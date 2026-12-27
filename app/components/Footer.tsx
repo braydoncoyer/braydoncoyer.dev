@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SocialPill } from "./SocialPill";
 import { GridWrapper } from "./GridWrapper";
+import { CurrentYear } from "./CurrentYear";
 
 interface FooterLink {
   href: string;
@@ -87,7 +88,8 @@ export function Footer(): JSX.Element {
                   </p>
                 </div>
                 <p className="mt-6 text-gray-500">
-                  © {new Date().getFullYear()} Braydon Coyer
+                  © <CurrentYear initialYear={new Date().getFullYear()} />{" "}
+                  Braydon Coyer
                 </p>
               </div>
               <div className="flex w-full items-end justify-end pr-16">
