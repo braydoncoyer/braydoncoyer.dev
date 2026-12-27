@@ -9,6 +9,9 @@ import { getRandomNumberInRange } from "@/app/lib/getRandomNumberInRange";
 
 type Direction = "left" | "right";
 
+const getRandomTilt = (direction?: Direction) =>
+  getRandomNumberInRange(1, 4) * (direction === "left" ? -1 : 1);
+
 export const Photo = ({
   src,
   alt,
@@ -17,6 +20,7 @@ export const Photo = ({
   width,
   height,
   coverWidth = Math.max(width, height),
+  startTilted = false,
   ...props
 }: {
   src: string;
@@ -31,16 +35,18 @@ export const Photo = ({
    * wider than its box, so pass height * (source width / source height).
    */
   coverWidth?: number;
+  /** Skip the turn from straight to tilted. Must be false on the server. */
+  startTilted?: boolean;
 }) => {
-  const [rotation, setRotation] = useState<number>(0);
+  const [rotation, setRotation] = useState<number>(() =>
+    startTilted ? getRandomTilt(direction) : 0,
+  );
   const x = useMotionValue(200);
   const y = useMotionValue(200);
 
   useEffect(() => {
-    const randomRotation =
-      getRandomNumberInRange(1, 4) * (direction === "left" ? -1 : 1);
-    setRotation(randomRotation);
-  }, []);
+    if (!startTilted) setRotation(getRandomTilt(direction));
+  }, [direction, startTilted]);
 
   function handleMouse(event) {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -67,7 +73,7 @@ export const Photo = ({
         scale: 1.1,
         zIndex: 9999,
       }}
-      initial={{ rotate: 0 }}
+      initial={startTilted ? false : { rotate: 0 }}
       animate={{ rotate: rotation }}
       style={{
         width,

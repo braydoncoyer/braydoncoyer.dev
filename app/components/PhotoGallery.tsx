@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Photo } from "./Photo";
 import { useEffect, useState } from "react";
+import { useArrivedInSite } from "../hooks/useArrivedInSite";
 
 type Direction = "left" | "right";
 
@@ -11,10 +12,14 @@ export const PhotoGallery = ({
 }: {
   animationDelay?: number;
 }) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  // On an in-site visit the photos start fanned out, with no entrance
+  const arrivedInSite = useArrivedInSite();
+  const [isVisible, setIsVisible] = useState(arrivedInSite);
+  const [isLoaded, setIsLoaded] = useState(arrivedInSite);
 
   useEffect(() => {
+    if (arrivedInSite) return;
+
     // First make the container visible with a fade-in
     const visibilityTimer = setTimeout(() => {
       setIsVisible(true);
@@ -32,7 +37,7 @@ export const PhotoGallery = ({
       clearTimeout(visibilityTimer);
       clearTimeout(animationTimer);
     };
-  }, [animationDelay]);
+  }, [animationDelay, arrivedInSite]);
 
   // Animation variants for the container
   const containerVariants = {
@@ -123,14 +128,14 @@ export const PhotoGallery = ({
     <div className="relative mb-8 hidden h-[350px] w-full items-center justify-center lg:flex">
       <motion.div
         className="relative mx-auto flex w-full max-w-6xl justify-center"
-        initial={{ opacity: 0 }}
+        initial={arrivedInSite ? false : { opacity: 0 }}
         animate={{ opacity: isVisible ? 1 : 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
       >
         <motion.div
           className="relative flex w-full justify-center"
           variants={containerVariants}
-          initial="hidden"
+          initial={arrivedInSite ? false : "hidden"}
           animate={isLoaded ? "visible" : "hidden"}
         >
           <div className="relative h-[220px] w-[220px]">
@@ -153,6 +158,7 @@ export const PhotoGallery = ({
                   src={photo.src}
                   alt="Family photo"
                   direction={photo.direction}
+                  startTilted={arrivedInSite}
                 />
               </motion.div>
             ))}

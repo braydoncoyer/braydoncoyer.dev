@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { getImageProps } from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import { useArrivedInSite } from "../hooks/useArrivedInSite";
 
 // getImageProps instead of <Image> so the animated element stays a plain
 // motion.img and only its source changes.
@@ -19,6 +20,7 @@ function getPhotoSource(src: string, unoptimized: boolean) {
 }
 
 export function ProfilePicture() {
+  const arrivedInSite = useArrivedInSite();
   const [imageSrc, setImageSrc] = useState("/braydon_headshot_1.jpeg");
   const [isChanging, setIsChanging] = useState(false);
   // Photos the image optimizer failed on. These show the original file.
@@ -155,7 +157,7 @@ export function ProfilePicture() {
           </defs>
         </motion.svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={!arrivedInSite}>
             <motion.img
               key={imageSrc}
               className="h-[100px] w-[100px] cursor-pointer rounded-full object-cover transition-opacity hover:opacity-90"
