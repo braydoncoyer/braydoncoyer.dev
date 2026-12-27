@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { entrance } from "./entrance";
 import { CountUp } from "./CountUp";
 
 interface StatCardProps {
@@ -107,11 +108,9 @@ export function StatCard({
 
   // Desktop: Full Framer Motion animations
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={`${cardClassName} still:!transform-none still:!opacity-100`}
+    <div
+      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -150,6 +149,6 @@ export function StatCard({
           )}
         </motion.p>
       </div>
-    </motion.div>
+    </div>
   );
 }

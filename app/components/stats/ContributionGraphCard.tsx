@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import type { ContributionData, ContributionDay } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { entrance } from "./entrance";
 import { CountUp } from "./CountUp";
 
 interface ContributionGraphCardProps {
@@ -333,11 +334,9 @@ export function ContributionGraphCard({
 
   // Desktop: Full Framer Motion animations
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={`${cardClassName} still:!transform-none still:!opacity-100`}
+    <div
+      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
         setIsHovered(false);
@@ -406,16 +405,9 @@ export function ContributionGraphCard({
               </div>
               <div className="flex" style={{ gap: "2px" }}>
                 {contributions.weeks.map((week, weekIndex) => (
-                  <motion.div
+                  <div
                     key={weekIndex}
-                    initial={{ opacity: 0, scale: 0.5 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{
-                      duration: 0.3,
-                      delay: delay + 0.3 + weekIndex * 0.005,
-                      ease: "easeOut",
-                    }}
-                    className="flex flex-col still:!transform-none still:!opacity-100"
+                    className="flex flex-col"
                     style={{ gap: "2px" }}
                   >
                     {week.contributionDays.map((day, dayIndex) => (
@@ -431,7 +423,7 @@ export function ContributionGraphCard({
                         <div className={`h-[10px] w-[10px] rounded-[2px] transition-colors duration-150 ${levelColors[day.contributionLevel]} ${levelColorsHover[day.contributionLevel]}`} />
                       </div>
                     ))}
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
@@ -459,16 +451,10 @@ export function ContributionGraphCard({
             </div>
             <div className="grid flex-1" style={{ gridTemplateColumns: `repeat(${contributions.weeks.length}, 1fr)`, gap: "3px" }}>
               {contributions.weeks.map((week, weekIndex) => (
-                <motion.div
+                <div
                   key={weekIndex}
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{
-                    duration: 0.3,
-                    delay: delay + 0.3 + weekIndex * 0.005,
-                    ease: "easeOut",
-                  }}
-                  className="flex flex-col gap-[3px] still:!transform-none still:!opacity-100"
+                  className="flex flex-col gap-[3px] motion-safe:md:animate-rise-in"
+                  style={entrance(delay + 0.3 + weekIndex * 0.005, 0.3, "scale(0.5)")}
                 >
                   {week.contributionDays.map((day, dayIndex) => (
                     <div
@@ -483,7 +469,7 @@ export function ContributionGraphCard({
                       <div className={`h-full w-full rounded-sm transition-colors duration-150 lg:rounded ${levelColors[day.contributionLevel]} ${levelColorsHover[day.contributionLevel]}`} />
                     </div>
                   ))}
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -510,6 +496,6 @@ export function ContributionGraphCard({
           <div className="absolute left-1/2 top-full -translate-x-1/2 border-4 border-transparent border-t-gray-900" />
         </div>
       )}
-    </motion.div>
+    </div>
   );
 }

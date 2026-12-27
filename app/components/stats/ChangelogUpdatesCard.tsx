@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { changelogItems } from "#site/content";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { entrance } from "./entrance";
 import { CountUp } from "./CountUp";
 
 interface ChangelogUpdatesCardProps {
@@ -159,11 +160,9 @@ export function ChangelogUpdatesCard({
   // Desktop: Full Framer Motion animations
   return (
     <Link href="/changelog" className="block h-full">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay, ease: "easeOut" }}
-        className={`${cardClassName} still:!transform-none still:!opacity-100`}
+      <div
+        className={`${cardClassName} motion-safe:md:animate-rise-in`}
+        style={entrance(delay)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -187,13 +186,11 @@ export function ChangelogUpdatesCard({
             className="absolute left-0 right-0 top-0"
           >
             {recentItems.map((item, index) => (
-              <motion.div
+              <div
                 key={item.publishedAt}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.3, delay: delay + index * 0.05 }}
-                className="absolute still:!opacity-100"
+                className="absolute motion-safe:md:animate-rise-in"
                 style={{
+                  ...entrance(delay + index * 0.05, 0.3, "none"),
                   top: getTopPosition(index),
                   ...(index % 2 === 1
                     ? { left: "calc(50% + 6px)" }
@@ -222,7 +219,7 @@ export function ChangelogUpdatesCard({
                     })}
                   </time>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </motion.div>
         </div>
@@ -250,13 +247,14 @@ export function ChangelogUpdatesCard({
 
         {/* Link arrow */}
         <motion.div
+          initial={false}
           animate={{
             x: isHovered ? 0 : 8,
             y: isHovered ? 0 : 8,
             opacity: isHovered ? 1 : 0,
           }}
           transition={{ duration: 0.2 }}
-          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 still:!opacity-0"
+          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100"
         >
           <svg
             className="h-4 w-4 text-indigo-600"
@@ -272,7 +270,7 @@ export function ChangelogUpdatesCard({
             />
           </svg>
         </motion.div>
-      </motion.div>
+      </div>
     </Link>
   );
 }

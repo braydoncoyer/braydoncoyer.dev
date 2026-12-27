@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, type MotionStyle } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { entrance } from "./entrance";
 import { CountUp } from "./CountUp";
 
 type GitHubStatType = "stars" | "forks" | "commits";
@@ -221,11 +222,9 @@ export function GitHubStatsCard({
 
   // Desktop: Full Framer Motion animations
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={`${cardClassName} still:!transform-none still:!opacity-100`}
+    <div
+      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -238,7 +237,7 @@ export function GitHubStatsCard({
           starDecorations.map((star, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, scale: 0, rotate: star.rotate - 30 }}
+              initial={false}
               animate={{
                 opacity: isHovered ? 0.55 : 0.3,
                 scale: isHovered ? 1.4 : 1,
@@ -251,12 +250,8 @@ export function GitHubStatsCard({
                 rotate: { type: "spring", stiffness: 200, damping: 15 },
                 y: { type: "spring", stiffness: 200, damping: 15 },
               }}
-              className={`absolute still:!opacity-[0.3] still:![transform:var(--still)] ${theme.decorColor}`}
-              style={{
-                left: star.x,
-                top: star.y,
-                "--still": `rotate(${star.rotate}deg)`,
-              } as MotionStyle}
+              className={`absolute ${theme.decorColor}`}
+              style={{ left: star.x, top: star.y }}
             >
               <StarShape size={star.size} />
             </motion.div>
@@ -266,7 +261,7 @@ export function GitHubStatsCard({
           forkDecorations.map((fork, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, scale: 0, rotate: fork.rotate }}
+              initial={false}
               animate={{
                 opacity: isHovered ? 0.5 : 0.28,
                 scale: isHovered ? 1.3 : 1,
@@ -279,12 +274,8 @@ export function GitHubStatsCard({
                 rotate: { type: "spring", stiffness: 200, damping: 15 },
                 y: { type: "spring", stiffness: 200, damping: 15 },
               }}
-              className={`absolute still:!opacity-[0.28] still:![transform:var(--still)] ${theme.decorColor}`}
-              style={{
-                left: fork.x,
-                top: fork.y,
-                "--still": `rotate(${fork.rotate}deg)`,
-              } as MotionStyle}
+              className={`absolute ${theme.decorColor}`}
+              style={{ left: fork.x, top: fork.y }}
             >
               <BranchShape />
             </motion.div>
@@ -294,7 +285,7 @@ export function GitHubStatsCard({
           commitDecorations.map((commit, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, scale: 0 }}
+              initial={false}
               animate={{
                 opacity: isHovered ? 0.55 : 0.32,
                 scale: isHovered ? 1.5 : 1,
@@ -305,7 +296,7 @@ export function GitHubStatsCard({
                 scale: { type: "spring", stiffness: 250, damping: 15 },
                 y: { type: "spring", stiffness: 200, damping: 15 },
               }}
-              className={`absolute still:!transform-none still:!opacity-[0.32] ${theme.decorColor}`}
+              className={`absolute ${theme.decorColor}`}
               style={{ left: commit.x, top: commit.y }}
             >
               <CommitDot />
@@ -325,6 +316,6 @@ export function GitHubStatsCard({
           {value === null ? "—" : <CountUp count={displayValue} value={value} />}
         </motion.p>
       </div>
-    </motion.div>
+    </div>
   );
 }

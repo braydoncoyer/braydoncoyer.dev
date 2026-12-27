@@ -1,8 +1,9 @@
 "use client";
 
-import { motion, type MotionStyle } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { entrance } from "./entrance";
 import { CountUp } from "./CountUp";
 
 interface CoffeeCupsCardProps {
@@ -106,11 +107,9 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
 
   // Desktop: Full Framer Motion animations
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={`${cardClassName} still:!transform-none still:!opacity-100`}
+    <div
+      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -122,25 +121,24 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
         {coffeeCups.map((cup, i) => (
           <motion.span
             key={i}
-            initial={{ opacity: 0, scale: 0, rotate: cup.rotate - 20 }}
+            initial={false}
             animate={{
-              opacity: 0.15,
               scale: isHovered ? 1.2 : 1,
               rotate: isHovered ? cup.rotate + 10 : cup.rotate,
               y: isHovered ? -8 : 0,
             }}
             transition={{
-              opacity: { duration: 0.4, delay: delay + cup.delay },
               scale: { type: "spring", stiffness: 200, damping: 15 },
               rotate: { type: "spring", stiffness: 200, damping: 15 },
               y: { type: "spring", stiffness: 200, damping: 15 },
             }}
-            className="absolute text-2xl still:!opacity-[0.15] still:![transform:var(--still)]"
+            className="absolute text-2xl motion-safe:md:animate-rise-in"
             style={{
               left: cup.x,
               top: cup.y,
-              "--still": `rotate(${cup.rotate}deg)`,
-            } as MotionStyle}
+              opacity: 0.15,
+              ...entrance(delay + cup.delay, 0.4, `rotate(${cup.rotate}deg)`),
+            }}
           >
             ☕
           </motion.span>
@@ -181,6 +179,6 @@ export function CoffeeCupsCard({ cups, delay = 0 }: CoffeeCupsCardProps) {
           </p>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

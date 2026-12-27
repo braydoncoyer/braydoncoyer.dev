@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { entrance } from "./entrance";
 
 interface DaysSinceRevampProps {
   revampDate: Date;
@@ -104,11 +105,9 @@ export function DaysSinceRevamp({
 
   // Desktop: Full Framer Motion animations
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={`${cardClassName} still:!transform-none still:!opacity-100`}
+    <div
+      className={`${cardClassName} motion-safe:md:animate-rise-in`}
+      style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -117,13 +116,14 @@ export function DaysSinceRevamp({
 
       {/* Decorative calendar */}
       <motion.div
+        initial={false}
         animate={{
           rotate: isHovered ? 5 : -5,
           scale: isHovered ? 1.1 : 1,
           y: isHovered ? -10 : 0,
         }}
         transition={{ type: "spring", stiffness: 200, damping: 15 }}
-        className="absolute -bottom-2 -right-2 text-[100px] leading-none opacity-10 still:![transform:rotate(-5deg)]"
+        className="absolute -bottom-2 -right-2 text-[100px] leading-none opacity-10"
       >
         📅
       </motion.div>
@@ -137,7 +137,7 @@ export function DaysSinceRevamp({
             animate={{ scale: isHovered ? 1.05 : 1 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
             // The server cannot know today's count: a cached page may be a day old
-            className="flex items-baseline gap-2 still:invisible"
+            className={`flex items-baseline gap-2 transition-opacity duration-500 ease-out ${displayDays === 0 ? "invisible opacity-0" : ""}`}
           >
             <span className="text-5xl font-bold tracking-tight text-purple-primary">
               {displayDays}
@@ -155,6 +155,6 @@ export function DaysSinceRevamp({
           </p>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
