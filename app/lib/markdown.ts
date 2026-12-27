@@ -23,6 +23,11 @@ function readPostBody(slug: string): string {
       return inFence || !/^(import|export) /.test(line);
     })
     .join("\n")
+    // Our own images need a full address to load outside the site.
+    .replace(
+      /(!\[[^\]]*\]\()(\/(?:blog|article-images)\/[^)\s]+)/g,
+      (_, start, src) => start + absoluteUrl(src),
+    )
     .trim();
 }
 
