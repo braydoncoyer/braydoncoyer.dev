@@ -365,6 +365,13 @@ export default function ArticleReactions({
 
     setIsSubmitting(type);
 
+    // The buttons stay locked until the save is done, so nothing else has
+    // changed these in the meantime.
+    const undo = () => {
+      setUserReactions(userReactions);
+      setReactions(reactions);
+    };
+
     try {
       // Optimistic UI update
       const hasReacted = userReactions.includes(type);
@@ -389,23 +396,12 @@ export default function ArticleReactions({
         // Update with actual server values
         setUserReactions(result.userReactions);
       } else {
-        // If there was an error, revert optimistic update
         console.error("Error toggling reaction");
-
-        // Revert optimistic update
-        if (hasReacted) {
-          setUserReactions((prev) => [...prev, type]);
-          setReactions((prev) => ({ ...prev, [type]: (prev[type] || 0) + 1 }));
-        } else {
-          setUserReactions((prev) => prev.filter((r) => r !== type));
-          setReactions((prev) => ({
-            ...prev,
-            [type]: Math.max(0, (prev[type] || 0) - 1),
-          }));
-        }
+        undo();
       }
     } catch (error) {
       console.error("Error handling reaction:", error);
+      undo();
     } finally {
       setIsSubmitting(null);
     }

@@ -110,9 +110,77 @@ export async function getUserReactions(slug: string) {
   }
 }
 
+const REACTION_TIMEOUT_MS = 3000;
+const REACTION_ATTEMPTS = 8;
+const UNIQUE_VIOLATION = "23505"; // Postgres error code
+
+// Adds or removes one reaction. The count is read first and then written, so
+// every write only applies while the count is still the one that was read. When
+// another visitor got in between, it reads again. Throws when nothing was saved.
+async function changeReactionCount(
+  slug: string,
+  reactionType: ReactionType,
+  change: 1 | -1,
+) {
+  const supabase = await createSupabaseAdminClient();
+  const signal = AbortSignal.timeout(REACTION_TIMEOUT_MS);
+
+  for (let attempt = 0; attempt < REACTION_ATTEMPTS; attempt++) {
+    // Spread out visitors who react at the same moment.
+    if (attempt > 0) {
+      await new Promise((resolve) =>
+        setTimeout(resolve, Math.random() * 50 * attempt),
+      );
+    }
+
+    const { data: row, error: readError } = await supabase
+      .from("article_reactions")
+      .select("count")
+      .eq("article_slug", slug)
+      .eq("reaction_type", reactionType)
+      .abortSignal(signal)
+      .maybeSingle();
+
+    // Without a count there is no telling what to write.
+    if (readError) throw new Error(readError.message);
+
+    if (!row) {
+      if (change === -1) return;
+
+      const { error } = await supabase
+        .from("article_reactions")
+        .insert({ article_slug: slug, reaction_type: reactionType, count: 1 })
+        .abortSignal(signal);
+
+      if (!error) return;
+      // Another visitor added the first reaction in the meantime.
+      if (error.code === UNIQUE_VIOLATION) continue;
+      throw new Error(error.message);
+    }
+
+    const count = row.count + change;
+    const table = supabase.from("article_reactions");
+    // A row without reactions is removed.
+    const write =
+      count > 0
+        ? table.update({ count, updated_at: new Date().toISOString() })
+        : table.delete();
+    const { data: written, error } = await write
+      .eq("article_slug", slug)
+      .eq("reaction_type", reactionType)
+      .eq("count", row.count)
+      .select("count")
+      .abortSignal(signal);
+
+    if (error) throw new Error(error.message);
+    if (written.length > 0) return;
+  }
+
+  throw new Error("Too many reactions at the same time");
+}
+
 // Toggle reaction (add or remove)
 export async function toggleReaction(slug: string, reactionType: ReactionType) {
-  const supabase = await createSupabaseAdminClient();
   const cookieStore = await cookies();
   
   try {
@@ -142,69 +210,13 @@ export async function toggleReaction(slug: string, reactionType: ReactionType) {
     
     // Check if user has already reacted with this type
     const hasReacted = userReactions.includes(reactionType);
-    
-    if (hasReacted) {
-      // Remove reaction
-      userReactions = userReactions.filter(r => r !== reactionType);
-      
-      // Decrement count in database
-      const { data: reaction } = await supabase
-        .from('article_reactions')
-        .select('count')
-        .eq('article_slug', slug)
-        .eq('reaction_type', reactionType)
-        .single();
-      
-      if (reaction && reaction.count > 1) {
-        await supabase
-          .from('article_reactions')
-          .update({ 
-            count: reaction.count - 1,
-            updated_at: new Date().toISOString()
-          })
-          .eq('article_slug', slug)
-          .eq('reaction_type', reactionType);
-      } else {
-        // If count would be 0, remove the record
-        await supabase
-          .from('article_reactions')
-          .delete()
-          .eq('article_slug', slug)
-          .eq('reaction_type', reactionType);
-      }
-    } else {
-      // Add reaction
-      userReactions.push(reactionType);
-      
-      // Check if article reaction exists
-      const { data: existingReaction } = await supabase
-        .from('article_reactions')
-        .select('count')
-        .eq('article_slug', slug)
-        .eq('reaction_type', reactionType)
-        .single();
-      
-      if (existingReaction) {
-        // Increment existing count
-        await supabase
-          .from('article_reactions')
-          .update({ 
-            count: existingReaction.count + 1,
-            updated_at: new Date().toISOString()
-          })
-          .eq('article_slug', slug)
-          .eq('reaction_type', reactionType);
-      } else {
-        // Create new reaction record
-        await supabase
-          .from('article_reactions')
-          .insert({
-            article_slug: slug,
-            reaction_type: reactionType,
-            count: 1
-          });
-      }
-    }
+    userReactions = hasReacted
+      ? userReactions.filter(r => r !== reactionType)
+      : [...userReactions, reactionType];
+
+    // Throws when it isn't saved, so the cookie below never claims a reaction
+    // that didn't make it into the count.
+    await changeReactionCount(slug, reactionType, hasReacted ? -1 : 1);
     
     // Update cookie with new reactions
     cookieStore.set(cookieKey, JSON.stringify(userReactions), { 
