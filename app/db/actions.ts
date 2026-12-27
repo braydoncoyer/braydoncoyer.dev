@@ -17,14 +17,20 @@ type CreateContactResponse = {
   error?: string;
 };
 
+const STATS_TIMEOUT_MS = 3000;
+
+// Returns 0 only when no view was written, because the browser counts again
+// after a 0.
 export async function incrementViewCount(slug: string) {
   try {
     const supabase = await createSupabaseAdminClient();
+    const signal = AbortSignal.timeout(STATS_TIMEOUT_MS);
 
     const { data: existingArticle, error: selectError } = await supabase
       .from("article_views")
       .select("*")
       .eq("slug", slug)
+      .abortSignal(signal)
       .maybeSingle();
 
     if (selectError) throw selectError;
@@ -36,17 +42,20 @@ export async function incrementViewCount(slug: string) {
           view_count: existingArticle.view_count + 1,
           last_viewed_at: new Date().toISOString(),
         })
-        .eq("slug", slug);
+        .eq("slug", slug)
+        .abortSignal(signal);
 
-      if (error) throw error;
+      // The view may have been saved even when the answer got lost.
+      if (error) console.warn("View count not confirmed:", error);
 
       return existingArticle.view_count + 1;
     } else {
       const { error } = await supabase
         .from("article_views")
-        .insert({ slug, view_count: 1 });
+        .insert({ slug, view_count: 1 })
+        .abortSignal(signal);
 
-      if (error) throw error;
+      if (error) console.warn("View count not confirmed:", error);
 
       return 1;
     }
@@ -64,7 +73,8 @@ export async function getArticleReactions(slug: string) {
     const { data } = await supabase
       .from('article_reactions')
       .select('reaction_type, count')
-      .eq('article_slug', slug);
+      .eq('article_slug', slug)
+      .abortSignal(AbortSignal.timeout(STATS_TIMEOUT_MS));
     
     // Transform into a more usable format
     const reactionCounts: Record<string, number> = {};

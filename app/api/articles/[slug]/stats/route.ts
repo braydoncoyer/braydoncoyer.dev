@@ -9,6 +9,8 @@ import { createSupabaseAdminClient } from "@/app/lib/supabase/server";
 // The live numbers on an article. The article itself is static, so the browser
 // asks for these after the page opens (see ArticleStats.tsx).
 
+const TIMEOUT_MS = 3000;
+
 type RouteProps = { params: Promise<{ slug: string }> };
 
 // Reads the live row. The blog list's cached counts can be a minute old, which
@@ -19,6 +21,7 @@ async function readViewCount(slug: string): Promise<number> {
     .from("article_views")
     .select("view_count")
     .eq("slug", slug)
+    .abortSignal(AbortSignal.timeout(TIMEOUT_MS))
     .maybeSingle();
   return data?.view_count ?? 0;
 }
