@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import type { ArticleMetric } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { entrance } from "./entrance";
 
 interface TopArticlesCardProps {
   title: string;
@@ -68,11 +69,9 @@ export function TopArticlesCard({
 
   // Desktop: Full Framer Motion animations
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={`${cardClassName} still:!transform-none still:!opacity-100`}
+    <div
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
+      style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -85,12 +84,10 @@ export function TopArticlesCard({
         {articles.length > 0 ? (
           <ul className="flex flex-1 flex-col justify-center space-y-3">
             {articles.map((article, index) => (
-              <motion.li
+              <li
                 key={article.slug}
-                className="still:!transform-none still:!opacity-100"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, delay: delay + index * 0.1 }}
+                className="motion-safe:md:animate-stats-in"
+                style={entrance(delay + index * 0.1, 0.3, "translateX(-10px)")}
                 onMouseEnter={() => setHoveredItem(index)}
                 onMouseLeave={() => setHoveredItem(null)}
               >
@@ -137,13 +134,13 @@ export function TopArticlesCard({
                     {article.count.toLocaleString("en-US")}
                   </motion.span>
                 </Link>
-              </motion.li>
+              </li>
             ))}
           </ul>
         ) : (
           <p className="text-sm text-text-tertiary">No data available yet</p>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

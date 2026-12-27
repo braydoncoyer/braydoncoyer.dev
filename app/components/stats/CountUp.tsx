@@ -19,3 +19,16 @@ export function CountUp({ count, value }: CountUpProps) {
     </>
   );
 }
+
+/**
+ * For the element around a CountUp and its unit. The card shows before
+ * JavaScript has loaded, so the whole row waits, with its space kept, and fades
+ * in when the count starts.
+ */
+export function countRow({ count, value }: CountUpProps) {
+  const waiting = count === 0 && value !== 0;
+
+  return `transition-opacity duration-500 ease-out ${
+    waiting ? "invisible opacity-0 still:visible still:opacity-100" : ""
+  }`;
+}

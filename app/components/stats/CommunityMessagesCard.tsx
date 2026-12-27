@@ -1,10 +1,11 @@
 "use client";
 
-import { motion, type MotionStyle } from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
-import { CountUp } from "./CountUp";
+import { entrance } from "./entrance";
+import { CountUp, countRow } from "./CountUp";
 
 interface CommunityMessagesCardProps {
   count: number | null;
@@ -211,11 +212,9 @@ export function CommunityMessagesCard({
   // Desktop: Full Framer Motion animations
   return (
     <Link href="/community-wall" prefetch={false} className="block h-full">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay, ease: "easeOut" }}
-        className={`${cardClassName} still:!transform-none still:!opacity-100`}
+      <div
+        className={`${cardClassName} motion-safe:md:animate-stats-card`}
+        style={entrance(delay)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -231,19 +230,13 @@ export function CommunityMessagesCard({
             {miniCards.map((card, index) => (
               <motion.svg
                 key={index}
-                className="absolute left-1/2 top-1/2 w-36 still:![transform:var(--still)]"
+                className="absolute left-1/2 top-1/2 w-36"
                 style={{
                   zIndex: index === 1 ? 3 : index === 2 ? 2 : 1,
                   originX: "50%",
                   originY: "50%",
-                  "--still": `translate(calc(-50% + ${card.x * 0.6}px), calc(-50% + ${card.y * 0.5}px)) rotate(${card.rotate * 0.8}deg) scale(${1 - (2 - index) * 0.02})`,
-                } as MotionStyle}
-                initial={{
-                  x: "-50%",
-                  y: "-50%",
-                  rotate: card.rotate * 0.6,
-                  scale: 1 - (2 - index) * 0.02,
                 }}
+                initial={false}
                 animate={{
                   x: isHovered
                     ? `calc(-50% + ${card.x * 2.2}px)`
@@ -358,7 +351,7 @@ export function CommunityMessagesCard({
           <h2 className="mb-1 font-medium text-text-primary">
             Community Messages
           </h2>
-          <div className="flex items-baseline gap-2">
+          <div className={`flex items-baseline gap-2 ${countRow({ count: displayCount, value: count ?? 0 })}`}>
             <motion.span
               animate={{ scale: isHovered ? 1.05 : 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -372,14 +365,14 @@ export function CommunityMessagesCard({
 
         {/* Link arrow */}
         <motion.div
-          initial={{ x: 8, y: 8, opacity: 0 }}
+          initial={false}
           animate={{
             x: isHovered ? 0 : 8,
             y: isHovered ? 0 : 8,
             opacity: isHovered ? 1 : 0
           }}
           transition={{ duration: 0.2 }}
-          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 still:!opacity-0"
+          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100"
         >
           <svg
             className="h-4 w-4 text-indigo-600"
@@ -395,7 +388,7 @@ export function CommunityMessagesCard({
             />
           </svg>
         </motion.div>
-      </motion.div>
+      </div>
     </Link>
   );
 }

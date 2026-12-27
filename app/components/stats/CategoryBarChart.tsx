@@ -1,9 +1,10 @@
 "use client";
 
-import { motion, type MotionStyle } from "framer-motion";
+import { motion } from "framer-motion";
 import { useState } from "react";
 import type { CategoryCount } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { entrance } from "./entrance";
 
 interface CategoryBarChartProps {
   categories: CategoryCount[];
@@ -82,11 +83,9 @@ export function CategoryBarChart({
 
   // Desktop: Full Framer Motion animations
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={`${cardClassName} still:!transform-none still:!opacity-100`}
+    <div
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
+      style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -106,12 +105,10 @@ export function CategoryBarChart({
             const isBarHovered = hoveredBar === index;
 
             return (
-              <motion.div
+              <div
                 key={category.name}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.3, delay: delay + index * 0.08 }}
-                className="group/bar still:!transform-none still:!opacity-100"
+                className="group/bar motion-safe:md:animate-stats-in"
+                style={entrance(delay + index * 0.08, 0.3, "translateX(-20px)")}
                 onMouseEnter={() => setHoveredBar(index)}
                 onMouseLeave={() => setHoveredBar(null)}
               >
@@ -131,41 +128,30 @@ export function CategoryBarChart({
                 </div>
                 <div className="relative h-3 w-full overflow-hidden rounded-full bg-border-primary/30">
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{
+                    animate={{ scaleY: isBarHovered ? 1.15 : 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                    className={`absolute inset-y-0 left-0 origin-left rounded-full motion-safe:md:animate-stats-grow ${color}`}
+                    style={{
                       width: `${percentage}%`,
-                      scaleY: isBarHovered ? 1.15 : 1,
+                      ...entrance(delay + index * 0.08 + 0.2),
                     }}
-                    transition={{
-                      width: {
-                        duration: 0.8,
-                        delay: delay + index * 0.08 + 0.2,
-                        ease: "easeOut",
-                      },
-                      scaleY: {
-                        type: "spring",
-                        stiffness: 300,
-                        damping: 20,
-                      },
-                    }}
-                    className={`absolute inset-y-0 left-0 origin-left rounded-full still:!w-[var(--still)] ${color}`}
-                    style={{ "--still": `${percentage}%` } as MotionStyle}
                   />
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </div>
 
         {categories.length > 6 && (
           <motion.p
+            initial={false}
             animate={{ opacity: isHovered ? 1 : 0.6 }}
-            className="mt-4 text-xs text-text-tertiary still:!opacity-60"
+            className="mt-4 text-xs text-text-tertiary"
           >
             +{categories.length - 6} more categories
           </motion.p>
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }

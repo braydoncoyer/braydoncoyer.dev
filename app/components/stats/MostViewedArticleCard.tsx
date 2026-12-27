@@ -5,7 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
-import { CountUp } from "./CountUp";
+import { entrance } from "./entrance";
+import { CountUp, countRow } from "./CountUp";
 
 interface MostViewedArticleCardProps {
   title: string;
@@ -186,11 +187,9 @@ export function MostViewedArticleCard({
   // Desktop: Full Framer Motion animations
   return (
     <Link href={`/blog/${slug}`} className="block h-full">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay, ease: "easeOut" }}
-        className={`${cardClassName} still:!transform-none still:!opacity-100`}
+      <div
+        className={`${cardClassName} motion-safe:md:animate-stats-card`}
+        style={entrance(delay)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -201,23 +200,25 @@ export function MostViewedArticleCard({
         <div className="relative h-[280px] flex-shrink-0">
           {/* Paper shadow behind */}
           <motion.div
+            initial={false}
             animate={{
               rotate: isHovered ? -1 : -3,
               x: isHovered ? -3 : -5,
               y: isHovered ? 3 : 5,
             }}
             transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="absolute inset-4 rounded-lg bg-border-primary/40 still:![transform:translate(-5px,5px)_rotate(-3deg)]"
+            className="absolute inset-4 rounded-lg bg-border-primary/40"
           />
 
           {/* Main paper/article card */}
           <motion.div
+            initial={false}
             animate={{
               rotate: isHovered ? 0.5 : 1.5,
               y: isHovered ? -4 : 0,
             }}
             transition={{ type: "spring", stiffness: 200, damping: 20 }}
-            className="absolute inset-4 flex flex-col overflow-hidden rounded-lg border border-border-primary bg-white shadow-sm still:![transform:rotate(1.5deg)]"
+            className="absolute inset-4 flex flex-col overflow-hidden rounded-lg border border-border-primary bg-white shadow-sm"
           >
             {/* Mini article header bar */}
             <div className="flex flex-shrink-0 items-center gap-1.5 border-b border-border-primary/50 bg-slate-50 px-3 py-2">
@@ -233,6 +234,7 @@ export function MostViewedArticleCard({
                 src={`/blog/${imageName}`}
                 alt={title}
                 fill
+                loading="eager"
                 className="object-cover object-top"
               />
               {/* Gradient overlay for title readability */}
@@ -290,7 +292,7 @@ export function MostViewedArticleCard({
           </h3>
 
           {/* View count */}
-          <div className="flex items-baseline gap-2">
+          <div className={`flex items-baseline gap-2 ${countRow({ count: displayCount, value: viewCount })}`}>
             <motion.span
               animate={{ scale: isHovered ? 1.05 : 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
@@ -304,13 +306,14 @@ export function MostViewedArticleCard({
 
         {/* Link arrow */}
         <motion.div
+          initial={false}
           animate={{
             x: isHovered ? 0 : 8,
             y: isHovered ? 0 : 8,
             opacity: isHovered ? 1 : 0,
           }}
           transition={{ duration: 0.2 }}
-          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 still:!opacity-0"
+          className="absolute bottom-4 right-4 z-40 flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100"
         >
           <svg
             className="h-4 w-4 text-indigo-600"
@@ -326,7 +329,7 @@ export function MostViewedArticleCard({
             />
           </svg>
         </motion.div>
-      </motion.div>
+      </div>
     </Link>
   );
 }

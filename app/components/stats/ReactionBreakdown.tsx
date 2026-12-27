@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import type { ReactionType } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
+import { entrance } from "./entrance";
 
 interface ReactionBreakdownProps {
   reactions: Record<ReactionType, number> | null;
@@ -44,8 +45,8 @@ const HeartSVG = ({ isHovered, shouldReduceAnimations }: { isHovered: boolean; s
 
   return (
     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24">
-      <motion.path className="still:![stroke:#64748b]" d="M9.497 10.877c-.95-1.233-2.534-1.565-3.724-.436-1.19 1.13-1.357 3.019-.423 4.355l4.147 4.454 4.146-4.454c.934-1.336.787-3.237-.423-4.355-1.21-1.117-2.774-.797-3.723.436Z" animate={{ fill: isHovered ? "#fda4af" : "transparent", stroke: isHovered ? "#e11d48" : "#64748b" }} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" transition={{ duration: 0.2 }} />
-      <motion.path className="still:hidden" d="M16.998 5.284c-.45-.584-1.2-.742-1.763-.207a1.606 1.606 0 0 0-.2 2.063l1.963 2.11 1.964-2.11c.443-.633.373-1.533-.2-2.063-.573-.529-1.314-.377-1.764.207Z" animate={{ fill: isHovered ? "#fda4af" : "transparent", stroke: isHovered ? "#e11d48" : "#64748b", opacity: isHovered ? 1 : 0, scale: isHovered ? 1 : 0.5 }} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" transition={{ duration: 0.3 }} />
+      <motion.path initial={false} d="M9.497 10.877c-.95-1.233-2.534-1.565-3.724-.436-1.19 1.13-1.357 3.019-.423 4.355l4.147 4.454 4.146-4.454c.934-1.336.787-3.237-.423-4.355-1.21-1.117-2.774-.797-3.723.436Z" animate={{ fill: isHovered ? "#fda4af" : "transparent", stroke: isHovered ? "#e11d48" : "#64748b" }} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" transition={{ duration: 0.2 }} />
+      <motion.path initial={false} d="M16.998 5.284c-.45-.584-1.2-.742-1.763-.207a1.606 1.606 0 0 0-.2 2.063l1.963 2.11 1.964-2.11c.443-.633.373-1.533-.2-2.063-.573-.529-1.314-.377-1.764.207Z" animate={{ fill: isHovered ? "#fda4af" : "transparent", stroke: isHovered ? "#e11d48" : "#64748b", opacity: isHovered ? 1 : 0, scale: isHovered ? 1 : 0.5 }} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" transition={{ duration: 0.3 }} />
     </svg>
   );
 };
@@ -65,9 +66,9 @@ const CelebrateSVG = ({ isHovered, shouldReduceAnimations }: { isHovered: boolea
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M8.89062 9.28125L4.87279 17.7937C4.44606 18.628 5.29889 19.5379 6.16008 19.1671L14.6016 16.1875" stroke={isHovered ? "#4f46e5" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill={isHovered ? "#c7d2fe" : "transparent"} className="transition-all duration-200" />
       <path d="M13.3196 10.9774C14.9594 12.8695 15.698 15.085 14.9691 15.9259C14.2403 16.7669 12.3202 15.9147 10.6804 14.0226C9.04057 12.1305 8.30205 9.91499 9.03085 9.07406C9.75966 8.23313 11.6798 9.08527 13.3196 10.9774Z" stroke={isHovered ? "#4f46e5" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill={isHovered ? "#c7d2fe" : "transparent"} className="transition-all duration-200" />
-      <motion.path d="M11.5 5C11.5 5.27614 11.2761 5.5 11 5.5C10.7239 5.5 10.5 5.27614 10.5 5C10.5 4.72386 10.7239 4.5 11 4.5C11.2761 4.5 11.5 4.72386 11.5 5Z" stroke={isHovered ? "#4f46e5" : "#64748b"} fill={isHovered ? "#eab308" : "transparent"} animate={{ opacity: isHovered ? 1 : 0.3 }} />
-      <motion.path d="M15.75 9.25L15.8787 9.12132C17.0503 7.94975 17.0503 6.05025 15.8787 4.87868L15.75 4.75" stroke={isHovered ? "#6366f1" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} className="still:hidden" />
-      <motion.path d="M17 13.0001L17.2929 12.7072C17.6834 12.3167 18.3166 12.3167 18.7071 12.7072L19 13.0001" stroke={isHovered ? "#4f46e5" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} className="still:hidden" />
+      <motion.path d="M11.5 5C11.5 5.27614 11.2761 5.5 11 5.5C10.7239 5.5 10.5 5.27614 10.5 5C10.5 4.72386 10.7239 4.5 11 4.5C11.2761 4.5 11.5 4.72386 11.5 5Z" stroke={isHovered ? "#4f46e5" : "#64748b"} fill={isHovered ? "#eab308" : "transparent"} initial={false} animate={{ opacity: isHovered ? 1 : 0.3 }} className="still:!opacity-100" />
+      <motion.path d="M15.75 9.25L15.8787 9.12132C17.0503 7.94975 17.0503 6.05025 15.8787 4.87868L15.75 4.75" stroke={isHovered ? "#6366f1" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} initial={false} />
+      <motion.path d="M17 13.0001L17.2929 12.7072C17.6834 12.3167 18.3166 12.3167 18.7071 12.7072L19 13.0001" stroke={isHovered ? "#4f46e5" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} initial={false} />
     </svg>
   );
 };
@@ -86,11 +87,11 @@ const InsightfulSVG = ({ isHovered, shouldReduceAnimations }: { isHovered: boole
     <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <motion.path d="M12 4.75C8.5 4.75 6.75 7.5 6.75 10C6.75 14 9.75 14.5 9.75 16V18.2505C9.75 18.8028 10.1977 19.25 10.75 19.25H13.25C13.8023 19.25 14.25 18.8028 14.25 18.2505V16C14.25 14.5 17.25 14 17.25 10C17.25 7.5 15.5 4.75 12 4.75Z" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill={isHovered ? "#fcd34d" : "transparent"} className="transition-all duration-200" />
       <path d="M10 16.75H14" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" className="transition-colors duration-200" />
-      <motion.path d="M3.5 9H5.75" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} className="still:hidden" />
-      <motion.path d="M5 3.75L7.5 6" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} className="still:hidden" />
-      <motion.path d="M12 1.5V3.75" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} className="still:hidden" />
-      <motion.path d="M19 3.75L16.5 6" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} className="still:hidden" />
-      <motion.path d="M20.5 9H18.25" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} className="still:hidden" />
+      <motion.path d="M3.5 9H5.75" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} initial={false} />
+      <motion.path d="M5 3.75L7.5 6" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} initial={false} />
+      <motion.path d="M12 1.5V3.75" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} initial={false} />
+      <motion.path d="M19 3.75L16.5 6" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} initial={false} />
+      <motion.path d="M20.5 9H18.25" stroke={isHovered ? "#d97706" : "#64748b"} strokeWidth="1.5" strokeLinecap="round" animate={{ opacity: isHovered ? 1 : 0 }} initial={false} />
     </svg>
   );
 };
@@ -179,11 +180,9 @@ export function ReactionBreakdown({
 
   // Desktop: Full Framer Motion animations
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={`${cardClassName} still:!transform-none still:!opacity-100`}
+    <div
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
+      style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -207,14 +206,12 @@ export function ReactionBreakdown({
             const isReactionHovered = hoveredReaction === type;
 
             return (
-              <motion.div
+              <div
                 key={type}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, delay: delay + index * 0.1 }}
+                style={entrance(delay + index * 0.1)}
                 onMouseEnter={() => setHoveredReaction(type)}
                 onMouseLeave={() => setHoveredReaction(null)}
-                className={`flex flex-col items-center justify-center rounded-xl border border-border-primary/50 p-3 transition-all duration-200 still:!transform-none still:!opacity-100 ${
+                className={`flex flex-col items-center justify-center rounded-xl border border-border-primary/50 p-3 transition-all duration-200 motion-safe:md:animate-stats-tile ${
                   isReactionHovered
                     ? `${config.hoverBg} border-transparent`
                     : "bg-white/50"
@@ -234,11 +231,11 @@ export function ReactionBreakdown({
                   {count?.toLocaleString("en-US") ?? "—"}
                 </motion.span>
                 <span className="text-xs text-text-tertiary">{config.label}</span>
-              </motion.div>
+              </div>
             );
           })}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

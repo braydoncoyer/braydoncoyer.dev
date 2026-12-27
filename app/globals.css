@@ -78,6 +78,72 @@ html {
   }
 }
 
+/* Entrance on /stats, also from CSS. Each part sets its own delay, and the
+   plain ones their duration and the transform they start from. */
+@keyframes stats-in {
+  from {
+    opacity: 0;
+    transform: var(--stats-from, none);
+  }
+}
+
+@keyframes stats-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes stats-grow {
+  from {
+    width: 0;
+  }
+}
+
+/* Cards and reaction tiles fade in almost in place, then settle. */
+@keyframes stats-card {
+  from {
+    transform: translateY(20px);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  63.3% {
+    transform: translateY(17.5px);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@keyframes stats-tile {
+  from {
+    transform: scale(0.9);
+    animation-timing-function: cubic-bezier(0.33, 0, 0.67, 0.33);
+  }
+  61.3% {
+    transform: scale(0.917);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@layer utilities {
+  .animate-stats-in {
+    animation: stats-in 0.3s ease-out backwards;
+  }
+
+  .animate-stats-grow {
+    animation: stats-grow 0.8s ease-out backwards;
+  }
+
+  .animate-stats-card {
+    animation:
+      stats-fade 0.5s ease-out backwards,
+      stats-card 0.816s backwards;
+  }
+
+  .animate-stats-tile {
+    animation:
+      stats-fade 0.3s ease-out backwards,
+      stats-tile 0.516s backwards;
+  }
+}
+
 /* This addresses the issue of the iframe being too close to the bottom of the article pages or other elements */
 iframe {
   margin-bottom: 2rem;

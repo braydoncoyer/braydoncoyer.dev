@@ -4,7 +4,8 @@ import { motion, type MotionStyle } from "framer-motion";
 import { useState, useEffect } from "react";
 import type { LighthouseScores } from "@/app/lib/stats/types";
 import { usePerformanceMode } from "@/app/hooks/usePerformanceMode";
-import { CountUp } from "./CountUp";
+import { entrance } from "./entrance";
+import { CountUp, countRow } from "./CountUp";
 
 interface LighthouseScoreCardProps {
   scores: LighthouseScores;
@@ -107,7 +108,7 @@ function ScoreBar({ score, label, delay = 0, isHovered, shouldReduceAnimations }
         <motion.span
           animate={{ scale: isHovered ? 1.1 : 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 20 }}
-          className={`text-sm font-bold tabular-nums ${colors.text}`}
+          className={`text-sm font-bold tabular-nums ${colors.text} ${countRow({ count: displayScore, value: score })}`}
         >
           <CountUp count={displayScore} value={score} />
         </motion.span>
@@ -239,11 +240,9 @@ function RadarBackground({
 
   // Desktop: Animated radar
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5, delay }}
-      className="pointer-events-none absolute -bottom-16 -right-16 still:!opacity-100"
+    <div
+      className="pointer-events-none absolute -bottom-16 -right-16 motion-safe:md:animate-stats-in"
+      style={entrance(delay, 0.5)}
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
         {/* Concentric circles */}
@@ -256,8 +255,8 @@ function RadarBackground({
             fill="none"
             stroke="currentColor"
             strokeWidth={scale === 1 ? 1.5 : 1}
-            className="text-gray-300 still:!opacity-25"
-            initial={{ opacity: 0 }}
+            className="text-gray-300"
+            initial={false}
             animate={{
               opacity: isHovered ? 0.5 : 0.25,
             }}
@@ -268,8 +267,7 @@ function RadarBackground({
 
         {/* Cross axes */}
         <motion.g
-          className="still:!opacity-20"
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: isHovered ? 0.4 : 0.2 }}
           transition={{ duration: 0.2 }}
         >
@@ -295,12 +293,11 @@ function RadarBackground({
 
         {/* Score polygon fill */}
         <motion.polygon
-          className="still:!transform-none still:!opacity-25"
           points={getPolygonPoints(scores)}
           fill="url(#radarGradient)"
           stroke="rgba(251, 146, 60, 0.5)"
           strokeWidth={2}
-          initial={{ opacity: 0, scale: 0.5 }}
+          initial={false}
           animate={{
             opacity: isHovered ? 0.5 : 0.25,
             scale: isHovered ? 1.05 : 1,
@@ -326,8 +323,7 @@ function RadarBackground({
               cy={y}
               r={4}
               fill="rgb(251, 146, 60)"
-              className="still:!transform-none still:!opacity-50"
-              initial={{ opacity: 0, scale: 0 }}
+              initial={false}
               animate={{
                 opacity: isHovered ? 0.9 : 0.5,
                 scale: isHovered ? 1.3 : 1,
@@ -345,7 +341,7 @@ function RadarBackground({
           </radialGradient>
         </defs>
       </svg>
-    </motion.div>
+    </div>
   );
 }
 
@@ -378,7 +374,8 @@ function PulseRings({ isHovered, shouldReduceAnimations }: { isHovered: boolean;
       {[0, 1, 2].map((i) => (
         <motion.div
           key={i}
-          className="absolute rounded-full border border-amber-400/30 still:!opacity-[0.08]"
+          className="absolute rounded-full border border-amber-400/30"
+          initial={false}
           style={{
             width: 140 + i * 50,
             height: 140 + i * 50,
@@ -501,11 +498,9 @@ export function LighthouseScoreCard({
 
   // Desktop: Full Framer Motion animations
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: "easeOut" }}
-      className={`${cardClassName} still:!transform-none still:!opacity-100`}
+    <div
+      className={`${cardClassName} motion-safe:md:animate-stats-card`}
+      style={entrance(delay)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -587,6 +582,6 @@ export function LighthouseScoreCard({
           />
         ))}
       </div>
-    </motion.div>
+    </div>
   );
 }
