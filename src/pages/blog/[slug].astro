@@ -20,7 +20,8 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const canonical =
-  post.data.canonicalUrl ?? `https://www.braydoncoyer.dev/blog/${post.id}`;
+  post.data.canonicalUrl ??
+  new URL(`/blog/${post.id}`, Astro.site).href.replace(/\/$/, "");
 ---
 
 <Base title={post.data.title} description={post.data.summary} canonical={canonical}>
@@ -39,7 +40,7 @@ const canonical =
     </header>
     {
       post.data.image && (
-        <Image src={post.data.image} alt="" />
+        <Image src={post.data.image} alt={post.data.title} priority />
       )
     }
     {

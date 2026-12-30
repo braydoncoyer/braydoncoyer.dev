@@ -21,7 +21,7 @@ No environment variables are required to build. Node must be 22.23.4 or newer. `
 
 This site is static assets only. `wrangler.jsonc` names the Worker `braydoncoyer-blog` and serves `./dist`. There is no Worker script and no SSR adapter.
 
-Host redirects live in `public/_redirects`. That file is the source of truth. Astro copies it to `dist/_redirects`.
+Host redirects live in `public/_redirects`. That file is the source of truth. Astro copies it to `dist/_redirects`. `public/_headers` sets `Cache-Control: public, max-age=31536000, immutable` on `/_astro/*`.
 
 When importing the repo in Workers Builds, use:
 

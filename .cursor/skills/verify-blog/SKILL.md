@@ -1,11 +1,11 @@
 ---
 name: verify-blog
-description: Build the static Astro blog, check the pinned v4 URL contract against dist/, and smoke-test Cloudflare static assets with wrangler dev. Use when changing posts, routes, redirects, or images.
+description: Build the static Astro blog, check the pinned v4 URL contract against dist/, and smoke-test Cloudflare static assets with wrangler dev. Use when changing posts, routes, redirects, images, or cache headers.
 ---
 
 # Verify the blog
 
-This skill drives the real static site. The user-facing surface is HTML pages, the RSS feed, and Cloudflare `_redirects` served from `wrangler dev --local`.
+This skill drives the real static site. The user-facing surface is HTML pages, the RSS feed, Cloudflare `_redirects`, and `/_astro/*` cache headers served from `wrangler dev --local`.
 
 ## Launch
 
@@ -31,12 +31,13 @@ Teardown: stop the Wrangler process you started. Do not kill by process name.
 curl -sI http://127.0.0.1:8787/
 test -f dist/index.html
 test -f dist/_redirects
+test -f dist/_headers
 test -f dist/404.html
 npx astro --version
 npx wrangler --version
 ```
 
-Expect HTTP 200, a built `dist/`, `_redirects`, `404.html`, Astro 7.x, and the project Wrangler.
+Expect HTTP 200, a built `dist/`, `_redirects`, `_headers`, `404.html`, Astro 7.x, and the project Wrangler.
 
 ## Drive
 
@@ -62,25 +63,36 @@ curl -sI http://127.0.0.1:8787/archives/v1
 curl -s -o /dev/null -w "%{http_code} /this-page-does-not-exist\n" http://127.0.0.1:8787/this-page-does-not-exist
 ```
 
-Confirm a built post points at optimized assets:
+Confirm a built post uses responsive images and that a hashed asset is cached:
 
 ```bash
 python3 - << 'PY'
 from pathlib import Path
 import re
 html = Path("dist/blog/introducing-blogfolio-v5.html").read_text()
-srcs = re.findall(r'<img[^>]+src="([^"]+)"', html)
-assert srcs, "no images"
-assert all(src.startswith("/_astro/") for src in srcs), srcs
-for src in srcs:
-    assert Path("dist" + src).exists(), src
-print(f"{len(srcs)} optimized images")
+imgs = re.findall(r"<img\b[^>]*>", html)
+assert imgs, "no images"
+assert all('srcset="' in img and 'sizes="' in img for img in imgs), imgs[0]
+assert 'loading="eager"' in imgs[0] and 'fetchpriority="high"' in imgs[0]
+assert all('loading="lazy"' in img for img in imgs[1:])
+src = re.search(r'src="(/_astro/[^"]+)"', imgs[0]).group(1)
+assert Path("dist" + src).exists(), src
+print(src)
 PY
+curl -sI "http://127.0.0.1:8787$(python3 - << 'PY'
+from pathlib import Path
+import re
+html = Path("dist/blog/introducing-blogfolio-v5.html").read_text()
+print(re.search(r'src="(/_astro/[^"]+)"', html).group(1))
+PY
+)"
 ```
+
+The asset response must include `Cache-Control: public, max-age=31536000, immutable`. HTML responses must not use that immutable policy.
 
 ## Evidence
 
-Keep command stdout. A passing run shows `astro check` with 0 errors, `astro build` completing, `verify-urls` with 0 failed, Wrangler status 200 for home, posts, and RSS, 301 for redirects, and 404 for a missing path. `/_astro/` image files must exist in `dist/`.
+Keep command stdout. A passing run shows `astro check` with 0 errors, `astro build` completing, `verify-urls` with 0 failed, Wrangler status 200 for home, posts, and RSS, 301 for redirects, and 404 for a missing path. Post images must have `srcset` and `sizes`. The first post image must be `loading="eager"` and `fetchpriority="high"`. `/_astro/` image files must exist in `dist/`. A `/_astro/` response must send the immutable cache header.
 
 ## Cleanup
 
@@ -88,5 +100,5 @@ Stop the Wrangler process started for this run. Leave `dist/` and command logs i
 
 ## Helpers
 
-- `scripts/verify-urls.mjs` checks `dist/` against `fixtures/v4-urls.json` and `public/_redirects`.
+- `scripts/verify-urls.mjs` checks `dist/` against `fixtures/v4-urls.json`, `public/_redirects`, RSS links, `_headers`, and responsive image markup.
 - `npm run verify` runs that script.

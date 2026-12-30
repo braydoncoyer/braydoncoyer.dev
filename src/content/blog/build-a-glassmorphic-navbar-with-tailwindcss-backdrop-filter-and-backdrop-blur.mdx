@@ -12,7 +12,7 @@ While the design trend has only recently gained traction, it is something we’v
 
 I'm all for trying new things and one of the things I did over the weekend was utilize the new backdrop utility classes in TailwindCSS v2.1 to give my website's navbar a frosted glass feel! It turned out so well, I thought I’d show you how to make this yourself! Check it out!
 
-![glassmorphicnavbar.gif](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/ED1F9B33-ABEE-419E-B096-AA8B7D398210_2)
+![Build a Glassmorphic Navbar with TailwindCSS backdrop-filter & backdrop-blur](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/ED1F9B33-ABEE-419E-B096-AA8B7D398210_2)
 
 ## TailwindCSS v2.1 and the new backdrop utility classes
 
@@ -66,7 +66,7 @@ A lot of these styles are self-explanatory, but let me hit on a few things:
 - The nav element is sticky - there’s no point in giving the navbar a glassy feel if we don’t see it when we scroll down the page!
 - A z-index is applied to the nav, just so other elements don’t break the illusion.
 
-![Screen Shot 2021-04-19 at 8.59.05 AM.jpeg](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/4D49D590-E1E0-4640-B777-31D4DCFD65B2_2)
+![The basic structure of the Navbar](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/4D49D590-E1E0-4640-B777-31D4DCFD65B2_2)
 
 At this point, the navbar should look something like the above picture. If you scroll down the page, it should stick to the top of the screen. Nice!
 
@@ -82,7 +82,7 @@ Add the `backdrop-filter` and `backdrop-blur-lg` utility classes to the nav elem
 
 If you scroll down the page at this point, nothing seems to have changed. Although the utility classes are at work, we need to adjust the background-opacity of the navbar for them to be revealed.
 
-![Screen Shot 2021-04-19 at 9.04.20 AM.jpeg](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/B18BBAC5-AAD6-47EF-91A0-BB5165CD4271_2)
+![Applying the backdrop-filter and backdrop-blur utility classes](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/B18BBAC5-AAD6-47EF-91A0-BB5165CD4271_2)
 
 The lower the background-opacity, the more content shows through the element. Feel free to play with the value a bit. I've add the `bg-opacity-30` class to my navbar.
 
@@ -90,7 +90,7 @@ The lower the background-opacity, the more content shows through the element. Fe
 <nav className="... bg-opacity-30">...</nav>
 ```
 
-![Screen Shot 2021-04-19 at 9.08.14 AM.jpeg](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/733D4B37-8CC1-476E-BF19-101B2F52BF44_2)
+![Applying the backdrop-filter and backdrop-blur utility classes](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/733D4B37-8CC1-476E-BF19-101B2F52BF44_2)
 
 The navbar now has a glassy feel, and adds a cool effect without taking too much away from the user’s experience on the website. We could stop there, but there’s one more thing we could do.
 
@@ -102,7 +102,7 @@ Adding a slight bottom-border allows the harsh color to contrast the blurry back
 <nav className="... border-b border-gray-200">...</nav>
 ```
 
-![Screen Shot 2021-04-19 at 9.15.49 AM.jpeg](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/7CB12B25-8D55-435E-9D3D-F2646E54BE63_2)
+![Applying the backdrop-filter and backdrop-blur utility classes](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/7CB12B25-8D55-435E-9D3D-F2646E54BE63_2)
 
 Great job! We've now added all of the styles required to achieve the glassmorphic effect on the navbar!
 
@@ -112,7 +112,7 @@ But, if you’re testing your changes on multiple modern browsers, you may have 
 
 That’s right. If you preview your changes on Firefox, you’ll see that the blur doesn’t show up at all.
 
-![Screen Shot 2021-04-19 at 9.18.27 AM.jpeg](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/E54FB8D7-1DFA-436C-8E02-A08A89878166_2)
+![Don't leave out Firefox](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/E54FB8D7-1DFA-436C-8E02-A08A89878166_2)
 
 Turns out, Firefox doesn’t support CSS backdrop-blur. So what’s the workaround?
 
@@ -152,7 +152,7 @@ Now head back to the navbar and include the following class:
 <nav className="... firefox:bg-opacity-90">...</nav>
 ```
 
-![Screen Shot 2021-04-19 at 10.00.49 AM.jpeg](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/8A5ED97B-43A5-4EF5-9D4A-E303E7E02DCC_2)
+![Don't leave out Firefox](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/8A5ED97B-43A5-4EF5-9D4A-E303E7E02DCC_2)
 
 Although the navbar isn’t blurred, the opacity is bumped up a bit but still maintains the translucent effect.
 

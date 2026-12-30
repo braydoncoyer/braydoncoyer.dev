@@ -10,6 +10,7 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
 <Base
   title="Braydon Coyer"
   description="I'm Braydon, a senior front-end engineer, blogger and international speaker. Welcome to my corner of the internet!"
+  canonical={Astro.site!.href.replace(/\/$/, "")}
 >
   <h1>Blog</h1>
   <ul>

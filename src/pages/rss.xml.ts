@@ -11,7 +11,8 @@ export async function GET(context: APIContext) {
     title: "Braydon Coyer",
     description:
       "I'm Braydon, a senior front-end engineer, blogger and international speaker. Welcome to my corner of the internet!",
-    site: context.site ?? "https://www.braydoncoyer.dev",
+    site: context.site!,
+    trailingSlash: false,
     items: posts.map((post) => ({
       title: post.data.title,
       description: post.data.summary,

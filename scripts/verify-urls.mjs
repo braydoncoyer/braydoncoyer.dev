@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-/**
- * Checks the Astro dist/ output against the URL contract pinned from v4.
- * Usage: node scripts/verify-urls.mjs [distDir]
- */
 import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 
@@ -160,6 +156,43 @@ const expected = new Set(fixture.posts.map((post) => post.slug));
 const extra = builtPosts.filter((slug) => !expected.has(slug) && slug !== "category");
 if (extra.length) fail(`unexpected post files: ${extra.join(", ")}`);
 else pass("no unexpected post HTML files");
+
+const headersPath = join(distDir, "_headers");
+if (!existsSync(headersPath)) fail("missing dist/_headers");
+else if (
+  !readFileSync(headersPath, "utf8").includes(
+    "Cache-Control: public, max-age=31536000, immutable",
+  )
+) {
+  fail("dist/_headers does not set immutable cache for /_astro/*");
+} else pass("dist/_headers caches /_astro/*");
+
+const rssXml = existsSync(join(distDir, "rss.xml"))
+  ? readFileSync(join(distDir, "rss.xml"), "utf8")
+  : "";
+const rssPostLinks = [...rssXml.matchAll(/<link>(https:\/\/www\.braydoncoyer\.dev\/blog\/[^<]+)<\/link>/g)].map(
+  (match) => match[1],
+);
+if (!rssPostLinks.length) fail("rss has no absolute post links");
+else if (rssPostLinks.some((link) => link.endsWith("/"))) {
+  fail("rss post links have trailing slashes");
+} else pass(`rss ${rssPostLinks.length} absolute post links without trailing slashes`);
+
+const samplePost = join(distDir, "blog/introducing-blogfolio-v5.html");
+if (existsSync(samplePost)) {
+  const html = readFileSync(samplePost, "utf8");
+  const imgs = [...html.matchAll(/<img\b[^>]*>/g)].map((match) => match[0]);
+  if (!imgs.length) fail("introducing-blogfolio-v5 has no images");
+  else if (imgs.some((img) => !img.includes("srcset=") || !img.includes("sizes="))) {
+    fail("introducing-blogfolio-v5 images missing srcset or sizes");
+  } else pass("introducing-blogfolio-v5 images have srcset and sizes");
+  if (!imgs[0].includes('loading="eager"') || !imgs[0].includes('fetchpriority="high"')) {
+    fail("introducing-blogfolio-v5 first image is not priority");
+  } else pass("introducing-blogfolio-v5 first image is priority");
+  if (imgs.slice(1).some((img) => !img.includes('loading="lazy"'))) {
+    fail("introducing-blogfolio-v5 later images are not lazy");
+  } else pass("introducing-blogfolio-v5 later images are lazy");
+}
 
 function escapeHtml(value) {
   return value

@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
+import { satteri } from "@astrojs/markdown-satteri";
+import { firstImagePriority } from "./src/markdown/first-image-priority.mjs";
 
 export default defineConfig({
   site: "https://www.braydoncoyer.dev",
@@ -8,6 +10,19 @@ export default defineConfig({
   trailingSlash: "never",
   build: {
     format: "file",
+  },
+  image: {
+    service: {
+      entrypoint: "./src/image-service.mjs",
+    },
+    layout: "constrained",
+    responsiveStyles: true,
+    breakpoints: [640, 750, 828, 1080, 1280, 1440, 1920],
+  },
+  markdown: {
+    processor: satteri({
+      hastPlugins: [firstImagePriority()],
+    }),
   },
   integrations: [mdx()],
 });

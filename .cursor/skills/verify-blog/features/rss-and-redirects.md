@@ -21,9 +21,10 @@ Preconditions:
 
 - Wrangler is healthy at `http://127.0.0.1:8787`.
 
-- **RSS.** Run `curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8787/rss.xml`. Status is `200`. Body contains `<rss`.
+- **RSS.** Run `curl -s -o /tmp/rss.xml -w "%{http_code} %{content_type}\n" http://127.0.0.1:8787/rss.xml`. Status is `200`. Body contains `<rss` and absolute `https://www.braydoncoyer.dev/blog/<slug>` links with no trailing slash.
 - **Newsletter.** Run `curl -sI http://127.0.0.1:8787/newsletter`. Status is `301`. `Location` is `/`.
 - **Legacy slug.** Run `curl -sI http://127.0.0.1:8787/blog/gatsbyconf-2021-gatsby-v3-and-the`. Status is `301`. `Location` is `/blog/gatsbyconf-2021-gatsby-v3-and-the-new-gatsby-image`.
+- **Trailing slash.** Run `curl -sI http://127.0.0.1:8787/rss.xml/` and `curl -sI http://127.0.0.1:8787/archives/v1/`. Each status is `301`. `Location` is `/rss.xml` and `/archives/v1`.
 - **Missing path.** Run `curl -s -o /tmp/missing.html -w "%{http_code}\n" http://127.0.0.1:8787/this-page-does-not-exist`. Status is `404`. Body contains `Page not found`.
 
 ## Gotchas

@@ -12,6 +12,7 @@ Cloudflare serves `dist/` as Workers static assets. The Worker name in `wrangler
 - Audio files that posts reference: `public/audio`
 - URL contract pinned from the previous site: `fixtures/v4-urls.json`
 - Host redirects: `public/_redirects` (source of truth)
+- Hashed asset cache headers: `public/_headers`
 
 Post URLs are `/blog/<slug>` with no trailing slash. Draft posts still build at that path. The home page and RSS list only `draft: false` posts.
 
