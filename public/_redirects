@@ -1,0 +1,16 @@
+# Source of truth for host redirects. Astro copies this file to dist/_redirects.
+# Static rules first, then the trailing-slash placeholder.
+/blog / 301
+/blog/ / 301
+/index.html / 301
+/newsletter / 301
+/newsletter/ / 301
+/blog/you-don't-need-a-cs-degree-to-land-a-web-development-job /blog/you-dont-need-a-cs-degree-to-land-a-web-development-job 301
+/blog/gatsbyconf-2021-gatsby-v3-and-the /blog/gatsbyconf-2021-gatsby-v3-and-the-new-gatsby-image 301
+/archives/v1 https://wizardly-payne-b3707b.netlify.app/ 301
+/archives/v2 https://braydoncoyer-2hvriu779-braydon-coyer.vercel.app/ 301
+/archives/v3 https://braydoncoyer-dev-git-v3-braydon-coyer.vercel.app/ 301
+/archives/v4 https://braydoncoyer.framer.website/ 301
+/blog/how-to-enable-preview-mode-in-next.js-for-your-cms /blog/how-to-enable-preview-mode-in-next-js-for-your-cms 301
+/blog/setting-yourself-up-for-success-how-i-define-mvp-(minimal-viable-product) /blog/how-i-define-mvp 301
+/blog/:slug/ /blog/:slug 301

@@ -5,6 +5,9 @@
 /dist
 /.astro
 
+# wrangler
+.wrangler
+
 # misc
 .DS_Store
 *.pem

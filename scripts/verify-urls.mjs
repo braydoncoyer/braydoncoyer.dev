@@ -44,6 +44,34 @@ function fileExists(urlPath) {
   );
 }
 
+function parseRedirects(text) {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"))
+    .map((line) => {
+      const [source, destination, code] = line.split(/\s+/);
+      return { source, destination, code };
+    });
+}
+
+function redirectsHas(rules, source, destination) {
+  return rules.some((rule) => {
+    if (rule.source === source && rule.destination === destination) return true;
+    if (
+      source === "/blog/:slug/" &&
+      rule.source === "/blog/:slug/" &&
+      rule.destination === "/blog/:slug"
+    ) {
+      return true;
+    }
+    if (source === "/blog" && rule.source === "/blog" && rule.destination === "/") {
+      return destination === "/" || destination === rule.destination;
+    }
+    return false;
+  });
+}
+
 if (!existsSync(distDir) || !statSync(distDir).isDirectory()) {
   console.error(`dist directory missing: ${distDir}`);
   process.exit(1);
@@ -57,6 +85,9 @@ if (fixture.rss) {
   if (existsSync(rssFile)) pass(`rss ${fixture.rss}`);
   else fail(`missing rss ${fixture.rss}`);
 }
+
+if (existsSync(join(distDir, "404.html"))) pass("404.html");
+else fail("missing 404.html");
 
 let postsOk = 0;
 for (const post of fixture.posts) {
@@ -78,60 +109,38 @@ if (postsOk === fixture.posts.length) {
   fail(`${postsOk}/${fixture.posts.length} post URLs have HTML`);
 }
 
-const vercelPath = join(root, "vercel.json");
-const astroConfigPath = ["astro.config.mjs", "astro.config.ts", "astro.config.js"]
-  .map((name) => join(root, name))
-  .find((path) => existsSync(path));
-const vercel = existsSync(vercelPath)
-  ? JSON.parse(readFileSync(vercelPath, "utf8"))
-  : { redirects: [] };
-const astroConfig = astroConfigPath ? readFileSync(astroConfigPath, "utf8") : "";
+const publicRedirectsPath = join(root, "public/_redirects");
+const distRedirectsPath = join(distDir, "_redirects");
+if (!existsSync(publicRedirectsPath)) fail("missing public/_redirects");
+else pass("public/_redirects present");
+if (!existsSync(distRedirectsPath)) fail("missing dist/_redirects");
+else pass("dist/_redirects present");
 
-function vercelHas(source, destination) {
-  return (vercel.redirects || []).some((rule) => {
-    const src = rule.source;
-    const dest = rule.destination;
-    if (src === source && dest === destination) return true;
-    if (source === "/blog/:slug/" && (src === "/blog/:slug/" || src === "/blog/:path*/")) {
-      return dest === "/blog/:slug" || dest === "/blog/:path*";
-    }
-    return false;
-  });
-}
+const publicRules = existsSync(publicRedirectsPath)
+  ? parseRedirects(readFileSync(publicRedirectsPath, "utf8"))
+  : [];
+const distRules = existsSync(distRedirectsPath)
+  ? parseRedirects(readFileSync(distRedirectsPath, "utf8"))
+  : [];
 
-function astroHas(source, destination) {
-  if (!astroConfig) return false;
-  if (source === "/blog/:slug/" && destination === "/blog/:slug") {
-    return astroConfig.includes("`/blog/${slug}/`") && astroConfig.includes("`/blog/${slug}`");
-  }
-  const escapedSource = source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const escapedDest = destination.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`['"]${escapedSource}['"]\\s*:\\s*['"]${escapedDest}['"]`).test(
-    astroConfig,
-  );
-}
-
-function distRedirectExists(source) {
-  if (source.includes(":")) return false;
-  const clean = source.replace(/\/$/, "") || "/";
-  if (clean === "/") return false;
-  const rel = clean.replace(/^\//, "");
-  const candidates = [
-    join(distDir, `${rel}.html`),
-    join(distDir, rel, "index.html"),
-    join(distDir, rel),
-  ];
-  return candidates.some((path) => existsSync(path));
+if (
+  existsSync(publicRedirectsPath) &&
+  existsSync(distRedirectsPath) &&
+  readFileSync(publicRedirectsPath, "utf8") === readFileSync(distRedirectsPath, "utf8")
+) {
+  pass("dist/_redirects matches public/_redirects");
+} else if (existsSync(publicRedirectsPath) && existsSync(distRedirectsPath)) {
+  fail("dist/_redirects does not match public/_redirects");
 }
 
 let redirectsOk = 0;
 const expectedRedirects = fixture.redirects.filter((rule) => !rule.dropped);
 for (const rule of expectedRedirects) {
   const destination = rule.implementedDestination || rule.destination;
-  const inVercel = vercelHas(rule.source, destination);
-  const inAstro = astroHas(rule.source, destination);
-  const inDist = distRedirectExists(rule.source);
-  if (inVercel || inAstro || inDist) {
+  const source = rule.kind === "query" ? "/blog" : rule.source;
+  const inPublic = redirectsHas(publicRules, source, destination);
+  const inDist = redirectsHas(distRules, source, destination);
+  if (inPublic && inDist) {
     redirectsOk += 1;
     pass(`redirect ${rule.source} -> ${destination}`);
   } else {
@@ -148,14 +157,7 @@ if (existsSync(blogDir)) {
   }
 }
 const expected = new Set(fixture.posts.map((post) => post.slug));
-const redirectSlugs = new Set(
-  fixture.redirects
-    .filter((rule) => rule.source.startsWith("/blog/") && !rule.source.includes(":"))
-    .map((rule) => rule.source.replace(/^\/blog\//, "")),
-);
-const extra = builtPosts.filter(
-  (slug) => !expected.has(slug) && slug !== "category" && !redirectSlugs.has(slug),
-);
+const extra = builtPosts.filter((slug) => !expected.has(slug) && slug !== "category");
 if (extra.length) fail(`unexpected post files: ${extra.join(", ")}`);
 else pass("no unexpected post HTML files");
 

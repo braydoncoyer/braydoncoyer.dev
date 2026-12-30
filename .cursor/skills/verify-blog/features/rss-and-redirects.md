@@ -1,28 +1,32 @@
 # RSS and redirects
 
-`/rss.xml` lists published posts. Old URLs still resolve through Astro redirect pages and `vercel.json`.
+`/rss.xml` lists published posts. Old URLs redirect through `public/_redirects`. Missing paths return `404.html`.
 
 ## Sub-features
 
 - `rss-feed` serves `/rss.xml` with published items.
 - `redirect-newsletter` sends `/newsletter` to `/`.
 - `redirect-legacy-slug` sends truncated or renamed post URLs to the current slug.
+- `not-found` returns 404 for an unknown path.
 
 ## How to get to it (user POV)
 
 - Open `/rss.xml`.
 - Open an old URL such as `/newsletter` or `/blog/gatsbyconf-2021-gatsby-v3-and-the`.
+- Open a path that does not exist.
 
 ## Driving it with curl
 
 Preconditions:
 
-- Preview is healthy at `http://127.0.0.1:4321`.
+- Wrangler is healthy at `http://127.0.0.1:8787`.
 
-- **RSS.** Run `curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:4321/rss.xml`. Status is `200`. Body contains `<rss`.
-- **Newsletter.** Run `curl -s http://127.0.0.1:4321/newsletter`. Body contains `Redirecting to: /`.
-- **Legacy slug.** Run `curl -s http://127.0.0.1:4321/blog/gatsbyconf-2021-gatsby-v3-and-the`. Body contains `Redirecting to: /blog/gatsbyconf-2021-gatsby-v3-and-the-new-gatsby-image`.
+- **RSS.** Run `curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://127.0.0.1:8787/rss.xml`. Status is `200`. Body contains `<rss`.
+- **Newsletter.** Run `curl -sI http://127.0.0.1:8787/newsletter`. Status is `301`. `Location` is `/`.
+- **Legacy slug.** Run `curl -sI http://127.0.0.1:8787/blog/gatsbyconf-2021-gatsby-v3-and-the`. Status is `301`. `Location` is `/blog/gatsbyconf-2021-gatsby-v3-and-the-new-gatsby-image`.
+- **Missing path.** Run `curl -s -o /tmp/missing.html -w "%{http_code}\n" http://127.0.0.1:8787/this-page-does-not-exist`. Status is `404`. Body contains `Page not found`.
 
 ## Gotchas
 
-- `astro preview` returns 200 for redirect pages. Check the HTML destination, not a 301, unless you are testing Vercel.
+- `public/_redirects` is the source of truth. Astro `redirects` config is unused so the two cannot drift.
+- `_redirects` cannot match query strings. `/blog?category=` still hits `/blog`, which redirects to `/`.
