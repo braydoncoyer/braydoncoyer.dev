@@ -1,0 +1,63 @@
+---
+import { getCollection, render } from "astro:content";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import Ideaquote from "../../components/Ideaquote.astro";
+import Infoquote from "../../components/Infoquote.astro";
+import Thoughtquote from "../../components/Thoughtquote.astro";
+import Warningquote from "../../components/Warningquote.astro";
+import YouTube from "../../components/YouTube.astro";
+import CodePlayground from "../../components/CodePlayground.astro";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("posts");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const canonical =
+  post.data.canonicalUrl ?? `https://www.braydoncoyer.dev/blog/${post.id}`;
+---
+
+<Base title={post.data.title} description={post.data.summary} canonical={canonical}>
+  <article>
+    <header>
+      <h1>{post.data.title}</h1>
+      <p>
+        <time datetime={post.data.publishedAt.toISOString()}>
+          {post.data.publishedAt.toISOString().slice(0, 10)}
+        </time>
+      </p>
+      <p>{post.data.summary}</p>
+      <ul>
+        {post.data.categories.map((category) => <li>{category}</li>)}
+      </ul>
+    </header>
+    {
+      post.data.image && (
+        <Image src={post.data.image} alt="" />
+      )
+    }
+    {
+      post.data.audioFile && (
+        <audio controls src={`/audio/${post.data.audioFile}`}>
+          <a href={`/audio/${post.data.audioFile}`}>{post.data.title}</a>
+        </audio>
+      )
+    }
+    <Content
+      components={{
+        Ideaquote,
+        Infoquote,
+        Thoughtquote,
+        Warningquote,
+        YouTube,
+        CodePlayground,
+      }}
+    />
+  </article>
+</Base>

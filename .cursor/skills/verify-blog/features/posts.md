@@ -1,0 +1,29 @@
+# Post pages
+
+Each pinned post URL returns the article HTML. Local images resolve to `/_astro/` files in `dist/`.
+
+## Sub-features
+
+- `post-url` serves every slug in `fixtures/v4-urls.json`.
+- `post-images` uses `/_astro/` sources for local images.
+- `post-mdx` renders quote, YouTube, and playground content.
+
+## How to get to it (user POV)
+
+- Open a title on `/`.
+- Open `/blog/<slug>` directly.
+
+## Driving it with curl
+
+Preconditions:
+
+- `npm run build` has written `dist/`.
+- Preview is healthy at `http://127.0.0.1:4321`.
+
+- **Contract.** Run `npm run verify`. Exit code is 0 and the summary says `posts 56/56`.
+- **Image-heavy post.** Run `curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4321/blog/introducing-blogfolio-v5`. Status is `200`. Built HTML image `src` values start with `/_astro/` and those files exist under `dist/`.
+- **Playground post.** Run `curl -s http://127.0.0.1:4321/blog/creating-the-jamstack-logo-with-css`. Body contains `/index.html` and a `<pre>` block.
+
+## Gotchas
+
+- A file at `dist/blog/<slug>.html` is not enough if that file is a redirect page. The verifier rejects HTML that contains `Redirecting to:`.

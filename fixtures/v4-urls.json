@@ -1,0 +1,446 @@
+{
+  "pinnedFrom": "v4 source: content/blog/*.mdx, app/blog/[slug]/page.tsx generateStaticParams, next.config.mjs redirects, app/rss.xml/route.ts",
+  "trailingSlash": false,
+  "home": "/",
+  "rss": "/rss.xml",
+  "posts": [
+    {
+      "slug": "10-developers-you-need-to-follow-on-twitter",
+      "url": "/blog/10-developers-you-need-to-follow-on-twitter",
+      "draft": true,
+      "title": "10 Developers You NEED to Follow on Twitter"
+    },
+    {
+      "slug": "2021-goals-for-the-new-year",
+      "url": "/blog/2021-goals-for-the-new-year",
+      "draft": false,
+      "title": "2021 - Goals for the New Year"
+    },
+    {
+      "slug": "5-basic-tips-for-angular-unit-testing",
+      "url": "/blog/5-basic-tips-for-angular-unit-testing",
+      "draft": false,
+      "title": "5 Basic Tips for Angular Unit Testing"
+    },
+    {
+      "slug": "6-best-fonts-for-programming-in-2021",
+      "url": "/blog/6-best-fonts-for-programming-in-2021",
+      "draft": false,
+      "title": "6 BEST Fonts for Programming in 2021"
+    },
+    {
+      "slug": "6-best-fonts-for-programming-in-2022",
+      "url": "/blog/6-best-fonts-for-programming-in-2022",
+      "draft": false,
+      "title": "6 BEST Fonts for Programming in 2022"
+    },
+    {
+      "slug": "8-tips-to-improve-your-ui-designs",
+      "url": "/blog/8-tips-to-improve-your-ui-designs",
+      "draft": true,
+      "title": "8 Tips To Improve Your UI Designs"
+    },
+    {
+      "slug": "a-modern-table-of-contents-in-nextjs-with-css-anchor-positioning",
+      "url": "/blog/a-modern-table-of-contents-in-nextjs-with-css-anchor-positioning",
+      "draft": false,
+      "title": "A Modern Table of Contents in Next.js with CSS Anchor Positioning"
+    },
+    {
+      "slug": "a-new-opportunity-at-logicgate",
+      "url": "/blog/a-new-opportunity-at-logicgate",
+      "draft": false,
+      "title": "A New Opportunity at LogicGate"
+    },
+    {
+      "slug": "blogfolio-v3-update-2022",
+      "url": "/blog/blogfolio-v3-update-2022",
+      "draft": false,
+      "title": "Blogfolio V3 - Update 2022"
+    },
+    {
+      "slug": "build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur",
+      "url": "/blog/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur",
+      "draft": false,
+      "title": "Build a Glassmorphic Navbar with TailwindCSS backdrop-filter & backdrop-blur"
+    },
+    {
+      "slug": "build-link-previews-with-playwright-and-the-popover-api",
+      "url": "/blog/build-link-previews-with-playwright-and-the-popover-api",
+      "draft": false,
+      "title": "Build Link Previews with Playwright and the Popover API"
+    },
+    {
+      "slug": "change-text-highlight-color-with-css",
+      "url": "/blog/change-text-highlight-color-with-css",
+      "draft": false,
+      "title": "Change Text Highlight Color with CSS"
+    },
+    {
+      "slug": "checking-if-the-url-contains-a-given-string-in-angular-a-comparison-of-three-approaches",
+      "url": "/blog/checking-if-the-url-contains-a-given-string-in-angular-a-comparison-of-three-approaches",
+      "draft": false,
+      "title": "Checking if the URL Contains a Given String in Angular: A Comparison of Three Approaches"
+    },
+    {
+      "slug": "creating-a-killer-github-profile-readme-part-1",
+      "url": "/blog/creating-a-killer-github-profile-readme-part-1",
+      "draft": false,
+      "title": "Creating a Killer GitHub Profile README Part 1"
+    },
+    {
+      "slug": "creating-a-killer-github-profile-readme-part-2",
+      "url": "/blog/creating-a-killer-github-profile-readme-part-2",
+      "draft": false,
+      "title": "Creating a Killer GitHub Profile README Part 2"
+    },
+    {
+      "slug": "creating-the-jamstack-logo-with-css",
+      "url": "/blog/creating-the-jamstack-logo-with-css",
+      "draft": false,
+      "title": "Creating the JAMstack logo with CSS - A Step-By-Step Guide"
+    },
+    {
+      "slug": "display-apple-music-playlist-on-your-website",
+      "url": "/blog/display-apple-music-playlist-on-your-website",
+      "draft": true,
+      "title": "Display an Apple Music Playlist on Your Website"
+    },
+    {
+      "slug": "effective-use-of-beforeeach-and-aftereach-in-angular-unit-tests",
+      "url": "/blog/effective-use-of-beforeeach-and-aftereach-in-angular-unit-tests",
+      "draft": false,
+      "title": "Effective Use of beforeEach and afterEach in Angular Unit Tests"
+    },
+    {
+      "slug": "enable-autocomplete-for-tailwind-css-in-vscode",
+      "url": "/blog/enable-autocomplete-for-tailwind-css-in-vscode",
+      "draft": false,
+      "title": "Enable Autocomplete for Tailwind CSS in VSCode"
+    },
+    {
+      "slug": "gatsbyconf-2021-gatsby-v3-and-the-new-gatsby-image",
+      "url": "/blog/gatsbyconf-2021-gatsby-v3-and-the-new-gatsby-image",
+      "draft": true,
+      "title": "GatsbyConf 2021 - Gatsby v3.0 And The New Gatsby Image"
+    },
+    {
+      "slug": "git-hooks-with-husky",
+      "url": "/blog/git-hooks-with-husky",
+      "draft": false,
+      "title": "Git Hooks with Husky"
+    },
+    {
+      "slug": "great-software-teaches-great-taste",
+      "url": "/blog/great-software-teaches-great-taste",
+      "draft": false,
+      "title": "Great Software Teaches Great Taste"
+    },
+    {
+      "slug": "how-i-define-mvp",
+      "url": "/blog/how-i-define-mvp",
+      "draft": false,
+      "title": "Setting Yourself Up for Success - How I Define MVP (Minimal Viable Product)"
+    },
+    {
+      "slug": "how-to-create-a-chat-layout-with-tailwindcss-and-css-grid",
+      "url": "/blog/how-to-create-a-chat-layout-with-tailwindcss-and-css-grid",
+      "draft": false,
+      "title": "How to Create a Chat Layout with TailwindCSS and CSS Grid"
+    },
+    {
+      "slug": "how-to-create-an-animated-loading-spinner-with-tailwind-css",
+      "url": "/blog/how-to-create-an-animated-loading-spinner-with-tailwind-css",
+      "draft": false,
+      "title": "How To Create an Animated Loading Spinner with Tailwind CSS"
+    },
+    {
+      "slug": "how-to-dynamically-create-open-graph-images-with-cloudinary-and-next-js",
+      "url": "/blog/how-to-dynamically-create-open-graph-images-with-cloudinary-and-next-js",
+      "draft": false,
+      "title": "How to Dynamically Create Open Graph Images with Cloudinary and Next.js"
+    },
+    {
+      "slug": "how-to-enable-preview-mode-in-next-js-for-your-cms",
+      "url": "/blog/how-to-enable-preview-mode-in-next-js-for-your-cms",
+      "draft": false,
+      "title": "How to Enable Preview Mode in Next.js for your CMS"
+    },
+    {
+      "slug": "how-to-make-a-single-div-logo",
+      "url": "/blog/how-to-make-a-single-div-logo",
+      "draft": false,
+      "title": "How to Make a Single Div Logo"
+    },
+    {
+      "slug": "how-to-unit-test-an-http-service-in-angular",
+      "url": "/blog/how-to-unit-test-an-http-service-in-angular",
+      "draft": false,
+      "title": "How to Unit Test an HTTP Service in Angular"
+    },
+    {
+      "slug": "how-to-use-signal-forms-in-angular",
+      "url": "/blog/how-to-use-signal-forms-in-angular",
+      "draft": false,
+      "title": "How to Use Signal Forms in Angular 21 (With Examples)"
+    },
+    {
+      "slug": "how-to-use-the-tailwindcss-typography-plugin",
+      "url": "/blog/how-to-use-the-tailwindcss-typography-plugin",
+      "draft": false,
+      "title": "How to Use the TailwindCSS Typography Plugin"
+    },
+    {
+      "slug": "i-dont-really-open-an-ide-anymore",
+      "url": "/blog/i-dont-really-open-an-ide-anymore",
+      "draft": false,
+      "title": "I Don't Really Open an IDE Anymore"
+    },
+    {
+      "slug": "introducing-blogfolio-v5",
+      "url": "/blog/introducing-blogfolio-v5",
+      "draft": false,
+      "title": "Introducing Blogfolio v5"
+    },
+    {
+      "slug": "introducing-my-new-blogfolio",
+      "url": "/blog/introducing-my-new-blogfolio",
+      "draft": false,
+      "title": "Introducing My New Blogfolio"
+    },
+    {
+      "slug": "learn-how-to-click-a-button-when-angular-unit-testing",
+      "url": "/blog/learn-how-to-click-a-button-when-angular-unit-testing",
+      "draft": false,
+      "title": "Learn How to Click a Button when Angular Unit Testing"
+    },
+    {
+      "slug": "learn-tailwind-with-tailwindplay",
+      "url": "/blog/learn-tailwind-with-tailwindplay",
+      "draft": true,
+      "title": "Learn Tailwind CSS with Tailwind Play"
+    },
+    {
+      "slug": "lighthouse-and-integrating-with-netlify",
+      "url": "/blog/lighthouse-and-integrating-with-netlify",
+      "draft": true,
+      "title": "Lighthouse and Integrating with Netlify"
+    },
+    {
+      "slug": "maximize-component-reusability-with-bit",
+      "url": "/blog/maximize-component-reusability-with-bit",
+      "draft": false,
+      "title": "Maximize Component Reusability with Bit"
+    },
+    {
+      "slug": "mocking-components-in-angular",
+      "url": "/blog/mocking-components-in-angular",
+      "draft": false,
+      "title": "Mocking Components in Angular"
+    },
+    {
+      "slug": "mocking-services-in-angular",
+      "url": "/blog/mocking-services-in-angular",
+      "draft": false,
+      "title": "Mocking Services in Angular"
+    },
+    {
+      "slug": "my-evolved-blogfolio-in-2023",
+      "url": "/blog/my-evolved-blogfolio-in-2023",
+      "draft": false,
+      "title": "My Evolved Blogfolio in 2023"
+    },
+    {
+      "slug": "my-vscode-toolbox-2020",
+      "url": "/blog/my-vscode-toolbox-2020",
+      "draft": false,
+      "title": "My VSCode Toolbox - 2020"
+    },
+    {
+      "slug": "no-code-build-games-with-gamesalad",
+      "url": "/blog/no-code-build-games-with-gamesalad",
+      "draft": false,
+      "title": "No Code - Build Games with GameSalad"
+    },
+    {
+      "slug": "not-so-spooky-ghost-with-html-and-css",
+      "url": "/blog/not-so-spooky-ghost-with-html-and-css",
+      "draft": false,
+      "title": "Not-So-Spooky Ghost with HTML and CSS"
+    },
+    {
+      "slug": "tailwind-gradients-how-to-make-a-glowing-gradient-background",
+      "url": "/blog/tailwind-gradients-how-to-make-a-glowing-gradient-background",
+      "draft": false,
+      "title": "Tailwind Gradients - How to Make a Glowing Gradient Background"
+    },
+    {
+      "slug": "the-gumball-machine-how-to-quickly-identify-unit-test-cases",
+      "url": "/blog/the-gumball-machine-how-to-quickly-identify-unit-test-cases",
+      "draft": false,
+      "title": "The Gumball Machine: How To Quickly Identify Unit Test Cases"
+    },
+    {
+      "slug": "the-hard-part-isnt-writing-tests-anymore",
+      "url": "/blog/the-hard-part-isnt-writing-tests-anymore",
+      "draft": false,
+      "title": "The Hard Part Isn't Writing Tests Anymore"
+    },
+    {
+      "slug": "the-only-nextjs-favicon-guide-youll-need",
+      "url": "/blog/the-only-nextjs-favicon-guide-youll-need",
+      "draft": false,
+      "title": "The Only Next.js Favicon Guide You'll Need (Updated 2025)"
+    },
+    {
+      "slug": "the-powerful-css-not-selector",
+      "url": "/blog/the-powerful-css-not-selector",
+      "draft": false,
+      "title": "The Powerful CSS NOT() Selector"
+    },
+    {
+      "slug": "unit-testing-fraud-why-code-coverage-is-a-lie",
+      "url": "/blog/unit-testing-fraud-why-code-coverage-is-a-lie",
+      "draft": false,
+      "title": "Unit Testing Fraud - Why Code Coverage is a Lie"
+    },
+    {
+      "slug": "use-named-exports-over-default-exports-in-javascript",
+      "url": "/blog/use-named-exports-over-default-exports-in-javascript",
+      "draft": false,
+      "title": "Use Named Exports over Default Exports in JavaScript"
+    },
+    {
+      "slug": "web-development-concepts-in-swiftui",
+      "url": "/blog/web-development-concepts-in-swiftui",
+      "draft": false,
+      "title": "Web Development Concepts in SwiftUI"
+    },
+    {
+      "slug": "what-makes-a-unit-test-valuable",
+      "url": "/blog/what-makes-a-unit-test-valuable",
+      "draft": false,
+      "title": "What Makes a Unit Test Valuable?"
+    },
+    {
+      "slug": "when-an-agent-says-its-done",
+      "url": "/blog/when-an-agent-says-its-done",
+      "draft": false,
+      "title": "When an Agent Says It's Done"
+    },
+    {
+      "slug": "why-every-developer-should-build-their-own-blog",
+      "url": "/blog/why-every-developer-should-build-their-own-blog",
+      "draft": false,
+      "title": "Why Every Developer Should Build Their Own Blog"
+    },
+    {
+      "slug": "you-dont-need-a-cs-degree-to-land-a-web-development-job",
+      "url": "/blog/you-dont-need-a-cs-degree-to-land-a-web-development-job",
+      "draft": false,
+      "title": "You Don't Need a CS Degree to Land a Web Development Job"
+    }
+  ],
+  "publishedCount": 50,
+  "draftCount": 6,
+  "redirects": [
+    {
+      "source": "/blog/:slug/",
+      "destination": "/blog/:slug",
+      "permanent": true,
+      "kind": "pattern"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/newsletter",
+      "destination": "/",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/newsletter/",
+      "destination": "/",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/community-wall/note",
+      "destination": "/community-wall?show=true",
+      "permanent": false,
+      "kind": "exact",
+      "dropped": true,
+      "note": "Supabase community wall dropped"
+    },
+    {
+      "source": "/blog/you-don't-need-a-cs-degree-to-land-a-web-development-job",
+      "destination": "/blog/you-dont-need-a-cs-degree-to-land-a-web-development-job",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/blog/gatsbyconf-2021-gatsby-v3-and-the",
+      "destination": "/blog/gatsbyconf-2021-gatsby-v3-and-the-new-gatsby-image",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/archives/v1",
+      "destination": "https://wizardly-payne-b3707b.netlify.app/",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/archives/v2",
+      "destination": "https://braydoncoyer-2hvriu779-braydon-coyer.vercel.app/",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/archives/v3",
+      "destination": "https://braydoncoyer-dev-git-v3-braydon-coyer.vercel.app/",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/archives/v4",
+      "destination": "https://braydoncoyer.framer.website/",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/blog/how-to-enable-preview-mode-in-next.js-for-your-cms",
+      "destination": "/blog/how-to-enable-preview-mode-in-next-js-for-your-cms",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/blog/setting-yourself-up-for-success-how-i-define-mvp-(minimal-viable-product)",
+      "destination": "/blog/how-i-define-mvp",
+      "permanent": true,
+      "kind": "exact"
+    },
+    {
+      "source": "/blog",
+      "destination": "/blog/category/:category",
+      "implementedDestination": "/",
+      "permanent": true,
+      "kind": "query",
+      "query": {
+        "category": "[\\w-]+"
+      },
+      "note": "Category pages dropped. Query URLs now land on the home post list."
+    }
+  ],
+  "gone": [
+    "/blog/themeContext",
+    "/blog/README.template.md",
+    "/blog/greeting",
+    "/blog/m",
+    "/blog/hello-world!"
+  ]
+}

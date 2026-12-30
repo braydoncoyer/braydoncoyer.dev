@@ -1,0 +1,35 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+}
+
+const { title, description, canonical } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Braydon Coyer"
+      href="/rss.xml"
+    />
+  </head>
+  <body>
+    <header>
+      <p><a href="/">Braydon Coyer</a></p>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
