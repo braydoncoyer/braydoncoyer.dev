@@ -1,30 +1,36 @@
 ---
-import { companies } from "../data/home";
+import { companies, currentCompany } from "../data/home";
 import CompanyName from "./CompanyName.astro";
-
-const current = companies.find((company) => company.current)!;
 ---
 
 <div data-work-history>
   <h1 class="type-hero m-0 [anchor-name:--heading]" aria-live="polite" aria-atomic="true">
     Hey I’m <span class="font-book text-primary">Braydon</span>,{" "}
-    <span data-slot="intro">{current.intro}</span>{" "}
-    <span class="font-book text-primary" data-slot="role">{current.role}</span>{" "}
-    <span data-slot="link">{current.link}</span>{" "}
+    <span data-slot="intro">{currentCompany.intro}</span>{" "}
+    <span class="font-book text-primary" data-slot="role">{currentCompany.role}</span>{" "}
+    <span data-slot="link">{currentCompany.link}</span>{" "}
     <span class="whitespace-nowrap [anchor-name:--company]">
       <button
         class="relative cursor-pointer touch-manipulation font-book text-primary transition-transform duration-160 ease-out [-webkit-tap-highlight-color:transparent] after:absolute after:-inset-1.5 active:scale-97"
         type="button"
         popovertarget="companies"
+        aria-controls="companies"
+        aria-haspopup="listbox"
         aria-describedby="companies-hint"
-        data-company={current.name}
+        data-company={currentCompany.id}
       >
-        <CompanyName name={current.name} instance="heading-cognizant" />
+        {
+          companies.map((company) => (
+            <span data-logo={company.id} hidden={company.id !== currentCompany.id}>
+              <CompanyName id={company.id} instance={`heading-${company.id}`} />
+            </span>
+          ))
+        }
       </button>,
     </span>{" "}
     <br class="max-wide:hidden" />
-    <span data-slot="did">{current.did}</span>{" "}
-    <span class="font-book text-primary" data-slot="focus">{current.focus}</span>.
+    <span data-slot="did">{currentCompany.did}</span>{" "}
+    <span class="font-book text-primary" data-slot="focus">{currentCompany.focus}</span>.
   </h1>
 
   <span id="companies-hint" hidden>Choose a company to see what I did there</span>
@@ -32,34 +38,34 @@ const current = companies.find((company) => company.current)!;
   <ul
     id="companies"
     class="list-none flex-col-reverse text-[22px] text-primary open:flex max-wide:text-[18px]"
-    role="list"
+    role="listbox"
     popover
     aria-label="Companies I’ve worked for"
   >
     {
-      companies.toReversed().map(({ name, years, intro, role, link, did, focus }) => (
-        <li>
+      companies.toReversed().map((company) => (
+        <li role="none">
           <button
             class="relative flex h-10 w-full cursor-pointer touch-manipulation items-center gap-3 select-none [-webkit-tap-highlight-color:transparent] after:absolute after:-inset-x-3 after:inset-y-0 max-wide:h-9"
             type="button"
-            autofocus={name === current.name}
-            aria-current={name === current.name ? "true" : undefined}
-            data-name={name}
-            data-intro={intro}
-            data-role={role}
-            data-link={link}
-            data-did={did}
-            data-focus={focus}
+            role="option"
+            aria-selected={company.id === currentCompany.id ? "true" : "false"}
+            data-company={company.id}
+            data-intro={company.intro}
+            data-role={company.role}
+            data-link={company.link}
+            data-did={company.did}
+            data-focus={company.focus}
           >
             <span class="flex shrink-0 grow basis-[162px] items-center max-wide:basis-auto">
-              <CompanyName name={name} instance={`option-${name}`} />
+              <CompanyName id={company.id} instance={`option-${company.id}`} />
             </span>
             <span class="h-px w-3 shrink-0 bg-hairline" />
             <span
               class="basis-26 text-end font-mono text-sm leading-label whitespace-nowrap text-tertiary tabular-nums transition-colors duration-150 ease-[ease] max-wide:basis-22 max-wide:text-xs"
               data-years
             >
-              {years}
+              {company.years}
             </span>
           </button>
         </li>
@@ -70,10 +76,6 @@ const current = companies.find((company) => company.current)!;
 
 <style>
   #companies {
-    /*
-     * Sits above the company name and moves below it when there is no room.
-     * Near the right edge the years tighten first, then the list shifts left.
-     */
     position-anchor: --company;
     inset: auto var(--spacing-4) anchor(top)
       min(anchor(left), 100% - 270px - var(--spacing-4));
@@ -96,10 +98,6 @@ const current = companies.find((company) => company.current)!;
     pointer-events: auto;
   }
 
-  /*
-   * While the list is open, everything but the company name fades back.
-   * The sentence changes while it is faded, so the swap never flashes.
-   */
   h1,
   h1 > span {
     transition:
@@ -124,7 +122,6 @@ const current = companies.find((company) => company.current)!;
     }
   }
 
-  /* On narrow screens the list spans the column and clears the whole heading. */
   @media (width < 688px) {
     #companies {
       position-anchor: --heading;
@@ -140,14 +137,12 @@ const current = companies.find((company) => company.current)!;
       opacity: 0.28;
     }
 
-    /* The list opens over the site logo. */
     :global(main:has(#companies:popover-open) > :has(+ [data-work-history])) {
       opacity: 0;
     }
   }
 
   li {
-    /* Softens the text behind the list when it has to open downward. */
     --edge: var(--spacing-5);
     margin-inline: calc(-1 * var(--edge));
     padding-inline: var(--edge);
@@ -162,7 +157,6 @@ const current = companies.find((company) => company.current)!;
       translate 200ms var(--ease-out);
   }
 
-  /* Rows rise out of the heading, nearest first, with shrinking gaps. */
   li:nth-child(2) {
     transition-delay: 50ms;
   }
@@ -175,16 +169,15 @@ const current = companies.find((company) => company.current)!;
     transition-delay: 120ms;
   }
 
-  /* Centers each logo on its letters instead of its box. */
-  [data-name="Major 4 Apps"] :global(svg) {
+  #companies [data-company="major-4-apps"] :global(svg) {
     translate: 0 0.033em;
   }
 
-  [data-name="projekt202"] :global(svg) {
+  #companies [data-company="projekt202"] :global(svg) {
     translate: 0 -0.027em;
   }
 
-  [data-name="Cognizant"] :global(svg) {
+  #companies [data-company="cognizant"] :global(svg) {
     translate: 0 0.023em;
   }
 
@@ -192,7 +185,7 @@ const current = companies.find((company) => company.current)!;
     margin-inline-end: 0.225em;
   }
 
-  #companies [aria-current] [data-years] {
+  #companies [aria-selected="true"] [data-years] {
     color: var(--color-secondary);
   }
 
@@ -207,7 +200,6 @@ const current = companies.find((company) => company.current)!;
     }
   }
 
-  /* Keyboard use and choosing a company skip the list's motion. */
   #companies[data-instant],
   #companies[data-instant] :is(li, [data-years]) {
     transition: none;
@@ -218,37 +210,35 @@ const current = companies.find((company) => company.current)!;
   const list = document.querySelector<HTMLUListElement>("#companies")!;
   const trigger = document.querySelector<HTMLButtonElement>("[popovertarget=companies]")!;
   const slots = document.querySelectorAll<HTMLElement>("h1 [data-slot]");
-  const options = [...list.querySelectorAll("button")];
+  const logos = trigger.querySelectorAll<HTMLElement>("[data-logo]");
+  const options = [...list.querySelectorAll<HTMLButtonElement>("[role=option]")];
 
   function show(company: HTMLButtonElement) {
+    const id = company.dataset.company;
     for (const option of options) {
-      // The list opens with focus on the company in the heading.
-      option.autofocus = option === company;
-      option.ariaCurrent = option === company ? "true" : null;
+      option.ariaSelected = option === company ? "true" : "false";
     }
     for (const slot of slots) {
       slot.textContent = company.dataset[slot.dataset.slot!]!;
     }
-    trigger.dataset.company = company.dataset.name;
-    const logo = company.firstElementChild!.cloneNode(true) as HTMLElement;
-    for (const node of logo.querySelectorAll("[id]")) {
-      const previous = node.id;
-      const next = previous.replace(/^option-/, "heading-");
-      node.id = next;
-      for (const painted of logo.querySelectorAll(`[fill="url(#${previous})"]`)) {
-        painted.setAttribute("fill", `url(#${next})`);
-      }
+    for (const logo of logos) {
+      logo.hidden = logo.dataset.logo !== id;
     }
-    trigger.replaceChildren(...logo.childNodes);
+    trigger.dataset.company = id;
   }
 
   trigger.addEventListener("click", (event) => {
-    // A click with no pointer behind it came from the keyboard.
     list.toggleAttribute("data-instant", event.detail === 0);
   });
 
+  list.addEventListener("toggle", (event) => {
+    if ((event as ToggleEvent).newState !== "open") return;
+    const selected = options.find((option) => option.ariaSelected === "true");
+    selected?.focus();
+  });
+
   list.addEventListener("click", (event) => {
-    const option = (event.target as Element).closest("button");
+    const option = (event.target as Element).closest<HTMLButtonElement>("[role=option]");
     if (!option) return;
 
     list.toggleAttribute("data-instant", true);
@@ -256,7 +246,6 @@ const current = companies.find((company) => company.current)!;
     show(option);
   });
 
-  // The list runs upward from the heading, so the next company is the one above.
   list.addEventListener("keydown", (event) => {
     const index = options.indexOf(document.activeElement as HTMLButtonElement);
     const target = { ArrowUp: index + 1, ArrowDown: index - 1, Home: options.length - 1, End: 0 }[
@@ -268,7 +257,6 @@ const current = companies.find((company) => company.current)!;
     options[target]?.focus();
   });
 
-  // Tabbing past the list closes it, so focus never moves behind it.
   list.parentElement!.addEventListener("focusout", ({ relatedTarget }) => {
     if (!relatedTarget || relatedTarget === trigger || list.contains(relatedTarget as Node)) return;
     list.hidePopover();

@@ -32,9 +32,29 @@ export const projects = [
 
 export const projectShot = cardShot;
 
-// Oldest first. The heading reads: "Hey I’m Braydon, {intro} {role} {link} {name}, {did} {focus}."
-export const companies = [
+export const companyIds = [
+  "major-4-apps",
+  "projekt202",
+  "cognizant",
+  "logicgate",
+] as const;
+
+export type CompanyId = (typeof companyIds)[number];
+
+export type Company = {
+  id: CompanyId;
+  name: string;
+  years: string;
+  intro: string;
+  role: string;
+  link: string;
+  did: string;
+  focus: string;
+};
+
+export const companies: readonly Company[] = [
   {
+    id: "major-4-apps",
     name: "Major 4 Apps",
     years: "2018–2019",
     intro: "once the",
@@ -42,9 +62,9 @@ export const companies = [
     link: "of",
     did: "where I built and shipped",
     focus: "iOS and Android apps",
-    current: false,
   },
   {
+    id: "projekt202",
     name: "projekt202",
     years: "2018–2019",
     intro: "once a",
@@ -52,9 +72,9 @@ export const companies = [
     link: "at",
     did: "where I helped build a reusable",
     focus: "component library",
-    current: false,
   },
   {
+    id: "cognizant",
     name: "Cognizant",
     years: "2019–2021",
     intro: "once a",
@@ -62,9 +82,9 @@ export const companies = [
     link: "at",
     did: "where I led teams and trained",
     focus: "hundreds of devs",
-    current: false,
   },
   {
+    id: "logicgate",
     name: "LogicGate",
     years: "2022–now",
     intro: "a",
@@ -72,9 +92,16 @@ export const companies = [
     link: "at",
     did: "where I’m helping shape the future of",
     focus: "GRC",
-    current: true,
   },
 ];
+
+export const currentCompanyId: CompanyId = "logicgate";
+
+const current = companies.find((company) => company.id === currentCompanyId);
+if (!current) {
+  throw new Error(`Missing current company ${currentCompanyId}`);
+}
+export const currentCompany = current;
 
 export const talks = [
   {

@@ -78,8 +78,8 @@ async function inspectWidth(width) {
         }
       }
     }
-    const mark = document.querySelector("[data-logicgate-mark]");
-    const logicgate = document.querySelector("[data-logicgate-name]");
+    const mark = document.querySelector("h1 [data-logicgate-mark]");
+    const logicgate = document.querySelector("h1 [data-logicgate-name]");
     let markOverlap = false;
     if (mark && logicgate) {
       markOverlap = overlaps(
