@@ -3,39 +3,39 @@
   "status": 200,
   "baseline": {
     "width": 2880,
-    "height": 3656
+    "height": 3654
   },
   "screenshot": {
     "width": 2880,
-    "height": 2546
+    "height": 3654
   },
-  "fullPageDiffPct": 8.0314,
-  "fullPageMismatched": 845649,
-  "sharedDiffPct": 0.7514,
+  "fullPageDiffPct": 0,
+  "fullPageMismatched": 0,
+  "sharedDiffPct": 0,
   "regions": {
     "headerThroughIntro": {
       "y0": 0,
       "y1": 700,
-      "mismatched": 5000,
-      "pct": 0.248
+      "mismatched": 0,
+      "pct": 0
     },
     "projects": {
       "y0": 700,
       "y1": 1220,
-      "mismatched": 18925,
-      "pct": 1.2637
+      "mismatched": 0,
+      "pct": 0
     },
     "writing": {
       "y0": 1220,
       "y1": 1680,
-      "mismatched": 15617,
-      "pct": 1.1788
+      "mismatched": 0,
+      "pct": 0
     },
     "speaking": {
       "y0": 1680,
       "y1": 2034,
-      "mismatched": 4477,
-      "pct": 0.4391
+      "mismatched": 0,
+      "pct": 0
     }
   },
   "widths": [
