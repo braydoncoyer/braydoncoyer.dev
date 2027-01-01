@@ -321,11 +321,25 @@
     var(--color-mat-edge) 0 0 0 1px;
 }
 
+@media (width < 688px) {
+  .project-card {
+    aspect-ratio: auto;
+    height: round(nearest, calc(100cqw * 156 / 208), 1px);
+  }
+}
+
 @utility museum-frame {
   left: calc(var(--mx) / 350 * 100%);
   top: calc(var(--my) / 706 * 100%);
   width: calc(var(--mw) / 350 * 100%);
   height: calc(var(--mh) / 706 * 100%);
+
+  @media (width >= 390px) {
+    left: calc(var(--mx) * 1px);
+    top: calc(var(--my) * 1px);
+    width: calc(var(--mw) * 1px);
+    height: calc(var(--mh) * 1px);
+  }
 
   @media (width >= 688px) {
     left: calc(var(--dx) * 1px);

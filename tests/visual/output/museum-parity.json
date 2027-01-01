@@ -168,7 +168,7 @@
       }
     },
     "overflow": false,
-    "maxDelta": 0.02,
+    "maxDelta": 0,
     "slots": [
       {
         "id": "slot-1",
@@ -248,12 +248,12 @@
           "h": 68
         },
         "actual": {
-          "x": 261.98,
+          "x": 262,
           "y": 124,
           "w": 88,
           "h": 68
         },
-        "delta": 0.02
+        "delta": 0
       },
       {
         "id": "slot-6",
