@@ -1,0 +1,27 @@
+---
+import YoutubeMark from "./YoutubeMark.astro";
+
+interface Props {
+  title: string;
+  venue: string;
+  href: string;
+  youtube: boolean;
+}
+
+const { title, venue, href, youtube } = Astro.props;
+---
+
+<li
+  class="flex min-h-6 items-start justify-between gap-4 max-sm:flex-col max-sm:gap-0"
+  data-speaking-row
+>
+  <a
+    class="inline-flex min-h-6 min-w-0 items-start gap-2 no-underline hover:[&>span]:text-primary"
+    href={href}
+    data-speaking-title
+  >
+    <span class="type-list-title">{title}</span>
+    {youtube && <YoutubeMark />}
+  </a>
+  <span class="type-meta">{venue}</span>
+</li>

@@ -41,8 +41,8 @@ const { title, description, canonical, home = false } = Astro.props;
       home ? (
         <slot />
       ) : (
-        <div class="wrap page">
-          <a class="page-home-link" href="/" aria-label="Braydon Coyer">
+        <div class="mx-auto box-border w-full max-w-[calc(var(--container-reading)+var(--spacing-12))] px-6 pt-16 pb-16 max-sm:px-5">
+          <a class="mb-8 inline-block" href="/" aria-label="Braydon Coyer">
             <Logo />
           </a>
           <main>
