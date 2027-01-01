@@ -38,9 +38,9 @@ Museum is omitted. Speaking ends at y 1017, then the 80px footer gap puts the fo
 
 ## LogicGate mark
 
-The mark is an inline 0.75em box on the 24px hero line, immediately before LogicGate. The group is `whitespace-nowrap`, and the comma stays inside that group so a narrow line cannot start with `,where`. A normal space follows the comma so a hidden line break cannot glue `LogicGate,` to `where`. There are no spacer characters in the hero string.
+The mark is an inline 0.75em box on the 24px hero line, immediately before LogicGate. The group is `whitespace-nowrap`. The comma sits after the accent span, in secondary text color, and stays inside that group so a narrow line cannot start with `,where`. A normal space follows the comma so a hidden line break cannot glue `LogicGate,` to `where`. There are no spacer characters in the hero string.
 
-On the 640px board line the Paper file left a hole after `at` for an absolutely placed 18px mark. That hole is `wide:ms-6` (24px) plus the word space, which measures 29.75px from the end of `at` to the mark. The board ink gap is 29.5px. Below 688px the extra margin is off, so a wrapped mark stays on the column edge. The gap from mark to `LogicGate` is `0.25em`. Vertical alignment is `vertical-align: -0.04em`, which centers the 18px mark on the hero line.
+The Paper board placed the 18px mark over four literal spaces after `at`, and the mark even overlaps the L of LogicGate. That hole is a board artifact, not the intended rhythm. At every width the hero is `at`, one normal space, the mark, `0.25em`, then LogicGate. Vertical alignment is `vertical-align: -0.04em`, which centers the 18px mark on the hero line.
 
 ## Section alignment
 
