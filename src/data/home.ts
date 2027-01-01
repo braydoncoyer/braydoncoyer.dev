@@ -46,7 +46,7 @@ export const talks = [
     youtube: false,
   },
   {
-    title: "The Power of a Second Brain in a Developer's Workflow",
+    title: "The Power of a Second Brain in a Developer’s Workflow",
     venue: "C3 Dev Fest",
     href: "https://gitnation.com/contents/the-power-of-a-second-brain-in-a-developers-workflow",
     youtube: false,
