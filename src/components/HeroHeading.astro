@@ -1,9 +1,9 @@
 ---
-import { companies, currentCompany } from "../data/home";
+import { companies, currentCompany, currentCompanyId } from "../data/home";
 import CompanyName from "./CompanyName.astro";
 ---
 
-<div data-work-history>
+<div data-work-history data-current={currentCompanyId}>
   <h1 class="type-hero m-0 [anchor-name:--heading]" aria-live="polite" aria-atomic="true">
     Hey I’m <span class="font-book text-primary">Braydon</span>,{" "}
     <span data-slot="intro">{currentCompany.intro}</span>{" "}
@@ -212,6 +212,8 @@ import CompanyName from "./CompanyName.astro";
   const slots = document.querySelectorAll<HTMLElement>("h1 [data-slot]");
   const logos = trigger.querySelectorAll<HTMLElement>("[data-logo]");
   const options = [...list.querySelectorAll<HTMLButtonElement>("[role=option]")];
+  const currentId = list.parentElement!.dataset.current;
+  const back = document.querySelector<HTMLButtonElement>("[data-back-to-today]")!;
 
   function show(company: HTMLButtonElement) {
     const id = company.dataset.company;
@@ -225,6 +227,7 @@ import CompanyName from "./CompanyName.astro";
       logo.hidden = logo.dataset.logo !== id;
     }
     trigger.dataset.company = id;
+    back.hidden = id === currentId;
   }
 
   trigger.addEventListener("click", (event) => {
@@ -244,6 +247,13 @@ import CompanyName from "./CompanyName.astro";
     list.toggleAttribute("data-instant", true);
     list.hidePopover();
     show(option);
+  });
+
+  back.addEventListener("click", () => {
+    const current = options.find((option) => option.dataset.company === currentId);
+    if (!current) return;
+    show(current);
+    trigger.focus();
   });
 
   list.addEventListener("keydown", (event) => {
