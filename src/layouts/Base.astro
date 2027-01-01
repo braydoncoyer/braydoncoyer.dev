@@ -39,9 +39,7 @@ const { title, description, canonical, home = false } = Astro.props;
   <body>
     {
       home ? (
-        <main>
-          <slot />
-        </main>
+        <slot />
       ) : (
         <div class="wrap page">
           <a class="page-home-link" href="/" aria-label="Braydon Coyer">

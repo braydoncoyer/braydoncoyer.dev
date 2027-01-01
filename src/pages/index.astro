@@ -19,98 +19,100 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft))
   canonical={Astro.site!.href.replace(/\/$/, "")}
 >
   <div class="wrap home">
-    <a class="home-logo" href="/" aria-label="Braydon Coyer">
-      <Logo />
-    </a>
+    <main>
+      <a class="home-logo" href="/" aria-label="Braydon Coyer">
+        <Logo />
+      </a>
 
-    <h1 class="type-hero home-hero">
-      Hey I'm <span class="emph">Braydon</span>, a{" "}
-      <span class="emph">creative engineer</span> at{"    "}
-      <span class="logicgate"><LogicGateMark />{" "}LogicGate</span>,<br
-        class="hero-break"
-      />
-      where I'm helping shape the future of <span class="emph">GRC</span>.
-    </h1>
+      <h1 class="type-hero home-hero">
+        Hey I'm <span class="emph">Braydon</span>, a{" "}
+        <span class="emph">creative engineer</span> at{" "}
+        <span class="logicgate"><LogicGateMark /><span class="logicgate-name">LogicGate</span>,</span><br
+          class="hero-break"
+        />
+        where I'm helping shape the future of <span class="emph">GRC</span>.
+      </h1>
 
-    <p class="type-body home-intro">
-      I'm a tinkerer at heart. I like taking things apart, figuring out how they
-      work, and putting them back together a little differently. Sometimes, a
-      little better.
-    </p>
+      <p class="type-body home-intro">
+        I'm a tinkerer at heart. I like taking things apart, figuring out how they
+        work, and putting them back together a little differently. Sometimes, a
+        little better.
+      </p>
 
-    <section class="home-section">
-      <div class="section-head">
-        <h2 class="type-label">projects</h2>
-        <a class="type-action" href="/projects">more projects</a>
-      </div>
-      <div class="project-cards">
-        {
-          projects.map((project) => (
-            <div class="project-card">
-              <Image
-                class="project-card-bg"
-                src={project.bg}
-                alt=""
-                width={208}
-                height={156}
-                densities={[1, 2]}
-                sizes="(max-width: 639px) calc(100vw - 40px), 208px"
-                priority
-              />
-              <Image
-                class="project-card-shot"
-                src={projectShot}
-                alt=""
-                width={project.shotWidth}
-                height={project.shotHeight}
-                densities={[1, 2]}
-                sizes={`(max-width: 639px) calc((100vw - 40px) * ${project.shotWidth} / 208), ${project.shotWidth}px`}
-                priority
-                style={`--shot-left:${project.shotLeft};--shot-top:${project.shotTop};--shot-width:${project.shotWidth};--shot-height:${project.shotHeight}`}
-              />
-            </div>
-          ))
-        }
-      </div>
-    </section>
+      <section class="home-section">
+        <div class="section-head">
+          <h2 class="type-label">projects</h2>
+          <a class="type-action" href="/projects">more projects</a>
+        </div>
+        <div class="project-cards">
+          {
+            projects.map((project) => (
+              <div class="project-card">
+                <Image
+                  class="project-card-bg"
+                  src={project.bg}
+                  alt={project.name}
+                  width={208}
+                  height={156}
+                  densities={[1, 2]}
+                  sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 687px) calc(100vw - 48px), 208px"
+                  priority
+                />
+                <Image
+                  class="project-card-shot"
+                  src={projectShot}
+                  alt=""
+                  width={project.shotWidth}
+                  height={project.shotHeight}
+                  densities={[1, 2]}
+                  sizes={`(max-width: 639px) calc((100vw - 40px) * ${project.shotWidth} / 208), (max-width: 687px) calc((100vw - 48px) * ${project.shotWidth} / 208), ${project.shotWidth}px`}
+                  priority
+                  style={`--shot-left:${project.shotLeft};--shot-top:${project.shotTop};--shot-width:${project.shotWidth};--shot-height:${project.shotHeight}`}
+                />
+              </div>
+            ))
+          }
+        </div>
+      </section>
 
-    <section class="home-section">
-      <div class="section-head">
-        <h2 class="type-label">writing</h2>
-        <a class="type-action" href="/blog">read more</a>
-      </div>
-      <ul class="home-list">
-        {
-          posts.map((post) => (
-            <li>
-              <a class="type-list-title" href={`/blog/${post.id}`}>
-                {post.data.title}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+      <section class="home-section">
+        <div class="section-head">
+          <h2 class="type-label">writing</h2>
+          <a class="type-action" href="/blog">read more</a>
+        </div>
+        <ul class="home-list">
+          {
+            posts.map((post) => (
+              <li>
+                <a class="type-list-title" href={`/blog/${post.id}`}>
+                  {post.data.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
 
-    <section class="home-section">
-      <div class="section-head">
-        <h2 class="type-label">speaking && videos</h2>
-        <a class="type-action" href="/speaking">see all</a>
-      </div>
-      <ul class="home-list">
-        {
-          talks.map((talk) => (
-            <li class="speaking-row">
-              <a class="speaking-title" href={talk.href}>
-                <span class="type-list-title">{talk.title}</span>
-                {talk.youtube && <YoutubeMark />}
-              </a>
-              <span class="type-meta">{talk.venue}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+      <section class="home-section">
+        <div class="section-head">
+          <h2 class="type-label">speaking && videos</h2>
+          <a class="type-action" href="/speaking">see all</a>
+        </div>
+        <ul class="home-list">
+          {
+            talks.map((talk) => (
+              <li class="speaking-row">
+                <a class="speaking-title" href={talk.href}>
+                  <span class="type-list-title">{talk.title}</span>
+                  {talk.youtube && <YoutubeMark />}
+                </a>
+                <span class="type-meta">{talk.venue}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </main>
 
     <footer class="home-footer">
       <p class="type-footer">{footer.copyright}</p>

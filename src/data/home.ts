@@ -5,6 +5,7 @@ import cardShot from "../assets/projects/card-shot.png";
 
 export const projects = [
   {
+    name: "Why Lore Exists",
     bg: card1Bg,
     shotLeft: 18,
     shotTop: 19,
@@ -12,6 +13,7 @@ export const projects = [
     shotHeight: 146,
   },
   {
+    name: "Why Lore Exists",
     bg: card2Bg,
     shotLeft: 0,
     shotTop: 19,
@@ -19,6 +21,7 @@ export const projects = [
     shotHeight: 139,
   },
   {
+    name: "Why Lore Exists",
     bg: card3Bg,
     shotLeft: -43,
     shotTop: 19,

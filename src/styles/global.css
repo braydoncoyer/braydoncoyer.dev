@@ -26,8 +26,8 @@
   font-family: "Inter";
   font-style: italic;
   font-display: swap;
-  font-weight: 100 900;
-  src: url("../fonts/inter-latin-standard-italic.woff2") format("woff2-variations");
+  font-weight: 400;
+  src: url("../fonts/inter-latin-400-italic.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -131,7 +131,9 @@
     font-weight: var(--font-weight-regular);
     line-height: var(--leading-body);
     letter-spacing: var(--tracking-body);
-    font-synthesis: none;
+    /* Roman 450 comes from the variable file. Italic is a static 400 face,
+       so bold-italic in posts may synthesize weight. */
+    font-synthesis: weight;
   }
 
   img,
@@ -142,6 +144,11 @@
 
   a {
     color: inherit;
+  }
+
+  strong,
+  b {
+    font-weight: var(--font-weight-book);
   }
 
   :focus-visible {
@@ -249,7 +256,7 @@
   font-weight: var(--font-weight-book);
 }
 
-.type-hero .logicgate {
+.type-hero .logicgate-name {
   color: var(--color-accent-logicgate);
   font-weight: var(--font-weight-book);
 }
@@ -280,18 +287,26 @@
 }
 
 .home-hero {
-  position: relative;
   margin: 0;
-  white-space: pre-wrap;
+}
+
+.home-hero .logicgate {
+  white-space: nowrap;
 }
 
 .home-hero .logicgate-mark {
-  position: absolute;
-  top: 7px;
-  left: 432px;
-  display: block;
+  display: inline-block;
   width: 18px;
   height: 18px;
+  margin-inline: 0.3em 0.4em;
+  vertical-align: -0.04em;
+}
+
+/* Full 640px column: shift the inline mark onto the board's x 432. */
+@media (min-width: 688px) {
+  .home-hero .logicgate {
+    margin-left: 15.33px;
+  }
 }
 
 .home-intro {
@@ -366,21 +381,22 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--spacing-4);
-  height: var(--leading-body);
+  min-height: var(--leading-body);
 }
 
 .speaking-title {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--spacing-2);
   min-width: 0;
-  height: var(--leading-body);
+  min-height: var(--leading-body);
 }
 
 .speaking-title svg {
   flex: 0 0 21px;
   width: 21px;
   height: 21px;
+  margin-top: 1.5px;
 }
 
 .home-footer {
@@ -427,7 +443,7 @@
 }
 
 .prose h1 {
-  margin: 0 0 var(--spacing-4);
+  margin: 0;
   color: var(--color-text-primary);
   font-size: var(--text-display);
   font-weight: var(--font-weight-book);
@@ -457,13 +473,71 @@
   line-height: var(--leading-body);
 }
 
+.prose > h2,
+.prose > h3 {
+  margin-bottom: 0;
+}
+
 .prose p,
 .prose li {
   text-wrap: pretty;
 }
 
-.prose p + p {
+.prose > * + *,
+.prose header > * + * {
   margin-top: var(--spacing-4);
+}
+
+.prose > h2 {
+  margin-top: var(--spacing-8);
+}
+
+.prose > h3 {
+  margin-top: var(--spacing-6);
+}
+
+.prose p {
+  margin-bottom: 0;
+}
+
+.prose ul,
+.prose ol {
+  margin-bottom: 0;
+  padding-left: var(--spacing-6);
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li + li {
+  margin-top: var(--spacing-1);
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-weight: var(--font-weight-regular);
+}
+
+.prose pre,
+.prose pre code {
+  font-weight: var(--font-weight-regular);
+}
+
+.prose blockquote {
+  margin-bottom: 0;
+  padding-left: var(--spacing-4);
+  border-left: 2px solid rgb(32 32 32 / 0.16);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid rgb(32 32 32 / 0.12);
 }
 
 .prose a {
@@ -485,10 +559,14 @@ a.type-list-title:hover,
 }
 
 .prose img,
-.prose iframe,
 .prose video {
   max-width: 100%;
   height: auto;
+}
+
+.prose iframe {
+  display: block;
+  max-width: 100%;
 }
 
 .prose pre {
@@ -498,36 +576,13 @@ a.type-list-title:hover,
 }
 
 .prose figure {
-  margin: var(--spacing-6) 0;
+  margin-bottom: 0;
 }
 
-.prose ul,
-.prose ol {
-  padding-left: var(--spacing-6);
-}
-
-@media (max-width: 639px) {
-  .wrap {
-    padding-inline: 20px;
-  }
-
-  .home-hero {
-    white-space: normal;
-  }
-
+/* Three 208px cards, two 8px gaps, and 24px padding need 688px. */
+@media (max-width: 687px) {
   .hero-break {
     display: none;
-  }
-
-  .logicgate {
-    white-space: nowrap;
-  }
-
-  .home-hero .logicgate-mark {
-    position: static;
-    display: inline-block;
-    margin: 0 4px 0 0;
-    vertical-align: -2px;
   }
 
   .project-card-shot {
@@ -552,12 +607,17 @@ a.type-list-title:hover,
     width: 100%;
     height: 100%;
   }
+}
+
+@media (max-width: 639px) {
+  .wrap {
+    padding-inline: 20px;
+  }
 
   .speaking-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
-    height: auto;
   }
 
   .footer-last {

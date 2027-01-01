@@ -9,15 +9,15 @@
     "width": 2880,
     "height": 2546
   },
-  "fullPageDiffPct": 8.0084,
-  "fullPageMismatched": 843224,
-  "sharedDiffPct": 0.71,
+  "fullPageDiffPct": 8.0314,
+  "fullPageMismatched": 845649,
+  "sharedDiffPct": 0.7514,
   "regions": {
     "headerThroughIntro": {
       "y0": 0,
       "y1": 700,
-      "mismatched": 2575,
-      "pct": 0.1277
+      "mismatched": 5000,
+      "pct": 0.248
     },
     "projects": {
       "y0": 700,
@@ -38,8 +38,35 @@
       "pct": 0.4391
     }
   },
-  "mobile": {
-    "scrollWidth": 390,
-    "clientWidth": 390
-  }
+  "widths": [
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overlaps": [],
+      "markOverlap": false
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overlaps": [],
+      "markOverlap": false
+    },
+    {
+      "width": 640,
+      "scrollWidth": 640,
+      "clientWidth": 640,
+      "overlaps": [],
+      "markOverlap": false
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overlaps": [],
+      "markOverlap": false
+    }
+  ],
+  "failures": []
 }

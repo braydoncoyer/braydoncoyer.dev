@@ -14,7 +14,11 @@ Tailwind scans only `src/pages`, `src/layouts`, `src/components`, and `src/style
 
 ## Fonts
 
-Inter and Geist Mono are self-hosted variable woff2 files under `src/fonts/`. The homepage preloads the Inter latin roman file. Italic and Geist Mono load from `@font-face` when those styles appear. `font-synthesis: none` keeps the browser from faking 450.
+Inter roman and Geist Mono are self-hosted variable woff2 files under `src/fonts/`. The roman Inter file keeps its optical-size axis. Italic is the Fontsource static latin 400 italic file, `inter-latin-400-italic.woff2`, 25,040 bytes, replacing the 81,496 byte variable italic. The homepage preloads the Inter latin roman file. Italic and Geist Mono load from `@font-face` when those styles appear.
+
+Five posts use bold italic (`**_…_**`). Only a 400 italic face is shipped, so those runs compute to weight 450 and italic, with weight synthesis allowed. Roman 450 still comes from the variable file.
+
+`strong` and `b` are mapped to 450 in `@layer base`. Tailwind preflight had set them to `bolder`, which computed to 700. Inline code stays 400.
 
 `@fontsource-variable/*` was only used to copy the files, so those packages are not runtime dependencies.
 
@@ -30,15 +34,15 @@ Museum is omitted. Speaking ends at y 1017, then the 80px footer gap puts the fo
 
 ## LogicGate mark
 
-The export places the 18×18 mark at `left: 432; top: 62` inside the hero block, and the word LogicGate is spaced with four spaces after "at" plus a leading space. Collapsed HTML spaces pulled the mark about 22px left. The hero uses `white-space: pre-wrap` and the same absolute coordinates, which land the mark at x 832, y 182 on a 1440px viewport.
+The mark sits in the text, immediately before the word LogicGate. The group is `white-space: nowrap`, and the comma stays inside that group so a narrow line cannot start with `,where`. There are no spacer characters in the hero string.
 
-On viewports below 640px the mark returns to inline flow and stays with the word LogicGate, because a 432px absolute offset would sit outside the column.
+On a full 640px column the group is shifted 15.33px so the mark lands at x 832, y 182 on a 1440px viewport, and the word starts at x 859.6. Below 688px the mark stays inline with no extra shift, so it cannot overlap the word when the column is narrower than 640px.
 
 ## Section alignment
 
 `align-items: baseline` on the section head dropped the mono label 1px and grew the head to 19px. That pushed every later block down. The head is 18px tall with `align-items: flex-start`.
 
-Speaking rows were 25px because the 14px venue sat on the title baseline. Rows are locked to 24px with `align-items: flex-start`. YouTube marks use an 8px gap, which puts them within 0.3px of the board's absolute x positions 266 and 336.
+Speaking rows use `align-items: flex-start` and a 24px minimum height. A fixed 24px height clipped wrapped titles so they painted over the venue. Titles that wrap now grow the row. On the 1440px board the titles stay on one line, so the rows stay 24px. YouTube marks use an 8px gap.
 
 ## Cards and images
 
@@ -46,9 +50,17 @@ Source PNGs are the Paper downloads at 2880×2066. The build emits 1x/2x webp th
 
 Mobile cards scale to the column. Overlay offsets are percentages of the 208×156 card so the crop stays the same.
 
+## Post prose
+
+Tailwind preflight zeroed paragraph margins and set lists to `list-style: none`. Inside `.prose` only, adjacent blocks get 16px, matching base v6 and the rulebook paragraph gap. Lists use disc and decimal with a 24px indent. Article h2 stays 20/28.
+
 ## Mobile
 
-The board is a 1440px composition. Below 640px the column pads 20px, cards stack, speaking rows stack, and the hero line break is removed so the sentence wraps naturally. Horizontal overflow is checked at 390px.
+The board is a 1440px composition. Three 208px cards, two 8px gaps, and 24px padding need 688px. Below 688px the cards stack and the hero line break is removed. Below 640px the column pads 20px, speaking rows stack, and the footer links wrap. Horizontal overflow is checked at 320, 390, 640, and 768.
+
+## Accessibility
+
+The Paper cards have no titles. Each card's background image uses the only readable name on the shared screenshot, "Why Lore Exists". The board does not make the cards links. The footer sits outside `<main>`, so it is the contentinfo landmark.
 
 ## Links that the board still points at
 
@@ -60,4 +72,4 @@ The board is a 1440px composition. Below 640px the column pads 20px, cards stack
 
 ## Visual diff
 
-The harness compares a 1440 CSS px, DPR 2 screenshot to `tests/visual/baseline/home-main-line-2x.png`. Full-page diff includes the omitted museum and the shorter page. The shared region is the top 2034 device pixels, through the speaking block, which both images share.
+The harness compares a 1440 CSS px, DPR 2 screenshot to `tests/visual/baseline/home-main-line-2x.png`. Full-page diff includes the omitted museum and the shorter page. The shared region is the top 2034 device pixels, through the speaking block, which both images share. The script fails when that shared diff is over 1.0%, when 320, 390, 640, or 768 overflows, when speaking or writing text boxes overlap, or when the LogicGate mark overlaps the word.

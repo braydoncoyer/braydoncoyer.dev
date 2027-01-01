@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import { chromium } from "playwright";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
@@ -10,6 +10,8 @@ const url = process.argv[2] || "http://127.0.0.1:4321/";
 const baselinePath = resolve(root, "tests/visual/baseline/home-main-line-2x.png");
 const outDir = resolve(root, "tests/visual/output");
 const chrome = process.env.CHROME_PATH || "/usr/local/bin/google-chrome";
+const overflowWidths = [320, 390, 640, 768];
+const sharedDiffLimit = 1;
 
 mkdirSync(outDir, { recursive: true });
 
@@ -26,20 +28,98 @@ await page.evaluate(() => document.fonts.ready);
 const screenshotPath = resolve(outDir, "home-1440-dpr2.png");
 await page.screenshot({ path: screenshotPath, fullPage: true });
 
-const mobile = await browser.newPage({
-  viewport: { width: 390, height: 844 },
-  deviceScaleFactor: 2,
-});
-await mobile.goto(url, { waitUntil: "networkidle" });
-await mobile.evaluate(() => document.fonts.ready);
-const mobileMetrics = await mobile.evaluate(() => ({
-  scrollWidth: document.documentElement.scrollWidth,
-  clientWidth: document.documentElement.clientWidth,
-}));
-await mobile.screenshot({
-  path: resolve(outDir, "home-390-dpr2.png"),
-  fullPage: true,
-});
+async function inspectWidth(width) {
+  const view = await browser.newPage({
+    viewport: { width, height: 900 },
+    deviceScaleFactor: 2,
+  });
+  await view.goto(url, { waitUntil: "networkidle" });
+  await view.evaluate(() => document.fonts.ready);
+  const metrics = await view.evaluate(() => {
+    function rectsFor(el) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...range.getClientRects()].map((rect) => ({
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+      }));
+    }
+    function overlaps(a, b) {
+      return a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+    }
+    const overlapsFound = [];
+    for (const row of document.querySelectorAll(".speaking-row")) {
+      const title = row.querySelector(".speaking-title");
+      const venue = row.querySelector(".type-meta");
+      if (!title || !venue) continue;
+      const titleRects = rectsFor(title);
+      const venueRects = rectsFor(venue);
+      if (titleRects.some((titleRect) => venueRects.some((venueRect) => overlaps(titleRect, venueRect)))) {
+        overlapsFound.push({
+          kind: "speaking",
+          title: title.textContent.trim(),
+          venue: venue.textContent.trim(),
+        });
+      }
+    }
+    const writing = [...document.querySelectorAll(".home-list a.type-list-title")];
+    for (let i = 0; i < writing.length; i++) {
+      const current = rectsFor(writing[i]);
+      for (let j = i + 1; j < writing.length; j++) {
+        const next = rectsFor(writing[j]);
+        if (current.some((a) => next.some((b) => overlaps(a, b)))) {
+          overlapsFound.push({
+            kind: "writing",
+            a: writing[i].textContent.trim(),
+            b: writing[j].textContent.trim(),
+          });
+        }
+      }
+    }
+    const mark = document.querySelector(".logicgate-mark");
+    const logicgate = document.querySelector(".logicgate-name");
+    let markOverlap = false;
+    if (mark && logicgate) {
+      const markRect = mark.getBoundingClientRect();
+      const name = logicgate.childNodes;
+      const textRects = [];
+      for (const node of name) {
+        if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          textRects.push(...range.getClientRects());
+        }
+      }
+      markOverlap = textRects.some((rect) =>
+        overlaps(markRect, {
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+        }),
+      );
+    }
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      overlaps: overlapsFound,
+      markOverlap,
+    };
+  });
+  await view.screenshot({
+    path: resolve(outDir, `home-${width}-dpr2.png`),
+    fullPage: true,
+  });
+  await view.close();
+  return { width, ...metrics };
+}
+
+const widths = [];
+for (const width of overflowWidths) {
+  widths.push(await inspectWidth(width));
+}
 await browser.close();
 
 const baseline = PNG.sync.read(readFileSync(baselinePath));
@@ -151,6 +231,25 @@ function bandDiff(y0, y1) {
   };
 }
 
+const sharedDiffPct = Number(
+  ((sharedMismatched / (baseline.width * sharedHeight)) * 100).toFixed(4),
+);
+const failures = [];
+if (sharedDiffPct > sharedDiffLimit) {
+  failures.push(`sharedDiffPct ${sharedDiffPct} > ${sharedDiffLimit}`);
+}
+for (const view of widths) {
+  if (view.scrollWidth > view.clientWidth) {
+    failures.push(`${view.width}px overflow ${view.scrollWidth} > ${view.clientWidth}`);
+  }
+  if (view.overlaps.length) {
+    failures.push(`${view.width}px overlapping rows: ${JSON.stringify(view.overlaps)}`);
+  }
+  if (view.markOverlap) {
+    failures.push(`${view.width}px LogicGate mark overlaps the word`);
+  }
+}
+
 const report = {
   url,
   status: response?.status() ?? null,
@@ -158,19 +257,18 @@ const report = {
   screenshot: { width: actual.width, height: actual.height },
   fullPageDiffPct: Number(pct.toFixed(4)),
   fullPageMismatched: mismatched,
-  sharedDiffPct: Number(
-    ((sharedMismatched / (baseline.width * sharedHeight)) * 100).toFixed(4),
-  ),
+  sharedDiffPct,
   regions: {
     headerThroughIntro: bandDiff(0, 700),
     projects: bandDiff(700, 1220),
     writing: bandDiff(1220, 1680),
     speaking: bandDiff(1680, 2034),
   },
-  mobile: mobileMetrics,
+  widths,
+  failures,
 };
 writeFileSync(resolve(outDir, "report.json"), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));
-if (mobileMetrics.scrollWidth > mobileMetrics.clientWidth) {
+if (failures.length) {
   process.exitCode = 1;
 }

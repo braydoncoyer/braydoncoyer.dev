@@ -55,7 +55,7 @@ Homepage visual parity, after `npx astro preview --host 127.0.0.1 --port 4321`:
 npm run visual-diff -- http://127.0.0.1:4321/
 ```
 
-This writes `tests/visual/output/`. The baseline is `tests/visual/baseline/home-main-line-2x.png` at 2880×3656.
+This writes `tests/visual/output/`. The baseline is `tests/visual/baseline/home-main-line-2x.png` at 2880×3656. The script exits non-zero when the shared-region diff is over 1.0%, when the homepage overflows at 320, 390, 640, or 768, or when speaking or writing text boxes overlap.
 
 Then fetch the local Cloudflare server:
 
@@ -100,7 +100,7 @@ The asset response must include `Cache-Control: public, max-age=31536000, immuta
 
 ## Evidence
 
-Keep command stdout. A passing run shows `astro check` with 0 errors, `astro build` completing, `verify-urls` with 0 failed, Wrangler status 200 for home, posts, and RSS, 301 for redirects, and 404 for a missing path. Post images must have `srcset` and `sizes`. The first post image must be `loading="eager"` and `fetchpriority="high"`. `/_astro/` image files must exist in `dist/`. A `/_astro/` response must send the immutable cache header. The visual diff report must show HTTP 200, a 1440 DPR 2 screenshot, and mobile `scrollWidth` equal to `clientWidth` at 390.
+Keep command stdout. A passing run shows `astro check` with 0 errors, `astro build` completing, `verify-urls` with 0 failed, Wrangler status 200 for home, posts, and RSS, 301 for redirects, and 404 for a missing path. Post images must have `srcset` and `sizes`. The first post image must be `loading="eager"` and `fetchpriority="high"`. `/_astro/` image files must exist in `dist/`. A `/_astro/` response must send the immutable cache header. The visual diff report must show HTTP 200, a 1440 DPR 2 screenshot, shared diff at or under 1.0%, and `scrollWidth` equal to `clientWidth` at 320, 390, 640, and 768.
 
 ## Cleanup
 
@@ -110,5 +110,5 @@ Stop the Wrangler process started for this run. Leave `dist/` and command logs i
 
 - `scripts/verify-urls.mjs` checks `dist/` against `fixtures/v4-urls.json`, `public/_redirects`, RSS links, `_headers`, and responsive image markup.
 - `npm run verify` runs that script.
-- `scripts/visual-diff.mjs` screenshots the homepage at 1440 DPR 2 and 390 DPR 2, then pixel-diffs the desktop shot against the Home Main Line baseline.
+- `scripts/visual-diff.mjs` screenshots the homepage at 1440 DPR 2 and at 320, 390, 640, and 768, then pixel-diffs the desktop shot against the Home Main Line baseline.
 - `npm run visual-diff` runs that script.
