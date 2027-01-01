@@ -3,7 +3,12 @@ import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const root = resolve(new URL("..", import.meta.url).pathname);
-const distDir = resolve(process.argv[2] || join(root, "dist"));
+const distDir = resolve(
+  process.argv[2] ||
+    (existsSync(join(root, "dist/client/index.html"))
+      ? join(root, "dist/client")
+      : join(root, "dist")),
+);
 const fixture = JSON.parse(
   readFileSync(join(root, "fixtures/v4-urls.json"), "utf8"),
 );

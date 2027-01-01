@@ -1,8 +1,8 @@
 # Agent notes
 
-This repo is a static Astro 7 blog. `output` is `static`. There is no SSR adapter and no CSS framework.
+This repo is an Astro 7 blog. Pages stay prerendered. The homepage footer health lines and last-commit age are a server island. `POST /api/health` writes one KV record.
 
-Cloudflare serves `dist/` as Workers static assets. The Worker name in `wrangler.jsonc` is `braydoncoyer-blog`. Do not add a Worker script or the Astro Cloudflare adapter.
+Cloudflare serves the site as Worker `braydoncoyer-blog`. `wrangler.jsonc` binds KV namespace `NOW` and enables Worker cache.
 
 ## Data
 
@@ -13,6 +13,7 @@ Cloudflare serves `dist/` as Workers static assets. The Worker name in `wrangler
 - URL contract pinned from the previous site: `fixtures/v4-urls.json`
 - Host redirects: `public/_redirects` (source of truth)
 - Hashed asset cache headers: `public/_headers`
+- Footer live record: KV key `now`, type `NowRecord` in `src/lib/now.ts`
 
 Post URLs are `/blog/<slug>` with no trailing slash. Draft posts still build at that path. The home page and RSS list only `draft: false` posts.
 
@@ -22,7 +23,9 @@ Post URLs are `/blog/<slug>` with no trailing slash. Draft posts still build at 
 - `npm run build`
 - `npm run preview`
 - `npm run verify`
-- `npx wrangler dev --local` after a build, to exercise Cloudflare redirects and 404s
+- `npx wrangler dev --local` after a build, to exercise Cloudflare redirects, 404s, ingest, and the footer island
+
+Copy `.dev.vars.example` to `.dev.vars` for local ingest. Do not write to the remote KV namespace from CI. Use local Wrangler or Miniflare.
 
 Do not add Tailwind or other styles unless asked. Braydon will add that later.
 
