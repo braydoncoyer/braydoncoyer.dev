@@ -75,10 +75,12 @@
   --text-sm: 13px;
   --text-md: 14px;
   --text-base: 16px;
+  --text-article-h2: 20px;
   --text-display: 24px;
   --font-weight-regular: 400;
   --font-weight-book: 450;
   --tracking-display: -0.025em;
+  --tracking-article-h2: -0.015em;
   --tracking-body: -0.011em;
   --tracking-meta: -0.006em;
   --tracking-footer-title: -0.005em;
@@ -87,8 +89,11 @@
   --leading-label: 18px;
   --leading-footer: 20px;
   --leading-body: 24px;
+  --leading-article: 26px;
+  --leading-article-h2: 28px;
   --leading-display: 32px;
   --container-reading: 640px;
+  --container-prose: 600px;
   --container-card: 208px;
   --spacing: 4px;
   --spacing-1: 4px;
@@ -185,6 +190,36 @@
   text-wrap: pretty;
 }
 
+@utility type-article-body {
+  color: var(--color-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-regular);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-article);
+  text-wrap: pretty;
+}
+
+@utility type-article-h2 {
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-article-h2);
+  font-weight: var(--font-weight-book);
+  letter-spacing: var(--tracking-article-h2);
+  line-height: var(--leading-article-h2);
+  text-wrap: balance;
+}
+
+@utility type-article-h3 {
+  color: var(--color-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-book);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+  text-wrap: balance;
+}
+
 @utility type-list-title {
   color: var(--color-primary);
   font-family: var(--font-sans);
@@ -257,7 +292,7 @@
 
 @layer components {
   .prose {
-    max-width: 600px;
+    max-width: var(--container-prose);
   }
 
   .prose h1 {
@@ -270,29 +305,20 @@
     text-wrap: balance;
   }
 
-  .prose h2,
-  .prose h3 {
-    color: var(--color-primary);
-    font-weight: var(--font-weight-book);
-    text-wrap: balance;
-  }
-
-  .prose h2 {
+  article.prose h2 {
+    @apply type-article-h2;
     margin: var(--spacing-8) 0 var(--spacing-4);
-    font-size: 20px;
-    letter-spacing: -0.015em;
-    line-height: 28px;
   }
 
-  .prose h3 {
-    margin: var(--spacing-6) 0 var(--spacing-3);
-    font-size: var(--text-base);
-    letter-spacing: var(--tracking-body);
-    line-height: var(--leading-body);
+  article.prose h3,
+  article.prose h4 {
+    @apply type-article-h3;
+    margin: var(--spacing-6) 0 var(--spacing-2);
   }
 
-  .prose > h2,
-  .prose > h3 {
+  article.prose > h2,
+  article.prose > h3,
+  article.prose > h4 {
     margin-bottom: 0;
   }
 
@@ -306,12 +332,18 @@
     margin-top: var(--spacing-4);
   }
 
-  .prose > h2 {
+  article.prose > h2 {
     margin-top: var(--spacing-8);
   }
 
-  .prose > h3 {
+  article.prose > h3,
+  article.prose > h4 {
     margin-top: var(--spacing-6);
+  }
+
+  article.prose > h3 + *,
+  article.prose > h4 + * {
+    margin-top: var(--spacing-2);
   }
 
   .prose p {
