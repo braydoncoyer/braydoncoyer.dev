@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from "astro:content";
+import MuseumFrame from "./MuseumFrame.astro";
+import { MUSEUM_ORIGIN } from "../lib/museum";
+import { museumSlots, photoBox } from "../data/museum-slots";
+
+interface Props {
+  artifacts: CollectionEntry<"museum">[];
+}
+
+const { artifacts } = Astro.props;
+const byRank = new Map(artifacts.map((artifact) => [artifact.data.rank, artifact]));
+---
+
+<div
+  class="relative w-full max-w-[350px] [aspect-ratio:350/706] wide:aspect-auto wide:h-[456px] wide:w-[640px] wide:max-w-none"
+  data-museum-stage
+>
+  {
+    museumSlots.map((slot, rank) => {
+      const artifact = byRank.get(rank);
+      if (!artifact) return null;
+      const desktopPhoto = photoBox(slot.desktop);
+      const mobilePhoto = photoBox(slot.mobile);
+      const width = Math.max(desktopPhoto.w, mobilePhoto.w);
+      const height = Math.max(desktopPhoto.h, mobilePhoto.h);
+      return (
+        <MuseumFrame
+          shape={slot.shape}
+          href={`${MUSEUM_ORIGIN}/a/${artifact.data.slug}`}
+          title={artifact.data.title}
+          src={artifact.data.artifactUrl}
+          width={width}
+          height={height}
+          sizes={`(min-width: 688px) ${desktopPhoto.w}px, ${mobilePhoto.w}px`}
+          slotId={slot.id}
+          style={`--mx:${slot.mobile.x};--my:${slot.mobile.y};--mw:${slot.mobile.w};--mh:${slot.mobile.h};--dx:${slot.desktop.x};--dy:${slot.desktop.y};--dw:${slot.desktop.w};--dh:${slot.desktop.h}`}
+        />
+      );
+    })
+  }
+</div>

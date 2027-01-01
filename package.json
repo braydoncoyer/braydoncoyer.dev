@@ -12,7 +12,9 @@
     "preview": "astro preview",
     "check": "astro check",
     "verify": "node scripts/verify-urls.mjs",
-    "visual-diff": "node scripts/visual-diff.mjs"
+    "visual-diff": "node scripts/visual-diff.mjs",
+    "museum:snapshot": "node --experimental-strip-types scripts/museum-snapshot.ts",
+    "museum:parity": "node scripts/museum-parity.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

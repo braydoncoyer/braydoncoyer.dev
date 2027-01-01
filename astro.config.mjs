@@ -19,6 +19,12 @@ export default defineConfig({
     layout: "constrained",
     responsiveStyles: true,
     breakpoints: [640, 750, 828, 1080, 1280, 1440, 1920],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "*.convex.cloud",
+      },
+    ],
   },
   markdown: {
     processor: satteri({
