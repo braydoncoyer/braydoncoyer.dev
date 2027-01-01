@@ -9,8 +9,8 @@
     "width": 2880,
     "height": 3654
   },
-  "fullPageDiffPct": 0,
-  "fullPageMismatched": 0,
+  "fullPageDiffPct": 0.0105,
+  "fullPageMismatched": 1102,
   "sharedDiffPct": 0,
   "regions": {
     "headerThroughIntro": {

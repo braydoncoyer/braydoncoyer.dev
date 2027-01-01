@@ -21,8 +21,8 @@ const { shape, href, title, src, width, height, sizes, slotId, style } =
 <a
   class:list={[
     "museum-frame frame-metal absolute box-border block overflow-clip p-frame-padding no-underline",
-    shape === "circle" && "frame-metal-circle rounded-full",
-    shape === "arch" && "rounded-t-arch rounded-b-sm",
+    shape === "circle" && "frame-metal-circle",
+    shape === "arch" && "rounded-b-sm",
   ]}
   href={href}
   style={style}
@@ -32,8 +32,7 @@ const { shape, href, title, src, width, height, sizes, slotId, style } =
   <span
     class:list={[
       "frame-mat relative block size-full overflow-clip border-[length:var(--spacing-frame-mat)] border-solid border-frame-mat",
-      shape === "circle" && "rounded-full",
-      shape === "arch" && "rounded-t-arch-inner rounded-b-xs",
+      shape === "arch" && "rounded-b-xs",
     ]}
   >
     <Image
@@ -42,7 +41,7 @@ const { shape, href, title, src, width, height, sizes, slotId, style } =
       alt={title}
       width={width}
       height={height}
-      densities={[1, 2]}
+      widths={[width, width * 2, width * 3]}
       sizes={sizes}
     />
   </span>
