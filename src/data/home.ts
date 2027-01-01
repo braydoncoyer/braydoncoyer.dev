@@ -1,11 +1,27 @@
+import type { ImageMetadata } from "astro";
 import card1Bg from "../assets/projects/card-1-bg.png";
 import card2Bg from "../assets/projects/card-2-bg.png";
 import card3Bg from "../assets/projects/card-3-bg.png";
 import cardShot from "../assets/projects/card-shot.png";
 
-export const projects = [
+export type Project = {
+  name: string;
+  href: string;
+  description: string;
+  placeholder: boolean;
+  bg: ImageMetadata;
+  shotLeft: number;
+  shotTop: number;
+  shotWidth: number;
+  shotHeight: number;
+};
+
+export const projects: readonly Project[] = [
   {
-    name: "Why Lore Exists",
+    name: "Lore",
+    href: "https://www.lorenotes.com/",
+    description: "Lore is a local-first notes app designed around writing.",
+    placeholder: false,
     bg: card1Bg,
     shotLeft: 18,
     shotTop: 19,
@@ -13,7 +29,11 @@ export const projects = [
     shotHeight: 146,
   },
   {
-    name: "Why Lore Exists",
+    name: "Courtflow",
+    href: "/projects",
+    description:
+      "Club management for pickleball clubs: an iOS app for players, a web admin for staff and a front desk scanner, with every club sealed off from every other.",
+    placeholder: false,
     bg: card2Bg,
     shotLeft: 0,
     shotTop: 19,
@@ -21,14 +41,18 @@ export const projects = [
     shotHeight: 139,
   },
   {
-    name: "Why Lore Exists",
+    name: "Commit Your Code",
+    href: "https://www.commityourcode.com/",
+    description:
+      "A web development conference for charity, the Commit Your Code Conference website was designed and built by me using Figma, Next.js and Tailwind CSS.",
+    placeholder: true,
     bg: card3Bg,
     shotLeft: -43,
     shotTop: 19,
     shotWidth: 235,
     shotHeight: 146,
   },
-] as const;
+];
 
 export const projectShot = cardShot;
 
