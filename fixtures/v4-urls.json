@@ -427,13 +427,13 @@
     {
       "source": "/blog",
       "destination": "/blog/category/:category",
-      "implementedDestination": "/",
       "permanent": true,
       "kind": "query",
       "query": {
         "category": "[\\w-]+"
       },
-      "note": "Category pages dropped. Query URLs now land on the home post list."
+      "dropped": true,
+      "note": "Category pages dropped. /blog is a real post list, so this query URL is no longer redirected."
     }
   ],
   "gone": [

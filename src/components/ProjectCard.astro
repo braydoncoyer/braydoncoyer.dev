@@ -5,6 +5,7 @@ import { projectShot } from "../data/home";
 
 interface Props {
   name: string;
+  href: string;
   bg: ImageMetadata;
   shotLeft: number;
   shotTop: number;
@@ -12,10 +13,13 @@ interface Props {
   shotHeight: number;
 }
 
-const { name, bg, shotLeft, shotTop, shotWidth, shotHeight } = Astro.props;
+const { name, href, bg, shotLeft, shotTop, shotWidth, shotHeight } = Astro.props;
 ---
 
-<div class="relative aspect-[208/156] w-card overflow-clip max-wide:w-full">
+<a
+  class="relative block aspect-[208/156] w-card overflow-clip no-underline max-wide:w-full"
+  href={href}
+>
   <Image
     class="size-full object-cover"
     src={bg}
@@ -37,4 +41,4 @@ const { name, bg, shotLeft, shotTop, shotWidth, shotHeight } = Astro.props;
     priority
     style={`max-width:none;left:${(shotLeft / 208) * 100}%;top:${(shotTop / 156) * 100}%;width:${(shotWidth / 208) * 100}%;height:${(shotHeight / 156) * 100}%`}
   />
-</div>
+</a>
