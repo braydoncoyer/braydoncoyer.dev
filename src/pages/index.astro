@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import LogicGateMark from "../components/LogicGateMark.astro";
+import HeroHeading from "../components/HeroHeading.astro";
 import Logo from "../components/Logo.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SectionHead from "../components/SectionHead.astro";
@@ -25,16 +25,7 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft))
         <Logo />
       </a>
 
-      <h1 class="type-hero m-0">
-        Hey I’m <span class="font-book text-primary">Braydon</span>, a{" "}
-        <span class="font-book text-primary">creative engineer</span> at{" "}
-        <span class="whitespace-nowrap">
-          <LogicGateMark class="align-[-0.04em]" />
-          <span class="ml-[0.25em] font-book text-logicgate" data-logicgate-name>LogicGate</span>,
-        </span>{" "}
-        <br class="max-wide:hidden" />
-        where I’m helping shape the future of <span class="font-book text-primary">GRC</span>.
-      </h1>
+      <HeroHeading />
 
       <p class="type-body mt-4 mb-0">
         I’m a tinkerer at heart. I like taking things apart, figuring out how they

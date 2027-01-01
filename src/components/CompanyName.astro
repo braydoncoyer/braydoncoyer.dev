@@ -1,0 +1,30 @@
+---
+import type { CompanyId } from "../data/home";
+import CognizantLogo from "./CognizantLogo.astro";
+import LogicGateMark from "./LogicGateMark.astro";
+import LogicGateName from "./LogicGateName.astro";
+import Major4AppsLogo from "./Major4AppsLogo.astro";
+import Projekt202Logo from "./Projekt202Logo.astro";
+
+interface Props {
+  id: CompanyId;
+  instance: string;
+}
+
+const { id, instance } = Astro.props;
+---
+
+{
+  id === "logicgate" ? (
+    <>
+      <LogicGateMark class="me-[0.3em] align-[-0.04em]" />
+      <LogicGateName class="h-[0.62em] align-baseline" />
+    </>
+  ) : id === "cognizant" ? (
+    <CognizantLogo class="align-[-0.274em]" idPrefix={instance} />
+  ) : id === "projekt202" ? (
+    <Projekt202Logo class="align-[-0.24em]" />
+  ) : (
+    <Major4AppsLogo class="align-[-0.2em]" />
+  )
+}

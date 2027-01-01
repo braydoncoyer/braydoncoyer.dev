@@ -32,6 +32,77 @@ export const projects = [
 
 export const projectShot = cardShot;
 
+export const companyIds = [
+  "major-4-apps",
+  "projekt202",
+  "cognizant",
+  "logicgate",
+] as const;
+
+export type CompanyId = (typeof companyIds)[number];
+
+export type Company = {
+  id: CompanyId;
+  name: string;
+  years: string;
+  intro: string;
+  role: string;
+  link: string;
+  did: string;
+  focus: string;
+};
+
+export const companies: readonly Company[] = [
+  {
+    id: "major-4-apps",
+    name: "Major 4 Apps",
+    years: "2018–2019",
+    intro: "once the",
+    role: "founder",
+    link: "of",
+    did: "where I built and shipped",
+    focus: "iOS and Android apps",
+  },
+  {
+    id: "projekt202",
+    name: "projekt202",
+    years: "2018–2019",
+    intro: "once a",
+    role: "UI developer",
+    link: "at",
+    did: "where I helped build a reusable",
+    focus: "component library",
+  },
+  {
+    id: "cognizant",
+    name: "Cognizant",
+    years: "2019–2021",
+    intro: "once a",
+    role: "fullstack developer",
+    link: "at",
+    did: "where I led teams and trained",
+    focus: "hundreds of devs",
+  },
+  {
+    id: "logicgate",
+    name: "LogicGate",
+    years: "2022–now",
+    intro: "a",
+    role: "creative engineer",
+    link: "at",
+    did: "where I’m helping shape the future of",
+    focus: "GRC",
+  },
+];
+
+export const currentCompanyId: CompanyId = "logicgate";
+
+const current = companies.find((company) => company.id === currentCompanyId);
+if (!current) {
+  throw new Error(`Missing current company ${currentCompanyId}`);
+}
+export const currentCompany = current;
+
 export const talks = [
   {
     title: "Behind the Scenes of Tailwind CSS",
