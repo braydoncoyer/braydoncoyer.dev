@@ -280,6 +280,61 @@
   line-height: var(--leading-footer);
 }
 
+@utility frame-metal {
+  background-color: var(--color-frame-metal-base);
+  background-image: linear-gradient(
+    in oklab 145deg,
+    var(--color-frame-metal-1) 0%,
+    var(--color-frame-metal-2) 18%,
+    var(--color-frame-metal-3) 38%,
+    var(--color-frame-metal-4) 52%,
+    var(--color-frame-metal-5) 70%,
+    var(--color-frame-metal-6) 86%,
+    var(--color-frame-metal-7) 100%
+  );
+  box-shadow:
+    var(--color-bevel-highlight) 0 1px 0 inset,
+    var(--color-bevel-shade) 0 -1px 0 inset,
+    var(--color-bevel-highlight-side) 1px 0 0 inset,
+    color-mix(in srgb, var(--color-shadow-tint) 12%, transparent) 0.5px 1px 1px,
+    color-mix(in srgb, var(--color-shadow-tint) 8%, transparent) 1px 2px 3px,
+    color-mix(in srgb, var(--color-shadow-tint) 5.5%, transparent) 2px 4px 8px,
+    color-mix(in srgb, var(--color-shadow-tint) 3.5%, transparent) 3px 6px 14px;
+}
+
+@utility frame-metal-circle {
+  box-shadow:
+    var(--color-bevel-highlight) 0 1px 0 inset,
+    var(--color-bevel-shade) 0 -1px 0 inset,
+    var(--color-bevel-highlight-side) 1px 0 0 inset,
+    color-mix(in srgb, var(--color-shadow-tint) 12%, transparent) 0.5px 1px 1px,
+    color-mix(in srgb, var(--color-shadow-tint) 8%, transparent) 1px 2px 2px,
+    color-mix(in srgb, var(--color-shadow-tint) 5.5%, transparent) 1.5px 3px 6px,
+    color-mix(in srgb, var(--color-shadow-tint) 3.5%, transparent) 2px 4px 10px;
+}
+
+@utility frame-mat {
+  box-shadow:
+    var(--color-mat-highlight) 1px 1px 0 inset,
+    var(--color-mat-shade) -1px -1px 1px inset,
+    var(--color-mat-shade-soft) 2px 2px 3px inset,
+    var(--color-mat-edge) 0 0 0 1px;
+}
+
+@utility museum-frame {
+  left: calc(var(--mx) / 350 * 100%);
+  top: calc(var(--my) / 706 * 100%);
+  width: calc(var(--mw) / 350 * 100%);
+  height: calc(var(--mh) / 706 * 100%);
+
+  @media (width >= 688px) {
+    left: calc(var(--dx) * 1px);
+    top: calc(var(--dy) * 1px);
+    width: calc(var(--dw) * 1px);
+    height: calc(var(--dh) * 1px);
+  }
+}
+
 @utility type-footer-link {
   color: var(--color-tertiary);
   font-family: var(--font-sans);

@@ -3,14 +3,17 @@ import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import HeroHeading from "../components/HeroHeading.astro";
 import Logo from "../components/Logo.astro";
+import MuseumCollage from "../components/MuseumCollage.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SectionHead from "../components/SectionHead.astro";
 import SpeakingRow from "../components/SpeakingRow.astro";
 import { footer, projects, talks } from "../data/home";
+import { MUSEUM_ORIGIN } from "../lib/museum";
 
 const posts = (await getCollection("posts", ({ data }) => !data.draft))
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
   .slice(0, 4);
+const museum = await getCollection("museum");
 ---
 
 <Base
@@ -76,6 +79,15 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft))
         <ul class="m-0 flex list-none flex-col gap-3 p-0">
           {talks.map((talk) => <SpeakingRow {...talk} />)}
         </ul>
+      </section>
+
+      <section class="mt-16">
+        <SectionHead
+          label="museum"
+          action="take the tour"
+          href={MUSEUM_ORIGIN}
+        />
+        <MuseumCollage artifacts={museum} />
       </section>
     </main>
 

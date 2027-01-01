@@ -8,7 +8,7 @@ Home page type uses only weights 400 and 450. The board still has footer weights
 
 Article headings stay at 450. The rulebook reserves 500 for article h2/h3. The review bar for this change is 400/450 only, so prose headings use the book weight.
 
-Museum frame tokens stay in `@theme` even though the museum is omitted. They are part of the Paper token set and will be needed when that section lands.
+Museum frame tokens stay in `@theme`. The homepage museum section uses them.
 
 Color tokens drop the `text-` and `bg-` prefixes so utilities read as `text-primary`, `text-secondary`, `bg-page`, and `text-logicgate`. Values are unchanged.
 
@@ -34,7 +34,9 @@ Project cards use the three Paper background images and the shared Lore Exists s
 
 Footer telemetry is the hardcoded board copy, including `© Braydon Coyer, 2027`. Live visitor, sleep, and commit values are out of scope.
 
-Museum is omitted. Speaking ends at y 1017, then the 80px footer gap puts the footer at y 1097. On the board the footer sits at y 1651 because the museum occupies the space between.
+Museum sits after speaking, matching the Home Main Line board. The section head is 34px, then a fixed collage. Desktop uses the 640×456 frame stage from the 1440 board. Below the 688px `wide` breakpoint the collage uses the 350×706 stage from the Resting phone on the mobile board. That 350px stage is the content width at a 390px viewport with 20px padding. Between 390px and 687px the mobile stage stays 350px wide and left-aligned. Below 390px the stage scales with the column so the page does not overflow. Frame boxes stay the Paper coordinates. They are not reflowed.
+
+The newest eight published photographs or objects with artwork fill slots 1 through 8 in Paper order. Empty slots stay empty. The stage keeps its full height. If the Convex query fails or exceeds 5 seconds, the build logs a warning and uses `src/data/museum-snapshot.json`. Refresh that file with `npm run museum:snapshot`. Snapshot image URLs are still fetched at build time. The build fails if those images are unreachable.
 
 ## LogicGate mark
 
