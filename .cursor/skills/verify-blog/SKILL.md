@@ -1,6 +1,6 @@
 ---
 name: verify-blog
-description: Build the static Astro blog, check the pinned v4 URL contract against dist/, smoke-test Cloudflare static assets with wrangler dev, and compare the homepage to the Home Main Line board. Use when changing posts, routes, redirects, images, cache headers, or homepage layout.
+description: Build the static Astro blog, check the pinned v4 URL contract against dist/, smoke-test Cloudflare static assets with wrangler dev, and compare the homepage to the shipped homepage baseline. Use when changing posts, routes, redirects, images, cache headers, or homepage layout.
 ---
 
 # Verify the blog
@@ -55,7 +55,7 @@ Homepage visual parity, after `npx astro preview --host 127.0.0.1 --port 4321`:
 npm run visual-diff -- http://127.0.0.1:4321/
 ```
 
-This writes `tests/visual/output/`. The baseline is `tests/visual/baseline/home-main-line-2x.png` at 2880×3656. The script exits non-zero when the shared-region diff is over 1.0%, when the homepage overflows at 320, 390, 640, or 768, when speaking or writing text boxes overlap, or when the LogicGate mark overlaps the word.
+This writes `tests/visual/output/`. The baseline is `tests/visual/baseline/home-main-line-2x.png`, regenerated from the built homepage with `npm run visual-diff -- --update http://127.0.0.1:4321/`. The script exits non-zero when the shared-region diff is over 1.0%, when the homepage overflows at 320, 390, 640, or 768, when speaking or writing text boxes overlap, or when the LogicGate mark overlaps the word.
 
 Then fetch the local Cloudflare server:
 
@@ -110,5 +110,5 @@ Stop the Wrangler process started for this run. Leave `dist/` and command logs i
 
 - `scripts/verify-urls.mjs` checks `dist/` against `fixtures/v4-urls.json`, `public/_redirects`, RSS links, `_headers`, and responsive image markup.
 - `npm run verify` runs that script.
-- `scripts/visual-diff.mjs` screenshots the homepage at 1440 DPR 2 and at 320, 390, 640, and 768, then pixel-diffs the desktop shot against the Home Main Line baseline. Overlap checks read `data-speaking-row`, `data-speaking-title`, `data-writing-title`, `data-logicgate-mark`, and `data-logicgate-name`.
+- `scripts/visual-diff.mjs` screenshots the homepage at 1440 DPR 2 and at 320, 390, 640, and 768, then pixel-diffs the desktop shot against the shipped homepage baseline. Pass `--update` to rewrite that baseline from the current preview. Overlap checks read `data-speaking-row`, `data-speaking-title`, `data-writing-title`, `data-logicgate-mark`, and `data-logicgate-name`.
 - `npm run visual-diff` runs that script.

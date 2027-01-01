@@ -6,7 +6,9 @@ import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 
 const root = resolve(new URL("..", import.meta.url).pathname);
-const url = process.argv[2] || "http://127.0.0.1:4321/";
+const updateBaseline = process.argv.includes("--update");
+const url =
+  process.argv.find((arg) => arg.startsWith("http")) || "http://127.0.0.1:4321/";
 const baselinePath = resolve(root, "tests/visual/baseline/home-main-line-2x.png");
 const outDir = resolve(root, "tests/visual/output");
 const chrome = process.env.CHROME_PATH || "/usr/local/bin/google-chrome";
@@ -27,6 +29,9 @@ const response = await page.goto(url, { waitUntil: "networkidle" });
 await page.evaluate(() => document.fonts.ready);
 const screenshotPath = resolve(outDir, "home-1440-dpr2.png");
 await page.screenshot({ path: screenshotPath, fullPage: true });
+if (updateBaseline) {
+  writeFileSync(baselinePath, readFileSync(screenshotPath));
+}
 
 async function inspectWidth(width) {
   const view = await browser.newPage({

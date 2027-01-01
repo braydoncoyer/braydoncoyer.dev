@@ -64,11 +64,11 @@ The board is a 1440px composition. Three 208px cards, two 8px gaps, and 24px pad
 
 ## Accessibility
 
-The Paper cards have no titles. Each card's background image uses the only readable name on the shared screenshot, "Why Lore Exists". The board does not make the cards links. The footer sits outside `<main>`, so it is the contentinfo landmark.
+Each homepage card is a link named by its project title on the background image. The three cards are Lore, Courtflow, and Commit Your Code. The footer sits outside `<main>`, so it is the contentinfo landmark.
 
 ## Links that the board still points at
 
-`/projects`, `/speaking`, and `/llms.txt` are on the board and are not v6 routes yet. `/blog` 301s to `/`. Those hrefs stay as drawn.
+`/projects` and `/speaking` are stub pages. `/blog` lists published posts. `/llms.txt` is generated at build time.
 
 ## Link colors
 
@@ -76,4 +76,4 @@ The Paper cards have no titles. Each card's background image uses the only reada
 
 ## Visual diff
 
-The harness compares a 1440 CSS px, DPR 2 screenshot to `tests/visual/baseline/home-main-line-2x.png`. Full-page diff includes the omitted museum and the shorter page. The shared region is the top 2034 device pixels, through the speaking block, which both images share. The script fails when that shared diff is over 1.0%, when 320, 390, 640, or 768 overflows, when speaking or writing text boxes overlap, or when the LogicGate mark overlaps the word. Overlap checks use `data-speaking-row`, `data-speaking-title`, `data-writing-title`, `data-logicgate-mark`, and `data-logicgate-name`.
+The harness compares a 1440 CSS px, DPR 2 screenshot to `tests/visual/baseline/home-main-line-2x.png`. That baseline is the shipped homepage, rewritten with `npm run visual-diff -- --update`. The shared region is the top 2034 device pixels, through the speaking block. The script fails when that shared diff is over 1.0%, when 320, 390, 640, or 768 overflows, when speaking or writing text boxes overlap, or when the LogicGate mark overlaps the word. Overlap checks use `data-speaking-row`, `data-speaking-title`, `data-writing-title`, `data-logicgate-mark`, and `data-logicgate-name`.

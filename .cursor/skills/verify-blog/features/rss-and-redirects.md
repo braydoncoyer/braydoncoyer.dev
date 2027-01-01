@@ -30,4 +30,4 @@ Preconditions:
 ## Gotchas
 
 - `public/_redirects` is the source of truth. Astro `redirects` config is unused so the two cannot drift.
-- `_redirects` cannot match query strings. `/blog?category=` still hits `/blog`, which redirects to `/`.
+- `_redirects` cannot match query strings. `/blog?category=` still hits `/blog`, which now serves the post list.
