@@ -21,9 +21,21 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft))
 >
   <div class="mx-auto box-border w-full max-w-[calc(var(--container-reading)+var(--spacing-12))] px-6 pt-30 pb-16 max-sm:px-5">
     <main>
-      <a class="mb-6 block w-fit" href="/" aria-label="Braydon Coyer">
-        <Logo />
-      </a>
+      <div class="mb-6 flex items-center justify-between gap-4">
+        <a class="block w-fit" href="/" aria-label="Braydon Coyer">
+          <Logo />
+        </a>
+        <button
+          class="type-action shrink-0 cursor-pointer whitespace-nowrap hover:text-primary"
+          type="button"
+          hidden
+          data-back-to-today
+          aria-describedby="back-to-today-hint"
+        >
+          back to today
+        </button>
+      </div>
+      <span id="back-to-today-hint" hidden>Reset the heading to the current company</span>
 
       <HeroHeading />
 
