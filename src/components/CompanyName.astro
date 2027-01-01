@@ -1,0 +1,30 @@
+---
+import CognizantLogo from "./CognizantLogo.astro";
+import LogicGateMark from "./LogicGateMark.astro";
+import LogicGateName from "./LogicGateName.astro";
+import Major4AppsLogo from "./Major4AppsLogo.astro";
+import Projekt202Logo from "./Projekt202Logo.astro";
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+{
+  name === "LogicGate" ? (
+    <>
+      <LogicGateMark class="me-[0.3em] align-[-0.04em]" />
+      <LogicGateName class="h-[0.62em] align-baseline" />
+    </>
+  ) : name === "Cognizant" ? (
+    <CognizantLogo class="align-[-0.274em]" />
+  ) : name === "projekt202" ? (
+    <Projekt202Logo class="align-[-0.24em]" />
+  ) : name === "Major 4 Apps" ? (
+    <Major4AppsLogo class="align-[-0.2em]" />
+  ) : (
+    name
+  )
+}

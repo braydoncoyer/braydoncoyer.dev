@@ -1,0 +1,47 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+// Balanced by eye against LogicGate, not by the official proportions: the
+// symbol is solid, so it is drawn smaller, and the letters match Inter's height.
+---
+
+<svg
+  class:list={["inline-block h-[1em] w-auto overflow-visible", className]}
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="80 14 1200 216"
+  role="img"
+  aria-label="Cognizant"
+>
+  <defs>
+    <linearGradient id="cognizant-a" gradientUnits="userSpaceOnUse" x1="0" x2="162" y1="0" y2="0">
+      <stop stop-color="#090186"></stop>
+      <stop offset="1" stop-color="#2F96A9"></stop>
+    </linearGradient>
+    <linearGradient id="cognizant-b" gradientUnits="userSpaceOnUse" x1="80" x2="271" y1="0" y2="0">
+      <stop stop-color="#3B62CA"></stop>
+      <stop offset="1" stop-color="#92DEE3"></stop>
+    </linearGradient>
+    <linearGradient id="cognizant-c" gradientUnits="userSpaceOnUse" x1="0" x2="162" y1="0" y2="0">
+      <stop stop-color="#3D54CE"></stop>
+      <stop offset="1" stop-color="#35CACF"></stop>
+    </linearGradient>
+    <linearGradient id="cognizant-d" gradientUnits="userSpaceOnUse" x1="80" x2="271" y1="0" y2="0">
+      <stop stop-color="#13457D"></stop>
+      <stop offset="1" stop-color="#279598"></stop>
+    </linearGradient>
+  </defs>
+  <g transform="translate(72 33.5) scale(0.65)">
+    <path fill="url(#cognizant-a)" d="M0 114.5 80 0l82 49.5-46 65z"></path>
+    <path fill="url(#cognizant-b)" d="M80 0h113.5L271 114.5z"></path>
+    <path fill="url(#cognizant-c)" d="M0 114.5h116l46 65L80 229z"></path>
+    <path fill="url(#cognizant-d)" d="M80 229h113.5L271 114.5z"></path>
+  </g>
+  <path
+    class="fill-cognizant"
+    d="M425 95A60.2 60.2 0 1 0 425 130.3H404.8A41 41 0 1 1 404.8 95zM435.2 113a60 60 0 1 1 120 0a60 60 0 1 1-120 0zM454.2 113a41 41 0 1 0 82 0a41 41 0 1 0-82 0zM564.3 112.1a60 60 0 1 1 120 0a60 60 0 1 1-120 0zM583.3 112.1a41 41 0 1 0 82 0a41 41 0 1 0-82 0zM665.3 55.1h18.9V165.5A60.2 60.2 0 0 1 566.7 184h20.6A41.2 41.2 0 0 0 665.3 165.5zM703.6 170.5V55.8h19.3v9.1A52.8 52.8 0 0 1 808.8 106v64.5h-19.4V105.6a33.2 33.2 0 0 0-66.5 0v64.9zM826.4 55.8h19.4V170.9h-19.4zM823.3 26.5a12.5 12.5 0 1 1 25 0a12.5 12.5 0 1 1-25 0zM865 55.8h95.7V74.5L888.7 151.6h72.2v19.3H865V150.9L935.4 75H865zM971.3 113.2a60 60 0 1 1 120 0a60 60 0 1 1-120 0zM990.3 113.2a41 41 0 1 0 82 0a41 41 0 1 0-82 0zM1072.1 55.8h19.4V170.9h-19.4zM1110.8 170.5V55.8h19.3v9.1A52.8 52.8 0 0 1 1216 106v64.5h-19.4V105.6a33.2 33.2 0 0 0-66.5 0v64.9zM1232 24h19.3V55.1H1280V74.4h-28.7v56.5A20.7 20.7 0 0 0 1272 151.6h8v19.3h-8a40 40 0 0 1-40-40z"
+  ></path>
+</svg>

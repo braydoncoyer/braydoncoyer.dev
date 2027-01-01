@@ -1,0 +1,267 @@
+---
+import { companies } from "../data/home";
+import CompanyName from "./CompanyName.astro";
+
+const current = companies.find((company) => company.current)!;
+---
+
+<div data-work-history>
+  <h1 class="type-hero m-0 [anchor-name:--heading]" aria-live="polite" aria-atomic="true">
+    Hey I’m <span class="font-book text-primary">Braydon</span>,{" "}
+    <span data-slot="intro">{current.intro}</span>{" "}
+    <span class="font-book text-primary" data-slot="role">{current.role}</span>{" "}
+    <span data-slot="link">{current.link}</span>{" "}
+    <span class="whitespace-nowrap [anchor-name:--company]">
+      <button
+        class="relative cursor-pointer touch-manipulation font-book text-primary transition-transform duration-160 ease-out [-webkit-tap-highlight-color:transparent] after:absolute after:-inset-1.5 active:scale-97"
+        type="button"
+        popovertarget="companies"
+        aria-describedby="companies-hint"
+        data-company={current.name}
+      >
+        <CompanyName name={current.name} />
+      </button>,
+    </span>{" "}
+    <br class="max-wide:hidden" />
+    <span data-slot="did">{current.did}</span>{" "}
+    <span class="font-book text-primary" data-slot="focus">{current.focus}</span>.
+  </h1>
+
+  <span id="companies-hint" hidden>Choose a company to see what I did there</span>
+
+  <ul
+    id="companies"
+    class="list-none flex-col-reverse text-[22px] text-primary open:flex max-wide:text-[18px]"
+    role="list"
+    popover
+    aria-label="Companies I’ve worked for"
+  >
+    {
+      companies.toReversed().map(({ name, years, intro, role, link, did, focus }) => (
+        <li>
+          <button
+            class="relative flex h-10 w-full cursor-pointer touch-manipulation items-center gap-3 select-none [-webkit-tap-highlight-color:transparent] after:absolute after:-inset-x-3 after:inset-y-0 max-wide:h-9"
+            type="button"
+            autofocus={name === current.name}
+            aria-current={name === current.name ? "true" : undefined}
+            data-name={name}
+            data-intro={intro}
+            data-role={role}
+            data-link={link}
+            data-did={did}
+            data-focus={focus}
+          >
+            <span class="flex shrink-0 grow basis-[162px] items-center max-wide:basis-auto">
+              <CompanyName name={name} />
+            </span>
+            <span class="h-px w-3 shrink-0 bg-hairline" />
+            <span
+              class="basis-26 text-end font-mono text-sm leading-label whitespace-nowrap text-tertiary tabular-nums transition-colors duration-150 ease-[ease] max-wide:basis-22 max-wide:text-xs"
+              data-years
+            >
+              {years}
+            </span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  #companies {
+    /*
+     * Sits above the company name and moves below it when there is no room.
+     * Near the right edge the years tighten first, then the list shifts left.
+     */
+    position-anchor: --company;
+    inset: auto var(--spacing-4) anchor(top)
+      min(anchor(left), 100% - 270px - var(--spacing-4));
+    position-try-fallbacks: flip-block;
+    width: auto;
+    max-width: 302px;
+    margin: var(--spacing-1) 0;
+    overflow: visible;
+    background: none;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 120ms var(--ease-out),
+      overlay 120ms allow-discrete,
+      display 120ms allow-discrete;
+  }
+
+  #companies:popover-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /*
+   * While the list is open, everything but the company name fades back.
+   * The sentence changes while it is faded, so the swap never flashes.
+   */
+  h1,
+  h1 > span {
+    transition:
+      color 200ms var(--ease-out),
+      opacity 200ms var(--ease-out);
+  }
+
+  :global(main:has(> [data-work-history]) > :not([data-work-history])),
+  :global(main:has(> [data-work-history]) + footer) {
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  :global(main:has(#companies:popover-open) > :not([data-work-history])),
+  :global(main:has(#companies:popover-open) + footer) {
+    opacity: 0.16;
+  }
+
+  @media (width >= 688px) {
+    h1:has(~ #companies:popover-open),
+    h1:has(~ #companies:popover-open) > span {
+      color: rgb(from var(--color-secondary) r g b / 0.16);
+    }
+  }
+
+  /* On narrow screens the list spans the column and clears the whole heading. */
+  @media (width < 688px) {
+    #companies {
+      position-anchor: --heading;
+      inset: auto auto anchor(top) anchor(left);
+      width: min(342px, anchor-size(width));
+      max-width: none;
+      margin-block: 0 var(--spacing-4);
+    }
+
+    h1:has(~ #companies:popover-open),
+    :global(main:has(#companies:popover-open) > :not([data-work-history])),
+    :global(main:has(#companies:popover-open) + footer) {
+      opacity: 0.28;
+    }
+
+    /* The list opens over the site logo. */
+    :global(main:has(#companies:popover-open) > :has(+ [data-work-history])) {
+      opacity: 0;
+    }
+  }
+
+  li {
+    /* Softens the text behind the list when it has to open downward. */
+    --edge: var(--spacing-5);
+    margin-inline: calc(-1 * var(--edge));
+    padding-inline: var(--edge);
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-page) var(--edge) calc(100% - var(--edge)),
+      transparent
+    );
+    transition:
+      opacity 200ms var(--ease-out),
+      translate 200ms var(--ease-out);
+  }
+
+  /* Rows rise out of the heading, nearest first, with shrinking gaps. */
+  li:nth-child(2) {
+    transition-delay: 50ms;
+  }
+
+  li:nth-child(3) {
+    transition-delay: 90ms;
+  }
+
+  li:nth-child(4) {
+    transition-delay: 120ms;
+  }
+
+  /* Centers each logo on its letters instead of its box. */
+  [data-name="Major 4 Apps"] :global(svg) {
+    translate: 0 0.033em;
+  }
+
+  [data-name="projekt202"] :global(svg) {
+    translate: 0 -0.027em;
+  }
+
+  [data-name="Cognizant"] :global(svg) {
+    translate: 0 0.023em;
+  }
+
+  #companies :global([data-logicgate-mark]) {
+    margin-inline-end: 0.225em;
+  }
+
+  #companies [aria-current] [data-years] {
+    color: var(--color-secondary);
+  }
+
+  #companies button:is(:hover, :focus-visible, :active) [data-years] {
+    color: var(--color-primary);
+  }
+
+  @starting-style {
+    #companies:popover-open li {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  /* Keyboard use and choosing a company skip the list's motion. */
+  #companies[data-instant],
+  #companies[data-instant] :is(li, [data-years]) {
+    transition: none;
+  }
+</style>
+
+<script>
+  const list = document.querySelector<HTMLUListElement>("#companies")!;
+  const trigger = document.querySelector<HTMLButtonElement>("[popovertarget=companies]")!;
+  const slots = document.querySelectorAll<HTMLElement>("h1 [data-slot]");
+  const options = [...list.querySelectorAll("button")];
+
+  function show(company: HTMLButtonElement) {
+    for (const option of options) {
+      // The list opens with focus on the company in the heading.
+      option.autofocus = option === company;
+      option.ariaCurrent = option === company ? "true" : null;
+    }
+    for (const slot of slots) {
+      slot.textContent = company.dataset[slot.dataset.slot!]!;
+    }
+    trigger.dataset.company = company.dataset.name;
+    trigger.replaceChildren(...company.firstElementChild!.cloneNode(true).childNodes);
+  }
+
+  trigger.addEventListener("click", (event) => {
+    // A click with no pointer behind it came from the keyboard.
+    list.toggleAttribute("data-instant", event.detail === 0);
+  });
+
+  list.addEventListener("click", (event) => {
+    const option = (event.target as Element).closest("button");
+    if (!option) return;
+
+    list.toggleAttribute("data-instant", true);
+    list.hidePopover();
+    show(option);
+  });
+
+  // The list runs upward from the heading, so the next company is the one above.
+  list.addEventListener("keydown", (event) => {
+    const index = options.indexOf(document.activeElement as HTMLButtonElement);
+    const target = { ArrowUp: index + 1, ArrowDown: index - 1, Home: options.length - 1, End: 0 }[
+      event.key
+    ];
+    if (target === undefined) return;
+
+    event.preventDefault();
+    options[target]?.focus();
+  });
+
+  // Tabbing past the list closes it, so focus never moves behind it.
+  list.parentElement!.addEventListener("focusout", ({ relatedTarget }) => {
+    if (!relatedTarget || relatedTarget === trigger || list.contains(relatedTarget as Node)) return;
+    list.hidePopover();
+  });
+</script>

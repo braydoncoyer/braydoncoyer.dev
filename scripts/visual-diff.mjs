@@ -82,23 +82,9 @@ async function inspectWidth(width) {
     const logicgate = document.querySelector("[data-logicgate-name]");
     let markOverlap = false;
     if (mark && logicgate) {
-      const markRect = mark.getBoundingClientRect();
-      const name = logicgate.childNodes;
-      const textRects = [];
-      for (const node of name) {
-        if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          textRects.push(...range.getClientRects());
-        }
-      }
-      markOverlap = textRects.some((rect) =>
-        overlaps(markRect, {
-          left: rect.left,
-          right: rect.right,
-          top: rect.top,
-          bottom: rect.bottom,
-        }),
+      markOverlap = overlaps(
+        mark.getBoundingClientRect(),
+        logicgate.getBoundingClientRect(),
       );
     }
     return {

@@ -48,6 +48,10 @@
   --color-footer: #4A4A4A;
   --color-logo: #6F6F6F;
   --color-logicgate: #0027D7;
+  --color-projekt202: #D35828;
+  --color-projekt202-ink: #050708;
+  --color-cognizant: #000048;
+  --color-hairline: #20202014;
   --color-frame-mat: #FBFBFA;
   --color-frame-metal-base: #2A2C2F;
   --color-frame-metal-1: #8A8D92;
@@ -106,6 +110,7 @@
   --radius-arch: 80px;
   --radius-full: 9999px;
   --breakpoint-wide: 688px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {

@@ -32,6 +32,50 @@ export const projects = [
 
 export const projectShot = cardShot;
 
+// Oldest first. The heading reads: "Hey I’m Braydon, {intro} {role} {link} {name}, {did} {focus}."
+export const companies = [
+  {
+    name: "Major 4 Apps",
+    years: "2018–2019",
+    intro: "once the",
+    role: "founder",
+    link: "of",
+    did: "where I built and shipped",
+    focus: "iOS and Android apps",
+    current: false,
+  },
+  {
+    name: "projekt202",
+    years: "2018–2019",
+    intro: "once a",
+    role: "UI developer",
+    link: "at",
+    did: "where I helped build a reusable",
+    focus: "component library",
+    current: false,
+  },
+  {
+    name: "Cognizant",
+    years: "2019–2021",
+    intro: "once a",
+    role: "fullstack developer",
+    link: "at",
+    did: "where I led teams and trained",
+    focus: "hundreds of devs",
+    current: false,
+  },
+  {
+    name: "LogicGate",
+    years: "2022–now",
+    intro: "a",
+    role: "creative engineer",
+    link: "at",
+    did: "where I’m helping shape the future of",
+    focus: "GRC",
+    current: true,
+  },
+];
+
 export const talks = [
   {
     title: "Behind the Scenes of Tailwind CSS",
