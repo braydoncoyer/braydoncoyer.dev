@@ -1,10 +1,27 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "braydoncoyer-blog",
+  "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-12-30",
+  "cache": {
+    "enabled": true
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NOW",
+      "id": "7675dd6c00124a66858c7d9b5ae97bd7"
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
-    "html_handling": "drop-trailing-slash"
+    "html_handling": "drop-trailing-slash",
+    "binding": "ASSETS"
   }
 }

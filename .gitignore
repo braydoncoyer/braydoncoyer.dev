@@ -7,6 +7,7 @@
 
 # wrangler
 .wrangler
+worker-configuration.d.ts
 
 # misc
 .DS_Store
@@ -18,6 +19,7 @@ npm-debug.log*
 # local env files
 .env
 .env*.local
+.dev.vars
 
 # vercel
 .vercel

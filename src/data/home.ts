@@ -156,12 +156,7 @@ export const talks = [
 
 export const footer = {
   copyright: "© Braydon Coyer, 2027",
-  lines: [
-    "24,983 visitors this month / 100,872 this year",
-    "983 calories burned today / last activity was pickleball",
-    "5.3 hours of sleep last night / 52 sleep score",
-    "Last commit $95dk5l / 4 days ago",
-  ],
+  visitors: "24,983 visitors this month / 100,872 this year",
   links: [
     { label: "𝕏", href: "https://twitter.com/BraydonCoyer" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/braydon-coyer/" },

@@ -5,7 +5,7 @@ description: Build the static Astro blog, check the pinned v4 URL contract again
 
 # Verify the blog
 
-This skill drives the real static site. The user-facing surface is HTML pages, the RSS feed, Cloudflare `_redirects`, and `/_astro/*` cache headers served from `wrangler dev --local`.
+This skill drives the built site. The user-facing surface is HTML pages, the RSS feed, Cloudflare `_redirects`, `/_astro/*` cache headers, `POST /api/health`, and the homepage footer island served from `wrangler dev --local`.
 
 ## Launch
 
@@ -29,15 +29,15 @@ Teardown: stop the Wrangler process you started. Do not kill by process name.
 
 ```bash
 curl -sI http://127.0.0.1:8787/
-test -f dist/index.html
-test -f dist/_redirects
-test -f dist/_headers
-test -f dist/404.html
+test -f dist/client/index.html
+test -f dist/client/_redirects
+test -f dist/client/_headers
+test -f dist/client/404.html
 npx astro --version
 npx wrangler --version
 ```
 
-Expect HTTP 200, a built `dist/`, `_redirects`, `_headers`, `404.html`, Astro 7.x, and the project Wrangler.
+Expect HTTP 200, a built `dist/client/`, `_redirects`, `_headers`, `404.html`, Astro 7.x, and the project Wrangler.
 
 ## Drive
 
@@ -77,20 +77,20 @@ Confirm a built post uses responsive images and that a hashed asset is cached:
 python3 - << 'PY'
 from pathlib import Path
 import re
-html = Path("dist/blog/introducing-blogfolio-v5.html").read_text()
+html = Path("dist/client/blog/introducing-blogfolio-v5.html").read_text()
 imgs = re.findall(r"<img\b[^>]*>", html)
 assert imgs, "no images"
 assert all('srcset="' in img and 'sizes="' in img for img in imgs), imgs[0]
 assert 'loading="eager"' in imgs[0] and 'fetchpriority="high"' in imgs[0]
 assert all('loading="lazy"' in img for img in imgs[1:])
 src = re.search(r'src="(/_astro/[^"]+)"', imgs[0]).group(1)
-assert Path("dist" + src).exists(), src
+assert Path("dist/client" + src).exists(), src
 print(src)
 PY
 curl -sI "http://127.0.0.1:8787$(python3 - << 'PY'
 from pathlib import Path
 import re
-html = Path("dist/blog/introducing-blogfolio-v5.html").read_text()
+html = Path("dist/client/blog/introducing-blogfolio-v5.html").read_text()
 print(re.search(r'src="(/_astro/[^"]+)"', html).group(1))
 PY
 )"
@@ -108,7 +108,7 @@ Stop the Wrangler process started for this run. Leave `dist/` and command logs i
 
 ## Helpers
 
-- `scripts/verify-urls.mjs` checks `dist/` against `fixtures/v4-urls.json`, `public/_redirects`, RSS links, `_headers`, and responsive image markup.
+- `scripts/verify-urls.mjs` checks `dist/client/` against `fixtures/v4-urls.json`, `public/_redirects`, RSS links, `_headers`, and responsive image markup.
 - `npm run verify` runs that script.
 - `scripts/visual-diff.mjs` screenshots the homepage at 1440 DPR 2 and at 320, 390, 640, and 768, then pixel-diffs the desktop shot against the shipped homepage baseline. Pass `--update` to rewrite that baseline from the current preview. Overlap checks read `data-speaking-row`, `data-speaking-title`, `data-writing-title`, `data-logicgate-mark`, and `data-logicgate-name`.
 - `npm run visual-diff` runs that script.

@@ -1,0 +1,62 @@
+---
+import {
+  NOW_KEY,
+  caloriesLine,
+  commitLine,
+  parseNowRecord,
+  sleepLine,
+  type LastCommit,
+} from "../lib/now";
+
+interface Props {
+  lastCommit: LastCommit | null;
+  links: readonly { label: string; href: string }[];
+}
+
+const { lastCommit, links } = Astro.props;
+const when = new Date();
+
+Astro.response.headers.set(
+  "Cache-Control",
+  "public, max-age=600, stale-while-revalidate=60",
+);
+
+let record = null;
+try {
+  const { env } = await import("cloudflare:workers");
+  record = parseNowRecord(await env.NOW.get(NOW_KEY, "json"));
+} catch {
+  record = null;
+}
+
+const calories = caloriesLine(record, when);
+const sleep = sleepLine(record, when);
+const commit = commitLine(lastCommit, when);
+---
+
+{calories && <p class="type-footer-mono m-0">{calories}</p>}
+{sleep && <p class="type-footer-mono m-0">{sleep}</p>}
+<div class="flex items-baseline justify-between gap-4 max-sm:flex-col max-sm:items-start">
+  {
+    commit && (
+      <p class="type-footer-mono m-0">
+        <a class="text-inherit no-underline hover:text-primary" href={commit.href}>
+          {commit.text}
+        </a>
+      </p>
+    )
+  }
+  <nav class="flex gap-4" aria-label="Social">
+    {
+      links.map((link) => (
+        <a
+          class="type-footer-link relative after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-primary"
+          href={link.href}
+          aria-label={link.label === "𝕏" ? "X" : link.label}
+        >
+          {link.label}
+        </a>
+      ))
+    }
+  </nav>
+</div>
