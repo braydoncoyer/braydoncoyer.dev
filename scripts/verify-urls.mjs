@@ -90,9 +90,11 @@ for (const post of fixture.posts) {
   if (fileExists(post.url)) {
     postsOk += 1;
     const html = readFileSync(htmlPathFor(post.url), "utf8");
+    // Titles are pinned with straight apostrophes. The site may typeset them.
+    const titles = [post.title, post.title.replaceAll("'", "’")];
     if (html.includes("http-equiv=\"refresh\"") || html.includes("Redirecting to:")) {
       fail(`post ${post.url} is a redirect page, not the article`);
-    } else if (!html.includes(post.title) && !html.includes(escapeHtml(post.title))) {
+    } else if (!titles.some((title) => html.includes(title) || html.includes(escapeHtml(title)))) {
       fail(`post ${post.url} HTML does not contain title ${JSON.stringify(post.title)}`);
     }
   } else {
