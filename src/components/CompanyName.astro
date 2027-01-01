@@ -7,9 +7,10 @@ import Projekt202Logo from "./Projekt202Logo.astro";
 
 interface Props {
   name: string;
+  instance?: string;
 }
 
-const { name } = Astro.props;
+const { name, instance = "cognizant" } = Astro.props;
 ---
 
 {
@@ -19,7 +20,7 @@ const { name } = Astro.props;
       <LogicGateName class="h-[0.62em] align-baseline" />
     </>
   ) : name === "Cognizant" ? (
-    <CognizantLogo class="align-[-0.274em]" />
+    <CognizantLogo class="align-[-0.274em]" idPrefix={instance} />
   ) : name === "projekt202" ? (
     <Projekt202Logo class="align-[-0.24em]" />
   ) : name === "Major 4 Apps" ? (

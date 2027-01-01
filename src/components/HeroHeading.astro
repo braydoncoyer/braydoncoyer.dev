@@ -19,7 +19,7 @@ const current = companies.find((company) => company.current)!;
         aria-describedby="companies-hint"
         data-company={current.name}
       >
-        <CompanyName name={current.name} />
+        <CompanyName name={current.name} instance="heading-cognizant" />
       </button>,
     </span>{" "}
     <br class="max-wide:hidden" />
@@ -52,7 +52,7 @@ const current = companies.find((company) => company.current)!;
             data-focus={focus}
           >
             <span class="flex shrink-0 grow basis-[162px] items-center max-wide:basis-auto">
-              <CompanyName name={name} />
+              <CompanyName name={name} instance={`option-${name}`} />
             </span>
             <span class="h-px w-3 shrink-0 bg-hairline" />
             <span
@@ -230,7 +230,16 @@ const current = companies.find((company) => company.current)!;
       slot.textContent = company.dataset[slot.dataset.slot!]!;
     }
     trigger.dataset.company = company.dataset.name;
-    trigger.replaceChildren(...company.firstElementChild!.cloneNode(true).childNodes);
+    const logo = company.firstElementChild!.cloneNode(true) as HTMLElement;
+    for (const node of logo.querySelectorAll("[id]")) {
+      const previous = node.id;
+      const next = previous.replace(/^option-/, "heading-");
+      node.id = next;
+      for (const painted of logo.querySelectorAll(`[fill="url(#${previous})"]`)) {
+        painted.setAttribute("fill", `url(#${next})`);
+      }
+    }
+    trigger.replaceChildren(...logo.childNodes);
   }
 
   trigger.addEventListener("click", (event) => {

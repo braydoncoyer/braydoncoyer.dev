@@ -1,9 +1,16 @@
 ---
 interface Props {
   class?: string;
+  idPrefix?: string;
 }
 
-const { class: className } = Astro.props;
+const { class: className, idPrefix = "cognizant" } = Astro.props;
+const gradient = {
+  a: `${idPrefix}-a`,
+  b: `${idPrefix}-b`,
+  c: `${idPrefix}-c`,
+  d: `${idPrefix}-d`,
+};
 
 // Balanced by eye against LogicGate, not by the official proportions: the
 // symbol is solid, so it is drawn smaller, and the letters match Inter's height.
@@ -17,28 +24,28 @@ const { class: className } = Astro.props;
   aria-label="Cognizant"
 >
   <defs>
-    <linearGradient id="cognizant-a" gradientUnits="userSpaceOnUse" x1="0" x2="162" y1="0" y2="0">
+    <linearGradient id={gradient.a} gradientUnits="userSpaceOnUse" x1="0" x2="162" y1="0" y2="0">
       <stop stop-color="#090186"></stop>
       <stop offset="1" stop-color="#2F96A9"></stop>
     </linearGradient>
-    <linearGradient id="cognizant-b" gradientUnits="userSpaceOnUse" x1="80" x2="271" y1="0" y2="0">
+    <linearGradient id={gradient.b} gradientUnits="userSpaceOnUse" x1="80" x2="271" y1="0" y2="0">
       <stop stop-color="#3B62CA"></stop>
       <stop offset="1" stop-color="#92DEE3"></stop>
     </linearGradient>
-    <linearGradient id="cognizant-c" gradientUnits="userSpaceOnUse" x1="0" x2="162" y1="0" y2="0">
+    <linearGradient id={gradient.c} gradientUnits="userSpaceOnUse" x1="0" x2="162" y1="0" y2="0">
       <stop stop-color="#3D54CE"></stop>
       <stop offset="1" stop-color="#35CACF"></stop>
     </linearGradient>
-    <linearGradient id="cognizant-d" gradientUnits="userSpaceOnUse" x1="80" x2="271" y1="0" y2="0">
+    <linearGradient id={gradient.d} gradientUnits="userSpaceOnUse" x1="80" x2="271" y1="0" y2="0">
       <stop stop-color="#13457D"></stop>
       <stop offset="1" stop-color="#279598"></stop>
     </linearGradient>
   </defs>
   <g transform="translate(72 33.5) scale(0.65)">
-    <path fill="url(#cognizant-a)" d="M0 114.5 80 0l82 49.5-46 65z"></path>
-    <path fill="url(#cognizant-b)" d="M80 0h113.5L271 114.5z"></path>
-    <path fill="url(#cognizant-c)" d="M0 114.5h116l46 65L80 229z"></path>
-    <path fill="url(#cognizant-d)" d="M80 229h113.5L271 114.5z"></path>
+    <path fill={`url(#${gradient.a})`} d="M0 114.5 80 0l82 49.5-46 65z"></path>
+    <path fill={`url(#${gradient.b})`} d="M80 0h113.5L271 114.5z"></path>
+    <path fill={`url(#${gradient.c})`} d="M0 114.5h116l46 65L80 229z"></path>
+    <path fill={`url(#${gradient.d})`} d="M80 229h113.5L271 114.5z"></path>
   </g>
   <path
     class="fill-cognizant"
