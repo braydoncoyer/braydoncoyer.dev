@@ -1,6 +1,5 @@
 # Source of truth for host redirects. Astro copies this file to dist/_redirects.
-/blog / 301
-/blog/ / 301
+/blog/ /blog 301
 /index.html / 301
 /newsletter / 301
 /newsletter/ / 301

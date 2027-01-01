@@ -1,0 +1,32 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+
+const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+);
+---
+
+<Base title="Blog" description="Every article, newest first.">
+  <h1 class="type-hero m-0">Blog</h1>
+  <ul class="m-0 mt-4 flex list-none flex-col gap-3 p-0">
+    {
+      posts.map((post) => (
+        <li class="flex items-baseline justify-between gap-4 max-sm:flex-col max-sm:gap-0">
+          <a
+            class="type-list-title no-underline hover:text-primary"
+            href={`/blog/${post.id}`}
+          >
+            {post.data.title}
+          </a>
+          <time
+            class="type-meta shrink-0"
+            datetime={post.data.publishedAt.toISOString()}
+          >
+            {post.data.publishedAt.toISOString().slice(0, 10)}
+          </time>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

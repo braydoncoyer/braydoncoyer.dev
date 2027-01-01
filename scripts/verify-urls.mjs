@@ -61,9 +61,6 @@ function redirectsHas(rules, source, destination) {
     ) {
       return true;
     }
-    if (source === "/blog" && rule.source === "/blog" && rule.destination === "/") {
-      return destination === "/" || destination === rule.destination;
-    }
     return false;
   });
 }
@@ -84,6 +81,15 @@ if (fixture.rss) {
 
 if (existsSync(join(distDir, "404.html"))) pass("404.html");
 else fail("missing 404.html");
+
+for (const path of ["/blog", "/projects", "/speaking"]) {
+  if (fileExists(path) && existsSync(htmlPathFor(path))) pass(`page ${path}`);
+  else fail(`missing page ${path}`);
+}
+
+const llmsPath = join(distDir, "llms.txt");
+if (existsSync(llmsPath)) pass("llms.txt");
+else fail("missing llms.txt");
 
 let postsOk = 0;
 for (const post of fixture.posts) {
