@@ -1,11 +1,16 @@
 ---
+import "../styles/global.css";
+import interLatin from "../fonts/inter-latin-standard-normal.woff2?url";
+import Logo from "../components/Logo.astro";
+
 interface Props {
   title: string;
   description?: string;
   canonical?: string;
+  home?: boolean;
 }
 
-const { title, description, canonical } = Astro.props;
+const { title, description, canonical, home = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -16,6 +21,13 @@ const { title, description, canonical } = Astro.props;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {canonical && <link rel="canonical" href={canonical} />}
+    <link
+      rel="preload"
+      href={interLatin}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="icon" href="/favicon.ico" />
     <link
       rel="alternate"
@@ -25,11 +37,21 @@ const { title, description, canonical } = Astro.props;
     />
   </head>
   <body>
-    <header>
-      <p><a href="/">Braydon Coyer</a></p>
-    </header>
-    <main>
-      <slot />
-    </main>
+    {
+      home ? (
+        <main>
+          <slot />
+        </main>
+      ) : (
+        <div class="wrap page">
+          <a class="page-home-link" href="/" aria-label="Braydon Coyer">
+            <Logo />
+          </a>
+          <main>
+            <slot />
+          </main>
+        </div>
+      )
+    }
   </body>
 </html>

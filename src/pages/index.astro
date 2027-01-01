@@ -1,35 +1,140 @@
 ---
 import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import LogicGateMark from "../components/LogicGateMark.astro";
+import Logo from "../components/Logo.astro";
+import YoutubeMark from "../components/YoutubeMark.astro";
+import { footer, projectShot, projects, talks } from "../data/home";
 
-const posts = (await getCollection("posts", ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-);
+const posts = (await getCollection("posts", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 4);
 ---
 
 <Base
+  home
   title="Braydon Coyer"
-  description="I'm Braydon, a senior front-end engineer, blogger and international speaker. Welcome to my corner of the internet!"
+  description="I'm a tinkerer at heart. I like taking things apart, figuring out how they work, and putting them back together a little differently. Sometimes, a little better."
   canonical={Astro.site!.href.replace(/\/$/, "")}
 >
-  <h1>Blog</h1>
-  <ul>
-    {
-      posts.map((post) => (
-        <li>
-          <article>
-            <h2>
-              <a href={`/blog/${post.id}`}>{post.data.title}</a>
-            </h2>
-            <p>
-              <time datetime={post.data.publishedAt.toISOString()}>
-                {post.data.publishedAt.toISOString().slice(0, 10)}
-              </time>
-            </p>
-            <p>{post.data.summary}</p>
-          </article>
-        </li>
-      ))
-    }
-  </ul>
+  <div class="wrap home">
+    <a class="home-logo" href="/" aria-label="Braydon Coyer">
+      <Logo />
+    </a>
+
+    <h1 class="type-hero home-hero">
+      Hey I'm <span class="emph">Braydon</span>, a{" "}
+      <span class="emph">creative engineer</span> at{"    "}
+      <span class="logicgate"><LogicGateMark />{" "}LogicGate</span>,<br
+        class="hero-break"
+      />
+      where I'm helping shape the future of <span class="emph">GRC</span>.
+    </h1>
+
+    <p class="type-body home-intro">
+      I'm a tinkerer at heart. I like taking things apart, figuring out how they
+      work, and putting them back together a little differently. Sometimes, a
+      little better.
+    </p>
+
+    <section class="home-section">
+      <div class="section-head">
+        <h2 class="type-label">projects</h2>
+        <a class="type-action" href="/projects">more projects</a>
+      </div>
+      <div class="project-cards">
+        {
+          projects.map((project) => (
+            <div class="project-card">
+              <Image
+                class="project-card-bg"
+                src={project.bg}
+                alt=""
+                width={208}
+                height={156}
+                densities={[1, 2]}
+                sizes="(max-width: 639px) calc(100vw - 40px), 208px"
+                priority
+              />
+              <Image
+                class="project-card-shot"
+                src={projectShot}
+                alt=""
+                width={project.shotWidth}
+                height={project.shotHeight}
+                densities={[1, 2]}
+                sizes={`(max-width: 639px) calc((100vw - 40px) * ${project.shotWidth} / 208), ${project.shotWidth}px`}
+                priority
+                style={`--shot-left:${project.shotLeft};--shot-top:${project.shotTop};--shot-width:${project.shotWidth};--shot-height:${project.shotHeight}`}
+              />
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="home-section">
+      <div class="section-head">
+        <h2 class="type-label">writing</h2>
+        <a class="type-action" href="/blog">read more</a>
+      </div>
+      <ul class="home-list">
+        {
+          posts.map((post) => (
+            <li>
+              <a class="type-list-title" href={`/blog/${post.id}`}>
+                {post.data.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="home-section">
+      <div class="section-head">
+        <h2 class="type-label">speaking && videos</h2>
+        <a class="type-action" href="/speaking">see all</a>
+      </div>
+      <ul class="home-list">
+        {
+          talks.map((talk) => (
+            <li class="speaking-row">
+              <a class="speaking-title" href={talk.href}>
+                <span class="type-list-title">{talk.title}</span>
+                {talk.youtube && <YoutubeMark />}
+              </a>
+              <span class="type-meta">{talk.venue}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <footer class="home-footer">
+      <p class="type-footer">{footer.copyright}</p>
+      <div class="footer-meta">
+        <p class="type-footer-mono">{footer.lines[0]}</p>
+        <p class="type-footer-mono">{footer.lines[1]}</p>
+        <p class="type-footer-mono">{footer.lines[2]}</p>
+        <div class="footer-last">
+          <p class="type-footer-mono">{footer.lines[3]}</p>
+          <nav class="footer-links" aria-label="Social">
+            {
+              footer.links.map((link) => (
+                <a
+                  class="type-footer-link"
+                  href={link.href}
+                  aria-label={link.label === "𝕏" ? "X" : link.label}
+                >
+                  {link.label}
+                </a>
+              ))
+            }
+          </nav>
+        </div>
+      </div>
+    </footer>
+  </div>
 </Base>

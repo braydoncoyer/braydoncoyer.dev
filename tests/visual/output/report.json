@@ -1,0 +1,45 @@
+{
+  "url": "http://127.0.0.1:4321/",
+  "status": 200,
+  "baseline": {
+    "width": 2880,
+    "height": 3656
+  },
+  "screenshot": {
+    "width": 2880,
+    "height": 2546
+  },
+  "fullPageDiffPct": 8.0084,
+  "fullPageMismatched": 843224,
+  "sharedDiffPct": 0.71,
+  "regions": {
+    "headerThroughIntro": {
+      "y0": 0,
+      "y1": 700,
+      "mismatched": 2575,
+      "pct": 0.1277
+    },
+    "projects": {
+      "y0": 700,
+      "y1": 1220,
+      "mismatched": 18925,
+      "pct": 1.2637
+    },
+    "writing": {
+      "y0": 1220,
+      "y1": 1680,
+      "mismatched": 15617,
+      "pct": 1.1788
+    },
+    "speaking": {
+      "y0": 1680,
+      "y1": 2034,
+      "mismatched": 4477,
+      "pct": 0.4391
+    }
+  },
+  "mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+  }
+}
