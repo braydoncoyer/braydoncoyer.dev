@@ -1,6 +1,8 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { museumLoader } from "./content/loaders/museum";
+import { museumArtifactSchema } from "./lib/museum";
 
 function parsePublishedAt(value: string | Date): Date {
   if (value instanceof Date) return value;
@@ -28,4 +30,9 @@ const posts = defineCollection({
     }),
 });
 
-export const collections = { posts };
+const museum = defineCollection({
+  loader: museumLoader(),
+  schema: museumArtifactSchema,
+});
+
+export const collections = { posts, museum };
