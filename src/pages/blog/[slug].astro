@@ -25,10 +25,10 @@ const canonical =
 ---
 
 <Base title={post.data.title} description={post.data.summary} canonical={canonical}>
-  <article>
+  <article class="prose">
     <header>
       <h1>{post.data.title}</h1>
-      <p>
+      <p class="type-meta">
         <time datetime={post.data.publishedAt.toISOString()}>
           {post.data.publishedAt.toISOString().slice(0, 10)}
         </time>
