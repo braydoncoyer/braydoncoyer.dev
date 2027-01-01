@@ -55,14 +55,16 @@ Until that secret exists, `POST /api/health` returns 503.
 
 ### Health Auto Export
 
-Create two REST API automations, or one of each data type. Each automation can send only one data type. The endpoint merges a metrics payload with a workouts payload.
+Create two REST API automations. Each automation sends one data type. The endpoint merges a metrics payload with a workouts payload.
+
+`www.braydoncoyer.dev` still serves the Vercel v4 site, so `/api/health` on that host returns 404. Point Health Auto Export at the Worker URL below. After the custom domain moves to this Worker, change the URL to `https://www.braydoncoyer.dev/api/health`.
 
 Shared settings:
 
 | Setting | Value |
 | --- | --- |
 | Destination | REST API |
-| URL | `https://www.braydoncoyer.dev/api/health` |
+| URL | `https://braydoncoyer-blog.anthropic-radar.workers.dev/api/health` |
 | Header | `Authorization` = `Bearer <HEALTH_INGEST_TOKEN>` |
 | Format | JSON |
 | Export Version | Version 2 |
