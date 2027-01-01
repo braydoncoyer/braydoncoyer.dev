@@ -1,0 +1,14 @@
+---
+interface Props {
+  label: string;
+  action: string;
+  href: string;
+}
+
+const { label, action, href } = Astro.props;
+---
+
+<div class="mb-4 flex h-[length:var(--leading-label)] items-start justify-between gap-4">
+  <h2 class="type-label m-0">{label}</h2>
+  <a class="type-action hover:text-primary" href={href}>{action}</a>
+</div>

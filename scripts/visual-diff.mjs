@@ -50,8 +50,8 @@ async function inspectWidth(width) {
       return a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
     }
     const overlapsFound = [];
-    for (const row of document.querySelectorAll(".speaking-row")) {
-      const title = row.querySelector(".speaking-title");
+    for (const row of document.querySelectorAll("[data-speaking-row]")) {
+      const title = row.querySelector("[data-speaking-title]");
       const venue = row.querySelector(".type-meta");
       if (!title || !venue) continue;
       const titleRects = rectsFor(title);
@@ -64,7 +64,7 @@ async function inspectWidth(width) {
         });
       }
     }
-    const writing = [...document.querySelectorAll(".home-list a.type-list-title")];
+    const writing = [...document.querySelectorAll("[data-writing-title]")];
     for (let i = 0; i < writing.length; i++) {
       const current = rectsFor(writing[i]);
       for (let j = i + 1; j < writing.length; j++) {
@@ -78,8 +78,8 @@ async function inspectWidth(width) {
         }
       }
     }
-    const mark = document.querySelector(".logicgate-mark");
-    const logicgate = document.querySelector(".logicgate-name");
+    const mark = document.querySelector("[data-logicgate-mark]");
+    const logicgate = document.querySelector("[data-logicgate-name]");
     let markOverlap = false;
     if (mark && logicgate) {
       const markRect = mark.getBoundingClientRect();
