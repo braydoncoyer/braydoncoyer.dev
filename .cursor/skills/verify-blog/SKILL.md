@@ -1,11 +1,11 @@
 ---
 name: verify-blog
-description: Build the static Astro blog, check the pinned v4 URL contract against dist/, smoke-test Cloudflare static assets with wrangler dev, and compare the homepage to the shipped homepage baseline. Use when changing posts, routes, redirects, images, cache headers, or homepage layout.
+description: Build the static Astro blog, check the pinned v4 URL contract against dist/, smoke-test Cloudflare static assets with wrangler dev, compare the homepage to the shipped homepage baseline, and drive homepage writing-list previews. Use when changing posts, routes, redirects, images, cache headers, homepage layout, or writing-list previews.
 ---
 
 # Verify the blog
 
-This skill drives the built site. The user-facing surface is HTML pages, the RSS feed, Cloudflare `_redirects`, `/_astro/*` cache headers, `POST /api/health`, and the homepage footer island served from `wrangler dev --local`.
+This skill drives the built site. The user-facing surface is HTML pages, the RSS feed, Cloudflare `_redirects`, `/_astro/*` cache headers, `POST /api/health`, the homepage footer island, and homepage writing-list previews served from `wrangler dev --local`.
 
 ## Launch
 
@@ -57,6 +57,14 @@ npm run visual-diff -- http://127.0.0.1:4321/
 
 This writes `tests/visual/output/`. The baseline is `tests/visual/baseline/home-main-line-2x.png`, regenerated from the built homepage with `npm run visual-diff -- --update http://127.0.0.1:4321/`. The script exits non-zero when the shared-region diff is over 1.0%, when the homepage overflows at 320, 390, 640, or 768, when speaking or writing text boxes overlap, or when the LogicGate mark overlaps the word.
 
+Writing-list previews, after Wrangler is up:
+
+```bash
+npm run verify-writing-previews -- http://127.0.0.1:8787/
+```
+
+This writes `tests/visual/output/writing-previews/`. It checks hover, a mouse click that must leave the card at the cursor, row-to-row movement that must not hide or replay the scale-in, a fast pass that must not flash the card, keyboard focus that anchors to the row, reduced motion, touch expand, JS-disabled links, gzipped feature JS, and that the homepage requests 0 preview images before hover.
+
 Then fetch the local Cloudflare server:
 
 ```bash
@@ -100,7 +108,7 @@ The asset response must include `Cache-Control: public, max-age=31536000, immuta
 
 ## Evidence
 
-Keep command stdout. A passing run shows `astro check` with 0 errors, `astro build` completing, `verify-urls` with 0 failed, Wrangler status 200 for home, posts, and RSS, 301 for redirects, and 404 for a missing path. Post images must have `srcset` and `sizes`. The first post image must be `loading="eager"` and `fetchpriority="high"`. `/_astro/` image files must exist in `dist/`. A `/_astro/` response must send the immutable cache header. The visual diff report must show HTTP 200, a 1440 DPR 2 screenshot, shared diff at or under 1.0%, and `scrollWidth` equal to `clientWidth` at 320, 390, 640, and 768.
+Keep command stdout. A passing run shows `astro check` with 0 errors, `astro build` completing, `verify-urls` with 0 failed, Wrangler status 200 for home, posts, and RSS, 301 for redirects, and 404 for a missing path. Post images must have `srcset` and `sizes`. The first post image must be `loading="eager"` and `fetchpriority="high"`. `/_astro/` image files must exist in `dist/`. A `/_astro/` response must send the immutable cache header. The visual diff report must show HTTP 200, a 1440 DPR 2 screenshot, shared diff at or under 1.0%, and `scrollWidth` equal to `clientWidth` at 320, 390, 640, and 768. `verify-writing-previews` must exit 0, report gzipped feature JS at or under 2048 bytes, and report 0 preview image requests before hover.
 
 ## Cleanup
 
@@ -112,3 +120,5 @@ Stop the Wrangler process started for this run. Leave `dist/` and command logs i
 - `npm run verify` runs that script.
 - `scripts/visual-diff.mjs` screenshots the homepage at 1440 DPR 2 and at 320, 390, 640, and 768, then pixel-diffs the desktop shot against the shipped homepage baseline. Pass `--update` to rewrite that baseline from the current preview. Overlap checks read `data-speaking-row`, `data-speaking-title`, `data-writing-title`, `data-logicgate-mark`, and `data-logicgate-name`.
 - `npm run visual-diff` runs that script.
+- `scripts/verify-writing-previews.mjs` drives homepage writing previews against a running server.
+- `npm run verify-writing-previews` runs that script.

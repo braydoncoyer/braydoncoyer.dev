@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import HeroHeading from "../components/HeroHeading.astro";
 import Logo from "../components/Logo.astro";
@@ -7,15 +8,44 @@ import MuseumCollage from "../components/MuseumCollage.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SectionHead from "../components/SectionHead.astro";
 import SpeakingRow from "../components/SpeakingRow.astro";
+import WritingList from "../components/WritingList.astro";
 import FooterCommit from "../components/FooterCommit.astro";
 import FooterLive from "../components/FooterLive.astro";
 import { footer, projects, talks } from "../data/home";
 import { resolveLastCommit } from "../lib/last-commit";
 import { MUSEUM_ORIGIN } from "../lib/museum";
+import type { WritingPreview } from "../lib/writing-preview";
 
 const posts = (await getCollection("posts", ({ data }) => !data.draft))
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
   .slice(0, 4);
+
+const writing: WritingPreview[] = await Promise.all(
+  posts.map(async (post) => {
+    const href = `/blog/${post.id}`;
+    if (!post.data.image) {
+      return {
+        href,
+        title: post.data.title,
+        summary: post.data.summary,
+        image: null,
+      };
+    }
+    const [w480, w720] = await Promise.all([
+      getImage({ src: post.data.image, width: 480, format: "webp" }),
+      getImage({ src: post.data.image, width: 720, format: "webp" }),
+    ]);
+    return {
+      href,
+      title: post.data.title,
+      summary: post.data.summary,
+      image: {
+        src: w720.src,
+        srcset: `${w480.src} 480w, ${w720.src} 720w`,
+      },
+    };
+  }),
+);
 const museum = await getCollection("museum");
 const lastCommit = await resolveLastCommit();
 ---
@@ -61,21 +91,7 @@ const lastCommit = await resolveLastCommit();
 
       <section class="mt-16">
         <SectionHead label="writing" action="read more" href="/blog" />
-        <ul class="m-0 flex list-none flex-col gap-3 p-0">
-          {
-            posts.map((post) => (
-              <li>
-                <a
-                  class="type-list-title no-underline hover:text-primary"
-                  href={`/blog/${post.id}`}
-                  data-writing-title
-                >
-                  {post.data.title}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
+        <WritingList posts={writing} />
       </section>
 
       <section class="mt-16">
