@@ -2,7 +2,7 @@
 
 Astro blog for Braydon Coyer. Posts live in `src/content/blog`. Images live in `src/assets` and are optimized at build time.
 
-The homepage is prerendered. A server island fills the footer health lines and the last-commit age from Worker KV. `POST /api/health` accepts Health Auto Export JSON and writes one KV record.
+The homepage is prerendered. A server island fills the footer health lines, visit counts, and the last-commit age from Worker KV. `POST /api/health` accepts Health Auto Export JSON and writes one KV record. An hourly cron reads Cloudflare Web Analytics and writes visit totals to a second KV record.
 
 ## Commands
 
@@ -23,7 +23,7 @@ Local ingest needs a token. Copy `.dev.vars.example` to `.dev.vars` and set `HEA
 
 ## Cloudflare Workers Builds
 
-`wrangler.jsonc` names the Worker `braydoncoyer-blog`. The Astro Cloudflare adapter serves prerendered pages as static assets and runs the ingest route plus the footer island on the Worker.
+`wrangler.jsonc` names the Worker `braydoncoyer-blog`. The Astro Cloudflare adapter serves prerendered pages as static assets and runs the ingest route, the footer island, and the visits cron on the Worker.
 
 KV namespace `braydoncoyer-blog-now` is bound as `NOW`. Preview deploys share that binding.
 
@@ -85,3 +85,35 @@ Workouts automation:
 Health Auto Export does not export a sleep score. If `sleepScore` is missing, the footer shows hours only.
 
 Calories hide when the stored Chicago date is not today. Sleep hides when hours are missing. Both health lines hide when `updatedAt` is older than 36 hours.
+
+## Web Analytics
+
+Every page loads the Cloudflare Web Analytics beacon from `src/layouts/Base.astro`. The beacon token is public.
+
+The footer visitors line uses visit counts, not unique visitors. Web Analytics has no unique-visitor metric. The copy still says visitors to match the Paper mockup.
+
+The cron queries `rumPageloadEventsAdaptiveGroups` for the current calendar month in America/Chicago. During the first three Chicago days of a month it also refreshes the previous month. Totals live in KV key `visits` as a map of `YYYY-MM` to visits. The year total is the sum of this year's stored months, so it does not depend on GraphQL retention.
+
+Create an API token after merge:
+
+1. Open the Cloudflare dashboard.
+2. Go to Account API tokens.
+3. Select Create Token, then Custom token.
+4. Set Permissions to Account, Account Analytics, Read.
+5. Create the token and copy it.
+
+Then store it as a Worker secret. Do not put the token in Wrangler vars.
+
+```bash
+npx wrangler secret put CF_ANALYTICS_API_TOKEN --name braydoncoyer-blog
+```
+
+Until that secret exists, the cron logs and exits. The footer hides the visitors line when KV has no visits record.
+
+Local cron:
+
+```bash
+npm run build
+npx wrangler dev --local --test-scheduled
+curl "http://127.0.0.1:8787/cdn-cgi/local/scheduled?cron=0+*+*+*+*"
+```

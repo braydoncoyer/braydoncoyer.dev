@@ -156,7 +156,6 @@ export const talks = [
 
 export const footer = {
   copyright: "© Braydon Coyer, 2027",
-  visitors: "24,983 visitors this month / 100,872 this year",
   links: [
     { label: "𝕏", href: "https://twitter.com/BraydonCoyer" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/braydon-coyer/" },

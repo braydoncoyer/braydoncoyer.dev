@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "braydoncoyer-blog",
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  "main": "./src/worker.ts",
   "compatibility_date": "2026-12-30",
   "cache": {
     "enabled": true
@@ -11,6 +11,12 @@
     "traces": {
       "enabled": true
     }
+  },
+  "vars": {
+    "CF_ACCOUNT_ID": "8010309a5b1cad8859cfa238842c1a4c"
+  },
+  "triggers": {
+    "crons": ["0 * * * *"]
   },
   "kv_namespaces": [
     {

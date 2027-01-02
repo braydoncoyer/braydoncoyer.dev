@@ -1,1 +1,2 @@
 HEALTH_INGEST_TOKEN=replace-with-a-long-random-token
+CF_ANALYTICS_API_TOKEN=replace-with-account-analytics-read-token

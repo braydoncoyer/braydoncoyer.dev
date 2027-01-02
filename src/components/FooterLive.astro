@@ -7,6 +7,7 @@ import {
   sleepLine,
   type LastCommit,
 } from "../lib/now";
+import { VISITS_KEY, parseVisitsRecord, visitsLine } from "../lib/visits";
 
 interface Props {
   lastCommit: LastCommit | null;
@@ -22,18 +23,23 @@ Astro.response.headers.set(
 );
 
 let record = null;
+let visits = null;
 try {
   const { env } = await import("cloudflare:workers");
   record = parseNowRecord(await env.NOW.get(NOW_KEY, "json"));
+  visits = parseVisitsRecord(await env.NOW.get(VISITS_KEY, "json"));
 } catch {
   record = null;
+  visits = null;
 }
 
+const visitors = visitsLine(visits, when);
 const calories = caloriesLine(record, when);
 const sleep = sleepLine(record, when);
 const commit = commitLine(lastCommit, when);
 ---
 
+{visitors && <p class="type-footer-mono m-0">{visitors}</p>}
 {calories && <p class="type-footer-mono m-0">{calories}</p>}
 {sleep && <p class="type-footer-mono m-0">{sleep}</p>}
 <div class="flex items-baseline justify-between gap-4 max-sm:flex-col max-sm:items-start">
