@@ -196,7 +196,7 @@ function hideCard() {
   raf = 0;
   lastT = 0;
   paint();
-  setTimeout(() => {
+  window.setTimeout(() => {
     if (!shown) card.hidden = true;
   }, EXIT_MS);
 }
@@ -226,7 +226,7 @@ function scheduleShow(row: HTMLElement) {
   if (showTimer && active === row) return;
   active = row;
   clearTimeout(showTimer);
-  showTimer = setTimeout(() => {
+  showTimer = window.setTimeout(() => {
     showTimer = 0;
     if (inside && active === row) showCard(row, "follow");
   }, SHOW_MS);
@@ -237,7 +237,7 @@ function scheduleHide(force = false) {
   showTimer = 0;
   if (!shown && mode !== "follow") return;
   clearTimeout(hideTimer);
-  hideTimer = setTimeout(() => {
+  hideTimer = window.setTimeout(() => {
     hideTimer = 0;
     if (!inside || force) hideCard();
   }, HIDE_MS);

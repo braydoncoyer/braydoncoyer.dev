@@ -8,6 +8,7 @@ const root = resolve(new URL("..", import.meta.url).pathname);
 const url = process.argv.find((arg) => arg.startsWith("http")) || "http://127.0.0.1:8787/";
 const origin = new URL(url).origin;
 const fixtureUrl = `${origin}/speaking-preview-fixture`;
+const wantFixtures = process.env.PREVIEW_FIXTURES === "1";
 const outDir = resolve(root, "tests/visual/output/speaking-previews");
 const chrome = process.env.CHROME_PATH || "/usr/local/bin/google-chrome";
 const failures = [];
@@ -72,13 +73,19 @@ else {
   else pass(`preview JS is ${gzip} gzipped bytes`);
 }
 
-const fixtureHtml = await fetch(fixtureUrl).then((res) => res.text());
-if (!fixtureHtml.includes("FullStack") || !fixtureHtml.includes("Live Link Previews")) {
-  fail("fixture page missing Twitter Space or no-recording rows");
-} else pass("fixture page has Twitter Space and no-recording rows");
-if (fixtureHtml.includes('href="/speaking-preview-fixture"')) {
-  fail("fixture page is linked from itself unexpectedly");
-}
+const fixtureResponse = await fetch(fixtureUrl);
+const fixtureHtml = await fixtureResponse.text();
+if (wantFixtures) {
+  if (fixtureResponse.status !== 200) fail(`fixture status ${fixtureResponse.status}, expected 200`);
+  if (!fixtureHtml.includes("FullStack") || !fixtureHtml.includes("Live Link Previews")) {
+    fail("fixture page missing Twitter Space or no-recording rows");
+  } else pass("fixture page has Twitter Space and no-recording rows");
+  if (fixtureHtml.includes('href="/speaking-preview-fixture"')) {
+    fail("fixture page is linked from itself unexpectedly");
+  }
+} else if (fixtureResponse.status !== 404) {
+  fail(`public fixture status ${fixtureResponse.status}, expected 404`);
+} else pass("public build returns 404 for /speaking-preview-fixture");
 
 const browser = await chromium.launch({ executablePath: chrome, headless: true });
 
@@ -284,7 +291,7 @@ async function desktopPage(target, extra = {}) {
   await context.close();
 }
 
-{
+if (wantFixtures) {
   const { context, page } = await desktopPage(fixtureUrl);
   const space = page.locator("[data-preview-row]").nth(0);
   const spaceBox = await space.boundingBox();
@@ -364,7 +371,7 @@ async function touchFlow(width, name) {
 await touchFlow(834, "tablet");
 await touchFlow(390, "mobile");
 
-{
+if (wantFixtures) {
   const context = await browser.newContext({
     viewport: { width: 390, height: 1100 },
     deviceScaleFactor: 2,
@@ -405,10 +412,12 @@ await touchFlow(390, "mobile");
     row.click(),
   ]);
   pass("JS disabled speaking rows are plain links");
-  await page.goto(fixtureUrl, { waitUntil: "domcontentloaded" });
-  const none = page.locator("[data-speaking-row]").nth(1);
-  if (await none.locator("a").count()) fail("JS disabled no-recording row is a link");
-  else pass("JS disabled no-recording row stays text");
+  if (wantFixtures) {
+    await page.goto(fixtureUrl, { waitUntil: "domcontentloaded" });
+    const none = page.locator("[data-speaking-row]").nth(1);
+    if (await none.locator("a").count()) fail("JS disabled no-recording row is a link");
+    else pass("JS disabled no-recording row stays text");
+  }
   await context.close();
 }
 

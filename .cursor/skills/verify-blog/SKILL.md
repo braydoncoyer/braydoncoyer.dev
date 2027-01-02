@@ -65,13 +65,20 @@ npm run verify-writing-previews -- http://127.0.0.1:8787/
 
 This writes `tests/visual/output/writing-previews/`. It checks hover, a mouse click that must leave the card at the cursor, row-to-row movement that must not hide or replay the scale-in, a fast pass that must not flash the card, keyboard focus that anchors to the row, reduced motion, touch expand, JS-disabled links, gzipped feature JS, and that the homepage requests 0 preview images before hover.
 
-Speaking-list previews, after Wrangler is up:
+Speaking-list previews, after a production build and Wrangler:
 
 ```bash
 npm run verify-speaking-previews -- http://127.0.0.1:8787/
 ```
 
-This writes `tests/visual/output/speaking-previews/`. It checks the four homepage talks, host pills, GitNation and YouTube cards, writing-to-speaking card reuse, keyboard focus, reduced motion, touch expand at 834 and 390, JS-disabled links, gzipped feature JS, 0 preview images before hover, and the Twitter Space and no-recording rows on `/speaking-preview-fixture`.
+This writes `tests/visual/output/speaking-previews/`. It checks the four homepage talks, host pills, GitNation and YouTube cards, writing-to-speaking card reuse, keyboard focus, reduced motion, touch expand at 834 and 390, JS-disabled links, gzipped feature JS, 0 preview images before hover, and that `/speaking-preview-fixture` returns 404.
+
+Twitter Space and no-recording rows are not on the homepage. Rebuild with the fixture flag, restart Wrangler, then run the same script with the flag:
+
+```bash
+PREVIEW_FIXTURES=1 npm run build
+PREVIEW_FIXTURES=1 npm run verify-speaking-previews -- http://127.0.0.1:8787/
+```
 
 Then fetch the local Cloudflare server:
 
@@ -116,7 +123,7 @@ The asset response must include `Cache-Control: public, max-age=31536000, immuta
 
 ## Evidence
 
-Keep command stdout. A passing run shows `astro check` with 0 errors, `astro build` completing, `verify-urls` with 0 failed, Wrangler status 200 for home, posts, and RSS, 301 for redirects, and 404 for a missing path. Post images must have `srcset` and `sizes`. The first post image must be `loading="eager"` and `fetchpriority="high"`. `/_astro/` image files must exist in `dist/`. A `/_astro/` response must send the immutable cache header. The visual diff report must show HTTP 200, a 1440 DPR 2 screenshot, shared diff at or under 1.0%, and `scrollWidth` equal to `clientWidth` at 320, 390, 640, and 768. `verify-writing-previews` must exit 0, report gzipped feature JS at or under 2048 bytes, and report 0 preview image requests before hover. `verify-speaking-previews` must exit 0, keep one shared preview script, and show the host pill on YouTube and GitNation cards.
+Keep command stdout. A passing run shows `astro check` with 0 errors, `astro build` completing, `verify-urls` with 0 failed, Wrangler status 200 for home, posts, and RSS, 301 for redirects, and 404 for a missing path. Post images must have `srcset` and `sizes`. The first post image must be `loading="eager"` and `fetchpriority="high"`. `/_astro/` image files must exist in `dist/`. A `/_astro/` response must send the immutable cache header. The visual diff report must show HTTP 200, a 1440 DPR 2 screenshot, shared diff at or under 1.0%, and `scrollWidth` equal to `clientWidth` at 320, 390, 640, and 768. `verify-writing-previews` must exit 0, report gzipped feature JS at or under 2048 bytes, and report 0 preview image requests before hover. `verify-speaking-previews` must exit 0, keep one shared preview script, and show the host pill on YouTube and GitNation cards. A production build must return 404 for `/speaking-preview-fixture`. A `PREVIEW_FIXTURES=1` build must cover the Twitter Space and no-recording rows.
 
 ## Cleanup
 
@@ -130,5 +137,5 @@ Stop the Wrangler process started for this run. Leave `dist/` and command logs i
 - `npm run visual-diff` runs that script.
 - `scripts/verify-writing-previews.mjs` drives homepage writing previews against a running server.
 - `npm run verify-writing-previews` runs that script.
-- `scripts/verify-speaking-previews.mjs` drives homepage speaking previews and the fixture page against a running server.
+- `scripts/verify-speaking-previews.mjs` drives homepage speaking previews against a running server. Set `PREVIEW_FIXTURES=1` to require the fixture route and cover Twitter Space and no-recording rows.
 - `npm run verify-speaking-previews` runs that script.

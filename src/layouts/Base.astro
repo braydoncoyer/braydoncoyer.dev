@@ -8,10 +8,9 @@ interface Props {
   description?: string;
   canonical?: string;
   home?: boolean;
-  robots?: string;
 }
 
-const { title, description, canonical, home = false, robots } = Astro.props;
+const { title, description, canonical, home = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -22,7 +21,6 @@ const { title, description, canonical, home = false, robots } = Astro.props;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {canonical && <link rel="canonical" href={canonical} />}
-    {robots && <meta name="robots" content={robots} />}
     <link
       rel="preload"
       href={interLatin}
