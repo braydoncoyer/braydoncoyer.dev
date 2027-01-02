@@ -13,6 +13,7 @@
     "check": "wrangler types && astro check",
     "verify": "node scripts/verify-urls.mjs",
     "verify-visits": "node --experimental-strip-types scripts/verify-visits.mjs",
+    "verify-last-commit": "node --experimental-strip-types scripts/verify-last-commit.mjs",
     "visual-diff": "node scripts/visual-diff.mjs",
     "museum:snapshot": "node --experimental-strip-types scripts/museum-snapshot.ts",
     "museum:parity": "node scripts/museum-parity.mjs"

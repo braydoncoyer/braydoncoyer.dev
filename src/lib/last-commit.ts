@@ -11,7 +11,7 @@ type DiffStats = {
 };
 
 export async function resolveLastCommit(): Promise<LastCommit | null> {
-  const fromGit = readGitHead();
+  const fromGit = await readGitHead();
   if (fromGit) return fromGit;
 
   const sha = process.env.WORKERS_CI_COMMIT_SHA?.trim();
@@ -19,14 +19,29 @@ export async function resolveLastCommit(): Promise<LastCommit | null> {
   return commitFromGithub(sha);
 }
 
-function readGitHead(): LastCommit | null {
+async function readGitHead(): Promise<LastCommit | null> {
   try {
     const sha = git(["rev-parse", "HEAD"]);
     const committedAt = git(["log", "-1", "--format=%cI"]);
     if (!sha) return null;
-    return commitFromSha(sha, committedAt || null, readGitStats(sha));
+    return commitFromSha(sha, committedAt || null, await readDiffStats(sha));
   } catch {
     return null;
+  }
+}
+
+async function readDiffStats(sha: string): Promise<DiffStats | null> {
+  if (gitParentPresent()) return readGitStats(sha);
+  const body = await githubCommit(sha);
+  return parseGithubStats(body?.stats);
+}
+
+function gitParentPresent(): boolean {
+  try {
+    git(["rev-parse", "--verify", "HEAD^"]);
+    return true;
+  } catch {
+    return false;
   }
 }
 
