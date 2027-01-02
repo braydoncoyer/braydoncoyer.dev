@@ -90,7 +90,7 @@ Calories hide when the stored Chicago date is not today. Sleep hides when hours 
 
 Every page loads the Cloudflare Web Analytics beacon from `src/layouts/Base.astro`. The beacon token is public.
 
-The footer visitors line uses visit counts, not unique visitors. Web Analytics has no unique-visitor metric. The copy still says visitors to match the Paper mockup.
+The footer visitors line uses visit counts, not unique visitors. Web Analytics has no unique-visitor metric. The copy still says visitors to match the Paper mockup. An empty RUM group list is stored as 0. The footer hides the line until the current month has visits.
 
 The cron queries `rumPageloadEventsAdaptiveGroups` for the current calendar month in America/Chicago. During the first three Chicago days of a month it also refreshes the previous month. Totals live in KV key `visits` as a map of `YYYY-MM` to visits. The year total is the sum of this year's stored months, so it does not depend on GraphQL retention.
 

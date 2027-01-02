@@ -102,7 +102,7 @@ export function visitsLine(
   if (!record) return null;
   const month = chicagoMonth(when);
   const monthVisits = record.months[month];
-  if (monthVisits == null) return null;
+  if (monthVisits == null || monthVisits <= 0) return null;
   const year = month.slice(0, 4);
   const monthText = Math.round(monthVisits).toLocaleString("en-US");
   const yearText = Math.round(yearVisits(record, year)).toLocaleString("en-US");
@@ -126,7 +126,26 @@ export function visitsQuery(): string {
 }`;
 }
 
-export function parseVisitsResponse(value: unknown): number {
+export type GraphQLErrorInfo = {
+  message: string;
+  path: unknown;
+  code: string | null;
+};
+
+export type VisitsQueryResult =
+  | { kind: "ok"; visits: number; accountsEmpty: false }
+  | {
+      kind: "auth" | "graphql";
+      errors: GraphQLErrorInfo[];
+      accountsEmpty: boolean;
+    }
+  | { kind: "account"; accountsEmpty: true; errors: GraphQLErrorInfo[] };
+
+const AUTH_CODE = /auth|permission|unauthori[sz]ed|forbidden|10000|9109/i;
+const AUTH_MESSAGE =
+  /auth|permission|unauthori[sz]ed|forbidden|not authorized|access denied/i;
+
+export function readVisitsResponse(value: unknown): VisitsQueryResult {
   if (!value || typeof value !== "object") {
     throw new Error("GraphQL response is not an object");
   }
@@ -138,27 +157,31 @@ export function parseVisitsResponse(value: unknown): number {
           rumPageloadEventsAdaptiveGroups?: Array<{
             sum?: { visits?: unknown };
           }>;
-        }>;
-      };
-    };
+        }> | null;
+      } | null;
+    } | null;
   };
-  if (Array.isArray(body.errors) && body.errors.length > 0) {
-    const message = body.errors
-      .map((error) =>
-        error && typeof error === "object" && "message" in error
-          ? String((error as { message: unknown }).message)
-          : "GraphQL error",
-      )
-      .join("; ");
-    throw new Error(message);
+  const errors = readGraphQLErrors(body.errors);
+  const accounts = body.data?.viewer?.accounts;
+  const accountsEmpty = !Array.isArray(accounts) || accounts.length === 0;
+
+  if (errors.length > 0) {
+    return {
+      kind: errors.some(isAuthError) ? "auth" : "graphql",
+      errors,
+      accountsEmpty,
+    };
   }
-  const groups =
-    body.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups;
+  if (accountsEmpty) {
+    return { kind: "account", accountsEmpty: true, errors };
+  }
+
+  const groups = accounts[0]?.rumPageloadEventsAdaptiveGroups;
   if (!Array.isArray(groups)) {
     throw new Error("GraphQL response missing rumPageloadEventsAdaptiveGroups");
   }
   if (groups.length === 0) {
-    throw new Error("GraphQL returned no rumPageloadEventsAdaptiveGroups");
+    return { kind: "ok", visits: 0, accountsEmpty: false };
   }
   let visits = 0;
   for (const group of groups) {
@@ -168,7 +191,45 @@ export function parseVisitsResponse(value: unknown): number {
     }
     visits += value;
   }
-  return visits;
+  return { kind: "ok", visits, accountsEmpty: false };
+}
+
+export function parseVisitsResponse(value: unknown): number {
+  const result = readVisitsResponse(value);
+  if (result.kind !== "ok") {
+    const message =
+      result.errors.map((error) => error.message).join("; ") ||
+      "GraphQL returned no account";
+    throw new Error(message);
+  }
+  return result.visits;
+}
+
+function readGraphQLErrors(value: unknown): GraphQLErrorInfo[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((error) => {
+    if (!error || typeof error !== "object") {
+      return { message: "GraphQL error", path: null, code: null };
+    }
+    const row = error as {
+      message?: unknown;
+      path?: unknown;
+      extensions?: { code?: unknown };
+    };
+    const code = row.extensions?.code;
+    return {
+      message: typeof row.message === "string" ? row.message : "GraphQL error",
+      path: row.path ?? null,
+      code: code == null ? null : String(code),
+    };
+  });
+}
+
+function isAuthError(error: GraphQLErrorInfo): boolean {
+  return (
+    (error.code != null && AUTH_CODE.test(error.code)) ||
+    AUTH_MESSAGE.test(error.message)
+  );
 }
 
 function splitMonth(month: string): [number, number] {
