@@ -17,6 +17,7 @@
     "visual-diff": "node scripts/visual-diff.mjs",
     "verify-writing-previews": "node scripts/verify-writing-previews.mjs",
     "verify-speaking-previews": "node scripts/verify-speaking-previews.mjs",
+    "verify-speaking-page": "node scripts/verify-speaking-page.mjs",
     "museum:snapshot": "node --experimental-strip-types scripts/museum-snapshot.ts",
     "museum:parity": "node scripts/museum-parity.mjs"
   },

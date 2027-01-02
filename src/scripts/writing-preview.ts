@@ -302,7 +302,11 @@ for (const list of lists) {
       showCard(row, "anchor");
     });
     row.addEventListener("click", (event) => {
-      if (hoverMode() || !previewOf(row)) return;
+      if (hoverMode()) return;
+      if (!previewOf(row)) {
+        collapse();
+        return;
+      }
       if (expanded === row) return;
       event.preventDefault();
       expand(row);

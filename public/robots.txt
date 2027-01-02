@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://www.braydoncoyer.dev/sitemap.xml

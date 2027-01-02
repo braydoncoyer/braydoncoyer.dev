@@ -7,10 +7,10 @@ const root = resolve(new URL("..", import.meta.url).pathname);
 const outDir = resolve(root, "src/assets/talks");
 mkdirSync(outDir, { recursive: true });
 
-const sources = `${readFileSync(resolve(root, "src/data/home.ts"), "utf8")}`;
-const youtubeIds = [...sources.matchAll(/host: "youtube", image: "([^"]+)"/g)].map(
-  (match) => match[1],
-);
+const sources = `${readFileSync(resolve(root, "src/data/talks.ts"), "utf8")}`;
+const youtubeIds = [
+  ...new Set([...sources.matchAll(/host: "youtube", image: "([^"]+)"/g)].map((match) => match[1])),
+];
 const gitnation = [
   ...sources.matchAll(
     /href: "(https:\/\/gitnation\.com\/contents\/[^"]+)"[\s\S]*?host: "gitnation",\s*image: "([^"]+)"/g,

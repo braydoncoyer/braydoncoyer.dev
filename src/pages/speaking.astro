@@ -1,8 +1,37 @@
 ---
 import Base from "../layouts/Base.astro";
+import PreviewCard from "../components/PreviewCard.astro";
+import SpeakingList from "../components/SpeakingList.astro";
+import { talksAndPresentations, videosAndPodcasts } from "../data/talks";
+import { resolveTalkPreview } from "../lib/talk-preview";
+
+const presentations = await Promise.all(talksAndPresentations.map(resolveTalkPreview));
+const videos = await Promise.all(videosAndPodcasts.map(resolveTalkPreview));
+const canonical = new URL("/speaking", Astro.site).href.replace(/\/$/, "");
+const description =
+  "My conference talks, meetup sessions, podcasts and video appearances, plus speaker bios and headshots for event organizers.";
 ---
 
-<Base title="Speaking" description="Talks and videos will be listed here.">
+<Base
+  title="Speaking"
+  description={description}
+  canonical={canonical}
+  image="/braydon_coyer_blogfolio_og.jpg"
+>
   <h1 class="type-hero m-0">Speaking</h1>
-  <p class="type-body mt-4 mb-0">Talks and videos will be listed here.</p>
+  <div class="mt-8" data-preview-list>
+    <section>
+      <h2 class="type-label m-0">talks && presentations</h2>
+      <div class="mt-4">
+        <SpeakingList talks={presentations} idPrefix="speaking-talk" />
+      </div>
+    </section>
+    <section class="mt-16">
+      <h2 class="type-label m-0">videos && podcasts</h2>
+      <div class="mt-4">
+        <SpeakingList talks={videos} idPrefix="speaking-video" />
+      </div>
+    </section>
+    <PreviewCard />
+  </div>
 </Base>

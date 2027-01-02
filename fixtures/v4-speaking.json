@@ -1,0 +1,95 @@
+[
+  {
+    "section": "Talks && Presentations",
+    "title": "Behind the Scenes of Tailwind CSS",
+    "venue": "Stir Trek 2025, React Miami 2026",
+    "href": "https://www.youtube.com/watch?v=mPcRf-wHOFQ",
+    "appearances": [
+      {
+        "venue": "React Miami 2026",
+        "href": "https://www.youtube.com/watch?v=mPcRf-wHOFQ"
+      },
+      {
+        "venue": "Stir Trek 2025",
+        "href": "https://youtu.be/qx_t3uae1o4?si=uvU6dITj1UjbBELf"
+      }
+    ]
+  },
+  {
+    "section": "Talks && Presentations",
+    "title": "What's New in Tailwind CSS v4?",
+    "venue": "Commit Your Code '24",
+    "href": "https://www.youtube.com/live/Ils_dA_fHmY?si=Jk-2MDczcxbE95La&t=15711",
+    "appearances": []
+  },
+  {
+    "section": "Talks && Presentations",
+    "title": "The Power of a Second Brain in a Developer's Workflow",
+    "venue": "C3 Conf",
+    "href": "https://gitnation.com/contents/the-power-of-a-second-brain-in-a-developers-workflow",
+    "appearances": []
+  },
+  {
+    "section": "Talks && Presentations",
+    "title": "Choosing Blog Topics and Boosting Content with SEO",
+    "venue": "THAT Conference",
+    "href": "https://www.youtube.com/watch?v=VS01DHSnGV0&t",
+    "appearances": []
+  },
+  {
+    "section": "Talks && Presentations",
+    "title": "The Nest Big Thing in CSS: An Introduction to Native Class Nesting",
+    "venue": "Dallas Software Developer Meetup",
+    "href": "https://www.youtube.com/watch?v=4lNEn9bY-GE",
+    "appearances": []
+  },
+  {
+    "section": "Talks && Presentations",
+    "title": "Reactivity Without the Headache - An Introduction to Angular Signals",
+    "venue": "Lunch & Learn",
+    "href": null,
+    "appearances": []
+  },
+  {
+    "section": "Talks && Presentations",
+    "title": "Application Confidence - An Introduction to Testing React",
+    "venue": "Dallas Software Developer Meetup",
+    "href": null,
+    "appearances": []
+  },
+  {
+    "section": "Talks && Presentations",
+    "title": "Live Link Previews with Next.js",
+    "venue": "Dallas Software Developer Meetup",
+    "href": null,
+    "appearances": []
+  },
+  {
+    "section": "Talks && Presentations",
+    "title": "FullStack <development /> Chat",
+    "venue": "Twitter Space",
+    "href": "https://x.com/shashiwhocodes/status/1620965070183305216",
+    "appearances": []
+  },
+  {
+    "section": "Videos && Podcasts",
+    "title": "How AI Changed My Workflow as a Frontend Engineer",
+    "venue": "TuxCare Livestream",
+    "href": "https://www.youtube.com/watch?v=saFS_yVZ5o8",
+    "appearances": []
+  },
+  {
+    "section": "Videos && Podcasts",
+    "title": "Build a Devious Web Video Player in 4 Hours",
+    "venue": "Web Dev Challenge",
+    "href": "https://youtu.be/bF32laUxoK0?si=UW3OGEQ4dYVSzhBV",
+    "appearances": []
+  },
+  {
+    "section": "Videos && Podcasts",
+    "title": "Homeless to Software Developer! TailwindCSS Usage and Best Practices!",
+    "venue": "Commit Your Code: Ep9",
+    "href": "https://youtu.be/eQsedvVk9sE?si=11dVYMIoHl-R85o4",
+    "appearances": []
+  }
+]

@@ -7,10 +7,14 @@ interface Props {
   title: string;
   description?: string;
   canonical?: string;
+  image?: string;
   home?: boolean;
 }
 
-const { title, description, canonical, home = false } = Astro.props;
+const { title, description, canonical, image, home = false } = Astro.props;
+const ogImage = image
+  ? new URL(image, Astro.site).href
+  : undefined;
 ---
 
 <!doctype html>
@@ -21,6 +25,21 @@ const { title, description, canonical, home = false } = Astro.props;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {canonical && <link rel="canonical" href={canonical} />}
+    {
+      image && canonical && (
+        <>
+          <meta property="og:title" content={title} />
+          {description && <meta property="og:description" content={description} />}
+          <meta property="og:url" content={canonical} />
+          <meta property="og:type" content="website" />
+          {ogImage && <meta property="og:image" content={ogImage} />}
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          {description && <meta name="twitter:description" content={description} />}
+          {ogImage && <meta name="twitter:image" content={ogImage} />}
+        </>
+      )
+    }
     <link
       rel="preload"
       href={interLatin}

@@ -7,8 +7,7 @@ import { chromium } from "playwright";
 const root = resolve(new URL("..", import.meta.url).pathname);
 const url = process.argv.find((arg) => arg.startsWith("http")) || "http://127.0.0.1:8787/";
 const origin = new URL(url).origin;
-const fixtureUrl = `${origin}/speaking-preview-fixture`;
-const wantFixtures = process.env.PREVIEW_FIXTURES === "1";
+const speakingUrl = `${origin}/speaking`;
 const outDir = resolve(root, "tests/visual/output/speaking-previews");
 const chrome = process.env.CHROME_PATH || "/usr/local/bin/google-chrome";
 const failures = [];
@@ -73,19 +72,16 @@ else {
   else pass(`preview JS is ${gzip} gzipped bytes`);
 }
 
-const fixtureResponse = await fetch(fixtureUrl);
-const fixtureHtml = await fixtureResponse.text();
-if (wantFixtures) {
-  if (fixtureResponse.status !== 200) fail(`fixture status ${fixtureResponse.status}, expected 200`);
-  if (!fixtureHtml.includes("FullStack") || !fixtureHtml.includes("Live Link Previews")) {
-    fail("fixture page missing Twitter Space or no-recording rows");
-  } else pass("fixture page has Twitter Space and no-recording rows");
-  if (fixtureHtml.includes('href="/speaking-preview-fixture"')) {
-    fail("fixture page is linked from itself unexpectedly");
-  }
-} else if (fixtureResponse.status !== 404) {
-  fail(`public fixture status ${fixtureResponse.status}, expected 404`);
-} else pass("public build returns 404 for /speaking-preview-fixture");
+const speakingResponse = await fetch(speakingUrl);
+const speakingHtml = await speakingResponse.text();
+if (speakingResponse.status !== 200) fail(`/speaking status ${speakingResponse.status}, expected 200`);
+else pass("/speaking returns 200");
+if (!speakingHtml.includes("FullStack") || !speakingHtml.includes("Live Link Previews")) {
+  fail("/speaking missing Twitter Space or no-recording rows");
+} else pass("/speaking has Twitter Space and no-recording rows");
+if (speakingHtml.includes("F40208") || speakingHtml.includes("#F40208")) {
+  fail("/speaking still has a red YouTube row icon");
+} else pass("/speaking speaking rows have no YouTube icon");
 
 const browser = await chromium.launch({ executablePath: chrome, headless: true });
 
@@ -291,13 +287,58 @@ async function desktopPage(target, extra = {}) {
   await context.close();
 }
 
-if (wantFixtures) {
-  const { context, page } = await desktopPage(fixtureUrl);
-  const space = page.locator("[data-preview-row]").nth(0);
+{
+  const { context, page, images } = await desktopPage(speakingUrl);
+  const speakingPreviewUrls = [
+    ...speakingHtml.matchAll(/data-preview-src="([^"]+)"/g),
+    ...speakingHtml.matchAll(/data-preview-srcset="([^"]+)"/g),
+  ].flatMap((match) => match[1].split(",").map((part) => part.trim().split(" ")[0]));
+  const previewHits = images.filter((src) =>
+    speakingPreviewUrls.some((preview) => src.includes(preview)),
+  );
+  if (previewHits.length) fail(`/speaking loaded preview images before hover: ${previewHits.join(", ")}`);
+  else pass("/speaking loaded 0 preview images before hover");
+
+  const youtube = page.locator("[data-preview-row]").filter({ hasText: "What's New in Tailwind CSS v4?" });
+  await youtube.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(180);
+  const youtubeBox = await youtube.boundingBox();
+  await page.mouse.move(youtubeBox.x + 40, youtubeBox.y + youtubeBox.height / 2);
+  await page.waitForTimeout(250);
+  const card = page.locator("[data-writing-card]");
+  if ((await card.getAttribute("data-open")) !== "true") fail("speaking YouTube hover did not show a card");
+  const youtubeLabel = await card.locator("[data-preview-pill-label]").textContent();
+  if (youtubeLabel !== "Watch on YouTube") fail(`speaking YouTube pill is ${youtubeLabel}`);
+  else pass("speaking YouTube hover shows Watch on YouTube");
+  await page.screenshot({ path: resolve(outDir, "speaking-youtube-desktop.png") });
+
+  const gitnation = page.locator("[data-preview-row]").filter({ hasText: "Second Brain" });
+  await gitnation.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(180);
+  const gitnationBox = await gitnation.boundingBox();
+  await page.mouse.move(gitnationBox.x + 40, gitnationBox.y + gitnationBox.height / 2);
+  await page.waitForTimeout(250);
+  const gitnationLabel = await card.locator("[data-preview-pill-label]").textContent();
+  if (gitnationLabel !== "Watch on GitNation") fail(`speaking GitNation pill is ${gitnationLabel}`);
+  else pass("speaking GitNation hover shows Watch on GitNation");
+  await page.screenshot({ path: resolve(outDir, "speaking-gitnation-desktop.png") });
+
+  const stir = page.locator("[data-speaking-venue]").filter({ hasText: "Stir Trek 2025" });
+  await stir.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(180);
+  const stirBox = await stir.boundingBox();
+  await page.mouse.move(stirBox.x + 20, stirBox.y + stirBox.height / 2);
+  await page.waitForTimeout(250);
+  if ((await card.getAttribute("data-open")) !== "true") fail("Stir Trek venue hover did not show a card");
+  else pass("Stir Trek venue hover shows a YouTube card");
+  await page.screenshot({ path: resolve(outDir, "speaking-stir-trek-desktop.png") });
+
+  const space = page.locator("[data-preview-row]").filter({ hasText: "FullStack" });
+  await space.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(180);
   const spaceBox = await space.boundingBox();
   await page.mouse.move(spaceBox.x + 40, spaceBox.y + spaceBox.height / 2);
   await page.waitForTimeout(250);
-  const card = page.locator("[data-writing-card]");
   if ((await card.getAttribute("data-open")) !== "true") fail("twitter space hover did not show a card");
   const face = await card.getAttribute("data-preview-face");
   const label = await card.locator("[data-preview-pill-label]").textContent();
@@ -306,11 +347,11 @@ if (wantFixtures) {
   if (label !== "Listen on X") fail(`twitter space pill is ${label}`);
   if (!title?.includes("FullStack")) fail(`twitter space title is ${title}`);
   else pass("twitter space shows the typographic card and Listen on X");
-  await page.screenshot({ path: resolve(outDir, "fixture-twitter-desktop.png") });
+  await page.screenshot({ path: resolve(outDir, "speaking-twitter-desktop.png") });
   const cardBox = await card.boundingBox();
   if (cardBox) {
     await page.screenshot({
-      path: resolve(outDir, "fixture-twitter-card.png"),
+      path: resolve(outDir, "speaking-twitter-card.png"),
       clip: {
         x: Math.max(0, cardBox.x - 12),
         y: Math.max(0, cardBox.y - 12),
@@ -320,9 +361,8 @@ if (wantFixtures) {
     });
   }
 
-  await page.mouse.move(10, 10);
-  await page.waitForTimeout(280);
-  const none = page.locator("[data-speaking-row]").nth(1);
+  const none = page.locator("[data-speaking-row]").filter({ hasText: "Live Link Previews" });
+  await none.scrollIntoViewIfNeeded();
   const noneBox = await none.boundingBox();
   await page.mouse.move(noneBox.x + 40, noneBox.y + 12);
   await page.waitForTimeout(250);
@@ -331,7 +371,7 @@ if (wantFixtures) {
   const noneLink = await none.locator("a").count();
   if (noneLink) fail("no-recording row is still a link");
   else pass("no-recording row is not a link");
-  await page.screenshot({ path: resolve(outDir, "fixture-no-recording-desktop.png") });
+  await page.screenshot({ path: resolve(outDir, "speaking-no-recording-desktop.png") });
   await context.close();
 }
 
@@ -371,7 +411,7 @@ async function touchFlow(width, name) {
 await touchFlow(834, "tablet");
 await touchFlow(390, "mobile");
 
-if (wantFixtures) {
+{
   const context = await browser.newContext({
     viewport: { width: 390, height: 1100 },
     deviceScaleFactor: 2,
@@ -379,22 +419,27 @@ if (wantFixtures) {
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto(fixtureUrl, { waitUntil: "networkidle" });
-  const space = page.locator("[data-preview-row]").nth(0);
+  await page.goto(speakingUrl, { waitUntil: "networkidle" });
+  const space = page.locator("[data-preview-row]").filter({ hasText: "FullStack" });
+  await space.scrollIntoViewIfNeeded();
   await space.tap();
   await page.waitForTimeout(200);
   const panel = page.locator(`#${await space.getAttribute("aria-controls")}`);
   const cta = await panel.locator(".writing-touch-open").textContent();
-  if (cta?.trim() !== "Listen →") fail(`fixture mobile CTA is ${cta}`);
-  else pass("fixture mobile CTA is Listen →");
-  await page.screenshot({ path: resolve(outDir, "fixture-twitter-mobile.png"), fullPage: true });
-  const none = page.locator("[data-speaking-row]").nth(1);
+  if (cta?.trim() !== "Listen →") fail(`speaking mobile Twitter CTA is ${cta}`);
+  else pass("speaking mobile Twitter CTA is Listen →");
+  await page.screenshot({ path: resolve(outDir, "speaking-twitter-mobile.png"), fullPage: true });
+  const none = page.locator("[data-speaking-row]").filter({ hasText: "Live Link Previews" });
+  await none.scrollIntoViewIfNeeded();
   await none.tap();
   await page.waitForTimeout(200);
-  if (await none.locator(".speaking-touch").count()) {
+  if (await none.locator(".speaking-touch:not([hidden])").count()) {
     fail("no-recording tap expanded a panel");
   } else pass("no-recording tap does not expand");
-  await page.screenshot({ path: resolve(outDir, "fixture-no-recording-mobile.png"), fullPage: true });
+  if ((await space.getAttribute("aria-expanded")) === "true") {
+    fail("tapping a no-recording row left the Twitter Space panel open");
+  } else pass("tapping a no-recording row collapses the open panel");
+  await page.screenshot({ path: resolve(outDir, "speaking-no-recording-mobile.png"), fullPage: true });
   await context.close();
 }
 
@@ -412,12 +457,18 @@ if (wantFixtures) {
     row.click(),
   ]);
   pass("JS disabled speaking rows are plain links");
-  if (wantFixtures) {
-    await page.goto(fixtureUrl, { waitUntil: "domcontentloaded" });
-    const none = page.locator("[data-speaking-row]").nth(1);
-    if (await none.locator("a").count()) fail("JS disabled no-recording row is a link");
-    else pass("JS disabled no-recording row stays text");
-  }
+  await page.goto(speakingUrl, { waitUntil: "domcontentloaded" });
+  const speakingRow = page.locator("[data-speaking-list] a[data-preview-row]").nth(0);
+  const speakingHref = await speakingRow.getAttribute("href");
+  await Promise.all([
+    page.waitForRequest((request) => request.isNavigationRequest() && request.url() === speakingHref),
+    speakingRow.click(),
+  ]);
+  pass("JS disabled /speaking rows are plain links");
+  await page.goto(speakingUrl, { waitUntil: "domcontentloaded" });
+  const none = page.locator("[data-speaking-row]").filter({ hasText: "Live Link Previews" });
+  if (await none.locator("a").count()) fail("JS disabled no-recording row is a link");
+  else pass("JS disabled no-recording row stays text");
   await context.close();
 }
 
