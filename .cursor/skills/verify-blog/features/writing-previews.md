@@ -40,4 +40,5 @@ Preconditions:
 - A mouse click focuses the row. The card stays at the cursor only when focus is not `:focus-visible`.
 - Hover waits must clear the 60ms show delay. Leave waits must clear the 80ms grace plus the 150ms exit.
 - A post with no cover image stays a plain link. The current homepage posts all have covers.
+- Writing and speaking share one hover card and one script. Moving between the lists must keep that card open.
 - Resting homepage pixels should still match the visual-diff baseline. Hover and expand states are outside that baseline.

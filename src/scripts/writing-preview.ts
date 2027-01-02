@@ -1,10 +1,12 @@
-const listEl = document.querySelector<HTMLElement>("[data-writing-list]");
+const lists = [...document.querySelectorAll<HTMLElement>("[data-preview-list]")];
 const cardEl = document.querySelector<HTMLElement>("[data-writing-card]");
 const cardImgEl = cardEl?.querySelector("img");
-if (!listEl || !cardEl || !cardImgEl) throw new Error("writing preview markup missing");
-const list = listEl;
+if (!lists.length || !cardEl || !cardImgEl) throw new Error("preview");
 const card = cardEl;
 const cardImg = cardImgEl;
+const spaceEl = card.querySelector<HTMLElement>("[data-preview-space]");
+const pillEl = card.querySelector<HTMLElement>("[data-preview-pill]");
+const pillLabelEl = card.querySelector<HTMLElement>("[data-preview-pill-label]");
 
 const hoverMq = matchMedia("(hover: hover) and (pointer: fine)");
 const reduceMq = matchMedia("(prefers-reduced-motion: reduce)");
@@ -18,8 +20,8 @@ const MASS = 0.7;
 const DAMP = 2 * Math.sqrt(STIFF * MASS);
 
 let mode: "idle" | "follow" | "anchor" = "idle";
-let expanded: HTMLAnchorElement | null = null;
-let active: HTMLAnchorElement | null = null;
+let expanded: HTMLElement | null = null;
+let active: HTMLElement | null = null;
 let inside = false;
 let raf = 0;
 let showTimer = 0;
@@ -40,29 +42,65 @@ function hoverMode() {
   return hoverMq.matches;
 }
 
-function previewOf(row: HTMLAnchorElement) {
-  const src = row.dataset.previewSrc;
-  const srcset = row.dataset.previewSrcset;
-  if (!src || !srcset) return null;
-  return { src, srcset };
+function previewOf(row: HTMLElement) {
+  const kind = row.dataset.previewKind || (row.dataset.previewSrc ? "image" : "");
+  if (!kind) return null;
+  if (kind !== "audio" && (!row.dataset.previewSrc || !row.dataset.previewSrcset)) return null;
+  return {
+    kind,
+    src: row.dataset.previewSrc || "",
+    srcset: row.dataset.previewSrcset || "",
+    icon: row.dataset.previewIcon || "",
+    label: row.dataset.previewLabel || "",
+    title: row.dataset.previewTitle || "",
+    date: row.dataset.previewDate || "",
+    venue: row.dataset.previewVenue || "",
+  };
 }
 
-function preload(row: HTMLAnchorElement) {
+function preload(row: HTMLElement) {
   const image = previewOf(row);
-  if (!image || loaded.has(image.src)) return;
+  if (!image?.src || loaded.has(image.src)) return;
   loaded.add(image.src);
   const probe = new Image();
   probe.srcset = image.srcset;
   probe.src = image.src;
 }
 
-function setCardImage(row: HTMLAnchorElement) {
-  const image = previewOf(row);
-  if (!image) return false;
-  if (cardImg.src !== image.src) {
-    cardImg.srcset = image.srcset;
-    cardImg.src = image.src;
-    cardImg.sizes = "240px";
+function setCardImage(row: HTMLElement) {
+  const preview = previewOf(row);
+  if (!preview) return false;
+  if (preview.kind === "audio") {
+    card.dataset.previewFace = "space";
+    cardImg.removeAttribute("src");
+    cardImg.removeAttribute("srcset");
+    if (spaceEl) {
+      spaceEl.hidden = false;
+      const venue = spaceEl.querySelector("[data-preview-space-venue]");
+      const date = spaceEl.querySelector("[data-preview-space-date]");
+      const title = spaceEl.querySelector("[data-preview-space-title]");
+      if (venue) venue.textContent = preview.venue;
+      if (date) date.textContent = preview.date;
+      if (title) title.textContent = preview.title;
+    }
+  } else {
+    card.dataset.previewFace = "image";
+    if (spaceEl) spaceEl.hidden = true;
+    if (cardImg.src !== preview.src) {
+      cardImg.srcset = preview.srcset;
+      cardImg.src = preview.src;
+      cardImg.sizes = "240px";
+    }
+  }
+  if (pillEl && pillLabelEl) {
+    if (preview.label) {
+      pillEl.hidden = false;
+      pillLabelEl.textContent = preview.label;
+      card.dataset.previewIcon = preview.icon;
+    } else {
+      pillEl.hidden = true;
+      delete card.dataset.previewIcon;
+    }
   }
   return true;
 }
@@ -108,7 +146,7 @@ function clearTimers() {
   hideTimer = 0;
 }
 
-function showCard(row: HTMLAnchorElement, next: "follow" | "anchor") {
+function showCard(row: HTMLElement, next: "follow" | "anchor") {
   if (!setCardImage(row)) return;
   const appearing = !shown;
   mode = next;
@@ -158,7 +196,7 @@ function hideCard() {
   raf = 0;
   lastT = 0;
   paint();
-  window.setTimeout(() => {
+  setTimeout(() => {
     if (!shown) card.hidden = true;
   }, EXIT_MS);
 }
@@ -168,16 +206,16 @@ function follow(clientX: number, clientY: number) {
   place(clientX + 28, clientY - 16);
 }
 
-function anchor(row: HTMLAnchorElement) {
+function anchor(row: HTMLElement) {
   const box = row.getBoundingClientRect();
   place(box.right + 28, box.top + box.height / 2 - 67);
 }
 
 function rowFrom(node: EventTarget | null) {
-  return node instanceof Element ? node.closest<HTMLAnchorElement>("[data-writing-row]") : null;
+  return node instanceof Element ? node.closest<HTMLElement>("[data-preview-row]") : null;
 }
 
-function scheduleShow(row: HTMLAnchorElement) {
+function scheduleShow(row: HTMLElement) {
   clearTimeout(hideTimer);
   hideTimer = 0;
   if (shown && mode === "follow") {
@@ -188,20 +226,20 @@ function scheduleShow(row: HTMLAnchorElement) {
   if (showTimer && active === row) return;
   active = row;
   clearTimeout(showTimer);
-  showTimer = window.setTimeout(() => {
+  showTimer = setTimeout(() => {
     showTimer = 0;
     if (inside && active === row) showCard(row, "follow");
   }, SHOW_MS);
 }
 
-function scheduleHide() {
+function scheduleHide(force = false) {
   clearTimeout(showTimer);
   showTimer = 0;
   if (!shown && mode !== "follow") return;
   clearTimeout(hideTimer);
-  hideTimer = window.setTimeout(() => {
+  hideTimer = setTimeout(() => {
     hideTimer = 0;
-    if (!inside) hideCard();
+    if (!inside || force) hideCard();
   }, HIDE_MS);
 }
 
@@ -214,14 +252,17 @@ function collapse() {
   expanded = null;
 }
 
-function expand(row: HTMLAnchorElement) {
-  const image = previewOf(row);
+function expand(row: HTMLElement) {
+  const preview = previewOf(row);
   const panel = document.getElementById(row.getAttribute("aria-controls") || "");
-  const img = panel?.querySelector("img");
-  if (!image || !panel || !img) return false;
+  if (!preview || !panel) return false;
+  const img = panel.querySelector("img");
+  if (preview.kind !== "audio" && !img) return false;
   collapse();
-  img.srcset = image.srcset;
-  img.src = image.src;
+  if (img && preview.src) {
+    img.srcset = preview.srcset;
+    img.src = preview.src;
+  }
   panel.hidden = false;
   row.ariaExpanded = "true";
   row.closest("li")?.classList.add("is-preview");
@@ -229,47 +270,51 @@ function expand(row: HTMLAnchorElement) {
   return true;
 }
 
-list.addEventListener("pointermove", (event) => {
-  if (!hoverMode() || event.pointerType !== "mouse") return;
-  inside = true;
-  const row = rowFrom(event.target);
-  if (row) {
-    preload(row);
-    scheduleShow(row);
-  } else if (shown || showTimer) {
-    clearTimeout(hideTimer);
-    hideTimer = 0;
-  }
-  if (mode === "follow" || showTimer) follow(event.clientX, event.clientY);
-});
-
-list.addEventListener("pointerleave", (event) => {
-  if (!hoverMode() || event.pointerType !== "mouse") return;
-  inside = false;
-  scheduleHide();
-});
-
-for (const row of list.querySelectorAll<HTMLAnchorElement>("[data-writing-row]")) {
-  row.addEventListener("focus", () => {
-    if (!hoverMode() || !row.matches(":focus-visible")) return;
-    clearTimers();
-    preload(row);
-    anchor(row);
-    showCard(row, "anchor");
+for (const list of lists) {
+  list.addEventListener("pointermove", (event) => {
+    if (!hoverMode() || event.pointerType !== "mouse") return;
+    inside = true;
+    const row = rowFrom(event.target);
+    if (row && previewOf(row)) {
+      preload(row);
+      scheduleShow(row);
+    } else if (row) {
+      scheduleHide(true);
+    } else if (shown || showTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = 0;
+    }
+    if (mode === "follow" || showTimer) follow(event.clientX, event.clientY);
   });
-  row.addEventListener("click", (event) => {
-    if (hoverMode() || !previewOf(row)) return;
-    if (expanded === row) return;
-    event.preventDefault();
-    expand(row);
+
+  list.addEventListener("pointerleave", (event) => {
+    if (!hoverMode() || event.pointerType !== "mouse") return;
+    inside = false;
+    scheduleHide();
+  });
+
+  for (const row of list.querySelectorAll<HTMLElement>("[data-preview-row]")) {
+    row.addEventListener("focus", () => {
+      if (!hoverMode() || !row.matches(":focus-visible")) return;
+      clearTimers();
+      preload(row);
+      anchor(row);
+      showCard(row, "anchor");
+    });
+    row.addEventListener("click", (event) => {
+      if (hoverMode() || !previewOf(row)) return;
+      if (expanded === row) return;
+      event.preventDefault();
+      expand(row);
+    });
+  }
+
+  list.addEventListener("focusout", (event) => {
+    const next = event.relatedTarget;
+    if (next instanceof Node && lists.some((item) => item.contains(next))) return;
+    if (mode === "anchor") hideCard();
   });
 }
-
-list.addEventListener("focusout", (event) => {
-  const next = event.relatedTarget;
-  if (next instanceof Node && list.contains(next)) return;
-  if (mode === "anchor") hideCard();
-});
 
 addEventListener("keydown", (event) => {
   if (event.key === "Escape" && (mode !== "idle" || showTimer)) hideCard();
@@ -278,7 +323,8 @@ addEventListener("keydown", (event) => {
 addEventListener(
   "scroll",
   () => {
-    if (mode !== "idle" || showTimer) hideCard();
+    if (mode === "anchor" && active?.matches(":focus-visible")) anchor(active);
+    else if (mode !== "idle" || showTimer) hideCard();
   },
   { passive: true },
 );

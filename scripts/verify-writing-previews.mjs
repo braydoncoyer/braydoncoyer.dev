@@ -84,7 +84,12 @@ async function desktopPage(extra = {}) {
 
 {
   const { context, page, images } = await desktopPage();
-  const previewHits = images.filter((src) => previewUrls.some((preview) => src.includes(preview)));
+  const writingPreviewUrls = await page.$$eval("[data-writing-list] [data-preview-src]", (rows) =>
+    rows.flatMap((row) => [row.getAttribute("data-preview-src") || "", row.getAttribute("data-preview-srcset") || ""]),
+  );
+  const previewHits = images.filter((src) =>
+    writingPreviewUrls.some((preview) => preview.split(",").some((part) => src.includes(part.trim().split(" ")[0] || "missing"))),
+  );
   if (previewHits.length) fail(`homepage loaded preview images before hover: ${previewHits.join(", ")}`);
   else pass("homepage loaded 0 preview images before hover");
   await page.screenshot({ path: resolve(outDir, "desktop-rest.png"), fullPage: false });
@@ -248,7 +253,7 @@ async function desktopPage(extra = {}) {
       requestAnimationFrame(watch);
     });
     await page.evaluate(async () => {
-      const list = document.querySelector("[data-writing-list]");
+      const list = document.querySelector("[data-preview-list]");
       const rows = [...document.querySelectorAll("[data-writing-row]")];
       for (const row of rows) {
         const box = row.getBoundingClientRect();

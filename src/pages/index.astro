@@ -7,7 +7,8 @@ import Logo from "../components/Logo.astro";
 import MuseumCollage from "../components/MuseumCollage.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SectionHead from "../components/SectionHead.astro";
-import SpeakingRow from "../components/SpeakingRow.astro";
+import PreviewCard from "../components/PreviewCard.astro";
+import SpeakingList from "../components/SpeakingList.astro";
 import WritingList from "../components/WritingList.astro";
 import FooterCommit from "../components/FooterCommit.astro";
 import FooterLive from "../components/FooterLive.astro";
@@ -15,6 +16,7 @@ import { footer, projects, talks } from "../data/home";
 import { resolveLastCommit } from "../lib/last-commit";
 import { MUSEUM_ORIGIN } from "../lib/museum";
 import type { WritingPreview } from "../lib/writing-preview";
+import { resolveTalkPreview } from "../lib/talk-preview";
 
 const posts = (await getCollection("posts", ({ data }) => !data.draft))
   .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
@@ -46,6 +48,7 @@ const writing: WritingPreview[] = await Promise.all(
     };
   }),
 );
+const speaking = await Promise.all(talks.map(resolveTalkPreview));
 const museum = await getCollection("museum");
 const lastCommit = await resolveLastCommit();
 ---
@@ -89,17 +92,18 @@ const lastCommit = await resolveLastCommit();
         </div>
       </section>
 
-      <section class="mt-16">
-        <SectionHead label="writing" action="read more" href="/blog" />
-        <WritingList posts={writing} />
-      </section>
+      <div data-preview-list>
+        <section class="mt-16">
+          <SectionHead label="writing" action="read more" href="/blog" />
+          <WritingList posts={writing} />
+          <PreviewCard />
+        </section>
 
-      <section class="mt-16">
-        <SectionHead label="speaking && videos" action="see all" href="/speaking" />
-        <ul class="m-0 flex list-none flex-col gap-3 p-0">
-          {talks.map((talk) => <SpeakingRow {...talk} />)}
-        </ul>
-      </section>
+        <section class="mt-16">
+          <SectionHead label="speaking && videos" action="see all" href="/speaking" />
+          <SpeakingList talks={speaking} />
+        </section>
+      </div>
 
       <section class="mt-16">
         <SectionHead

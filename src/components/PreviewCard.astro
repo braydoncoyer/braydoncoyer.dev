@@ -1,0 +1,266 @@
+---
+---
+
+<div class="writing-hover-card" data-writing-card data-preview-card hidden aria-hidden="true">
+  <img alt="" width="240" height="135" decoding="async" />
+  <div class="preview-space" data-preview-space hidden>
+    <div class="preview-space-meta">
+      <span data-preview-space-venue></span>
+      <span data-preview-space-date></span>
+    </div>
+    <p class="preview-space-title" data-preview-space-title></p>
+  </div>
+  <span class="preview-pill" data-preview-pill hidden>
+    <span class="preview-pill-icon" data-preview-icon="youtube">
+      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
+        <rect width="14" height="10" rx="2.5" fill="#FF0033"></rect>
+        <path d="M5.5 2.75v4.5L9.5 5z" fill="#FFFFFF"></path>
+      </svg>
+    </span>
+    <span class="preview-pill-icon" data-preview-icon="play">
+      <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true">
+        <path d="M1 1 L9 6 L1 11 Z" fill="#FFFFFF"></path>
+      </svg>
+    </span>
+    <span class="preview-pill-icon" data-preview-icon="mic">
+      <svg width="10" height="13" viewBox="0 0 10 13" aria-hidden="true">
+        <rect x="3" y="0.5" width="4" height="7" rx="2" fill="#FFFFFF"></rect>
+        <path
+          d="M1.2 6 A3.8 3.8 0 0 0 8.8 6"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="1.2"
+          stroke-linecap="round"></path>
+        <path
+          d="M5 9.8 V12"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="1.2"
+          stroke-linecap="round"></path>
+      </svg>
+    </span>
+    <span class="preview-pill-label" data-preview-pill-label></span>
+  </span>
+  <span class="writing-edge" aria-hidden="true"></span>
+</div>
+
+<script>
+  import "../scripts/writing-preview";
+</script>
+
+<style is:global>
+  .writing-hover-card {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    width: 240px;
+    height: 135px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--color-page);
+    box-shadow:
+      0 1px 2px -1px rgba(0, 0, 0, 0.06),
+      0 2px 4px rgba(0, 0, 0, 0.04),
+      0 8px 24px -8px rgba(0, 0, 0, 0.08);
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 0 0;
+    transition: opacity 200ms ease-out;
+  }
+
+  .writing-hover-card[data-open="true"] {
+    opacity: 1;
+  }
+
+  .writing-hover-card[data-open="false"] {
+    transition-duration: 150ms;
+  }
+
+  .writing-hover-card img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .writing-hover-card img:not([src]),
+  .writing-hover-card[data-preview-face="space"] img {
+    visibility: hidden;
+  }
+
+  .writing-edge {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+    pointer-events: none;
+  }
+
+  .preview-pill {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .preview-pill[hidden] {
+    display: none;
+  }
+
+  .preview-pill svg {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .preview-pill-label {
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 12px;
+    letter-spacing: 0;
+    white-space: pre;
+  }
+
+  .preview-pill-icon {
+    display: none;
+  }
+
+  .writing-hover-card[data-preview-icon="youtube"] [data-preview-icon="youtube"],
+  .writing-hover-card[data-preview-icon="play"] [data-preview-icon="play"],
+  .writing-hover-card[data-preview-icon="mic"] [data-preview-icon="mic"],
+  .writing-touch-cover[data-preview-icon="youtube"] [data-preview-icon="youtube"],
+  .writing-touch-cover[data-preview-icon="play"] [data-preview-icon="play"],
+  .writing-touch-cover[data-preview-icon="mic"] [data-preview-icon="mic"] {
+    display: block;
+  }
+
+  .preview-space {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 14px;
+    background: var(--color-page);
+  }
+
+  .preview-space[hidden] {
+    display: none;
+  }
+
+  .preview-space-meta {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    color: var(--color-tertiary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: var(--tracking-label);
+    line-height: 18px;
+  }
+
+  .preview-space-title {
+    width: 170px;
+    margin: 0 0 32px;
+    color: var(--color-primary);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 450;
+    letter-spacing: var(--tracking-body);
+    line-height: 20px;
+  }
+
+  .writing-touch-cover img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .writing-touch-cover img:not([src]) {
+    visibility: hidden;
+  }
+
+  .writing-touch {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .writing-touch-cover {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+  }
+
+  .writing-touch-summary {
+    margin: 0;
+    overflow: hidden;
+    color: var(--color-tertiary);
+    font-size: var(--text-md);
+    line-height: 20px;
+    letter-spacing: var(--tracking-body);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .writing-touch-open {
+    color: var(--color-primary);
+    font-size: var(--text-md);
+    line-height: 20px;
+    letter-spacing: var(--tracking-body);
+    text-decoration: none;
+  }
+
+  .writing-touch-cover .preview-pill {
+    left: 12px;
+    bottom: 12px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .writing-touch {
+      display: none;
+    }
+  }
+
+  .writing-touch-cover .preview-space {
+    padding: 16px;
+  }
+
+  .writing-touch-cover .preview-space-title {
+    width: auto;
+    margin: 0 0 36px;
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  @media not ((hover: hover) and (pointer: fine)) {
+    .writing-hover-card {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .writing-hover-card {
+      transition: opacity 200ms ease-out !important;
+    }
+
+    .writing-hover-card[data-open="false"] {
+      transition-duration: 150ms !important;
+    }
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import PreviewCard from "../components/PreviewCard.astro";
+import SpeakingList from "../components/SpeakingList.astro";
+import { talkFixtures } from "../data/home";
+import { resolveTalkPreview } from "../lib/talk-preview";
+
+const speaking = await Promise.all(talkFixtures.map(resolveTalkPreview));
+---
+
+<Base
+  title="Speaking preview fixture"
+  description="Fixture rows for speaking preview types."
+  robots="noindex, nofollow"
+>
+  <h1 class="type-hero m-0">Speaking preview fixture</h1>
+  <div class="mt-8" data-preview-list>
+    <SpeakingList talks={speaking} idPrefix="fixture-preview" />
+  </div>
+  <PreviewCard />
+</Base>
