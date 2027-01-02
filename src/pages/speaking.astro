@@ -9,7 +9,7 @@ const presentations = await Promise.all(talksAndPresentations.map(resolveTalkPre
 const videos = await Promise.all(videosAndPodcasts.map(resolveTalkPreview));
 const canonical = new URL("/speaking", Astro.site).href.replace(/\/$/, "");
 const description =
-  "My conference talks, meetup sessions, podcasts and video appearances, plus speaker bios and headshots for event organizers.";
+  "My conference talks, meetup sessions, podcasts and video appearances.";
 ---
 
 <Base
@@ -23,13 +23,13 @@ const description =
     <section>
       <h2 class="type-label m-0">talks && presentations</h2>
       <div class="mt-4">
-        <SpeakingList talks={presentations} idPrefix="speaking-talk" />
+        <SpeakingList talks={presentations} idPrefix="speaking-talk" showSummary />
       </div>
     </section>
     <section class="mt-16">
       <h2 class="type-label m-0">videos && podcasts</h2>
       <div class="mt-4">
-        <SpeakingList talks={videos} idPrefix="speaking-video" />
+        <SpeakingList talks={videos} idPrefix="speaking-video" showSummary />
       </div>
     </section>
     <PreviewCard />

@@ -6,9 +6,10 @@ import { talkHasPreview } from "../lib/talk-preview";
 interface Props {
   talks: readonly TalkPreview[];
   idPrefix?: string;
+  showSummary?: boolean;
 }
 
-const { talks, idPrefix = "speaking-preview" } = Astro.props;
+const { talks, idPrefix = "speaking-preview", showSummary = false } = Astro.props;
 
 function appearancePreview(appearance: TalkPreviewAppearance) {
   return talkHasPreview(appearance);
@@ -61,6 +62,11 @@ function appearancePreview(appearance: TalkPreviewAppearance) {
                   );
                 })}
               </span>
+              {showSummary && (
+                <p class="speaking-summary type-body m-0" data-speaking-summary>
+                  {talk.summary}
+                </p>
+              )}
               {appearances.map((appearance, appearanceIndex) => {
                 const appearanceId = `${panelId}-${appearanceIndex}`;
                 const canPreview = appearancePreview(appearance);
@@ -94,7 +100,7 @@ function appearancePreview(appearance: TalkPreviewAppearance) {
                       )}
                       <span class="writing-edge" aria-hidden="true" />
                     </div>
-                    <p class="writing-touch-summary">{talk.summary}</p>
+                    <p class="writing-touch-summary" aria-hidden={showSummary ? "true" : undefined}>{talk.summary}</p>
                     <a class="writing-touch-open" href={appearance.href}>
                       {appearance.cta}
                     </a>
@@ -132,6 +138,15 @@ function appearancePreview(appearance: TalkPreviewAppearance) {
             </span>
           )}
           {!appearances && <span class="type-meta">{talk.venue}</span>}
+          {!appearances && showSummary && (
+            <p
+              class="speaking-summary type-body m-0"
+              data-speaking-summary
+              data-preview-row={talk.href ? undefined : ""}
+            >
+              {talk.summary}
+            </p>
+          )}
           {!appearances && preview && talk.cta && (
             <div class="writing-touch speaking-touch" id={panelId} hidden>
               <div
@@ -158,7 +173,7 @@ function appearancePreview(appearance: TalkPreviewAppearance) {
                 {talk.pill && <HostPill label={talk.pill.label} icon={talk.pill.icon} />}
                 <span class="writing-edge" aria-hidden="true" />
               </div>
-              <p class="writing-touch-summary">{talk.summary}</p>
+              <p class="writing-touch-summary" aria-hidden={showSummary ? "true" : undefined}>{talk.summary}</p>
               <a class="writing-touch-open" href={talk.href}>
                 {talk.cta}
               </a>
@@ -228,9 +243,14 @@ function appearancePreview(appearance: TalkPreviewAppearance) {
     }
   }
 
+  .speaking-summary,
   .speaking-touch {
     flex: 1 0 100%;
     align-self: stretch;
     width: 100%;
+  }
+
+  .speaking-summary {
+    margin-top: 4px;
   }
 </style>

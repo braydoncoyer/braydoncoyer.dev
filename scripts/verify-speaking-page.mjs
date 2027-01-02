@@ -2,6 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { chromium } from "playwright";
 
 const root = resolve(new URL("..", import.meta.url).pathname);
 const url = process.argv.find((arg) => arg.startsWith("http")) || "http://127.0.0.1:8787/";
@@ -51,6 +52,9 @@ function parseV4(source) {
     const title = chunk.match(/title:\s*"([^"]+)"|title:\s*\n\s*"([^"]+)"/);
     const event = chunk.match(/event:\s*"([^"]+)"/);
     const url = chunk.match(/url:\s*"([^"]+)"/);
+    const description = chunk.match(
+      /description:\s*"([^"]+)"|description:\s*\n\s*"([^"]+)"/,
+    );
     const events = [...chunk.matchAll(/\{ event: "([^"]+)", url: "([^"]+)" \}/g)].map(
       (match) => ({ venue: match[1], href: match[2] }),
     );
@@ -59,6 +63,7 @@ function parseV4(source) {
       title: (title?.[1] || title?.[2] || "").trim(),
       venue: event?.[1] || "",
       href: url?.[1] || null,
+      description: (description?.[1] || description?.[2] || "").trim(),
       appearances: events,
     });
   }
@@ -72,16 +77,22 @@ function parseV4(source) {
     title: match[1],
     venue: match[2],
     href: match[3],
+    description: "",
     appearances: [],
   }));
 
   return [...talks, ...videos];
 }
 
+const fixture = JSON.parse(readFileSync(resolve(root, "fixtures/v4-speaking.json"), "utf8"));
 const v4 = v4Source();
-const expected = v4
-  ? parseV4(v4)
-  : JSON.parse(readFileSync(resolve(root, "fixtures/v4-speaking.json"), "utf8"));
+const expected = (v4 ? parseV4(v4) : fixture).map((entry) => {
+  const saved = fixture.find((item) => item.title === entry.title);
+  return {
+    ...entry,
+    description: (entry.description || saved?.description || "").trim(),
+  };
+});
 const speakingUrl = `${origin}/speaking`;
 const homeHtml = await fetch(`${origin}/`).then((res) => res.text());
 const speakingResponse = await fetch(speakingUrl);
@@ -168,6 +179,48 @@ if (!speakingHtml.includes('property="og:title"')) fail("speaking og:title missi
 else pass("speaking has og:title");
 if (!speakingHtml.includes('name="description"')) fail("speaking description missing");
 else pass("speaking has description");
+
+const metaDescription =
+  speakingHtml.match(/<meta name="description" content="([^"]*)"/)?.[1] || "";
+const ogDescription =
+  speakingHtml.match(/<meta property="og:description" content="([^"]*)"/)?.[1] || "";
+if (/bios|headshots/i.test(metaDescription) || /bios|headshots/i.test(ogDescription)) {
+  fail("speaking meta description still claims bios or headshots");
+} else if (!metaDescription || !ogDescription) {
+  fail("speaking meta or og description missing");
+} else pass("speaking meta description has no bios or headshots claim");
+
+const chrome = process.env.CHROME_PATH || "/usr/local/bin/google-chrome";
+const browser = await chromium.launch({ executablePath: chrome, headless: true });
+for (const width of [1440, 390]) {
+  const page = await browser.newPage({ viewport: { width, height: 1100 } });
+  await page.goto(speakingUrl, { waitUntil: "networkidle" });
+  for (const entry of expected) {
+    if (!entry.description) {
+      fail(`${entry.title} has no v4 description to check`);
+      continue;
+    }
+    const summary = page.locator("[data-speaking-summary]").filter({ hasText: entry.description });
+    const count = await summary.count();
+    const visible = count === 1 && (await summary.first().isVisible());
+    if (!visible) {
+      fail(`${width}px description not visible: ${entry.title}`);
+    }
+  }
+  const visibleCount = await page.locator("[data-speaking-summary]").count();
+  const missing = expected.filter((entry) =>
+    failures.some((msg) => msg === `${width}px description not visible: ${entry.title}`),
+  );
+  if (visibleCount !== expected.length) {
+    fail(`${width}px speaking summaries ${visibleCount}, expected ${expected.length}`);
+  } else if (missing.length) {
+    fail(`${width}px missing ${missing.length} visible speaking descriptions`);
+  } else {
+    pass(`${width}px shows ${visibleCount} visible speaking descriptions`);
+  }
+  await page.close();
+}
+await browser.close();
 
 if (failures.length) {
   console.error(`verify-speaking-page: ${failures.length} failed`);
