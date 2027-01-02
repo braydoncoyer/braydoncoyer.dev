@@ -7,6 +7,7 @@ import MuseumCollage from "../components/MuseumCollage.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SectionHead from "../components/SectionHead.astro";
 import SpeakingRow from "../components/SpeakingRow.astro";
+import FooterCommit from "../components/FooterCommit.astro";
 import FooterLive from "../components/FooterLive.astro";
 import { footer, projects, talks } from "../data/home";
 import { resolveLastCommit } from "../lib/last-commit";
@@ -102,18 +103,7 @@ const lastCommit = await resolveLastCommit();
             slot="fallback"
             class="flex items-baseline justify-between gap-4 max-sm:flex-col max-sm:items-start"
           >
-            {
-              lastCommit && (
-                <p class="type-footer-mono m-0">
-                  <a
-                    class="text-inherit no-underline hover:text-primary"
-                    href={lastCommit.href}
-                  >
-                    Last commit ${lastCommit.shortSha}
-                  </a>
-                </p>
-              )
-            }
+            {lastCommit && <FooterCommit commit={lastCommit} />}
             <nav class="flex gap-4" aria-label="Social">
               {
                 footer.links.map((link) => (

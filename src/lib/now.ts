@@ -22,6 +22,8 @@ export type LastCommit = {
   shortSha: string;
   committedAt: string | null;
   href: string;
+  additions: number | null;
+  deletions: number | null;
 };
 
 export type NowPatch = {
@@ -203,16 +205,26 @@ export function relativeAge(fromIso: string, when: Date): string | null {
   return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
-export function commitLine(
+export function commitAriaLabel(commit: LastCommit): string {
+  if (commit.additions == null || commit.deletions == null) {
+    return `Commit ${commit.shortSha}`;
+  }
+  return `Commit ${commit.shortSha}, ${commit.additions} additions, ${commit.deletions} deletions`;
+}
+
+export function commitAge(
   commit: LastCommit | null,
   when: Date,
-): { href: string; text: string } | null {
-  if (!commit) return null;
-  const age = commit.committedAt ? relativeAge(commit.committedAt, when) : null;
-  const text = age
-    ? `Last commit $${commit.shortSha} / ${age}`
-    : `Last commit $${commit.shortSha}`;
-  return { href: commit.href, text };
+): string | null {
+  if (!commit?.committedAt) return null;
+  return relativeAge(commit.committedAt, when);
+}
+
+export function commitStats(
+  commit: LastCommit,
+): { additions: number; deletions: number } | null {
+  if (commit.additions == null || commit.deletions == null) return null;
+  return { additions: commit.additions, deletions: commit.deletions };
 }
 
 function parseLastActivity(value: unknown): LastActivity | null {

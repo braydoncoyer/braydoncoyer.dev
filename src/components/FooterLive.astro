@@ -1,8 +1,9 @@
 ---
+import FooterCommit from "./FooterCommit.astro";
 import {
   NOW_KEY,
   caloriesLine,
-  commitLine,
+  commitAge,
   parseNowRecord,
   sleepLine,
   type LastCommit,
@@ -36,22 +37,14 @@ try {
 const visitors = visitsLine(visits, when);
 const calories = caloriesLine(record, when);
 const sleep = sleepLine(record, when);
-const commit = commitLine(lastCommit, when);
+const commitAgeText = commitAge(lastCommit, when);
 ---
 
 {visitors && <p class="type-footer-mono m-0">{visitors}</p>}
 {calories && <p class="type-footer-mono m-0">{calories}</p>}
 {sleep && <p class="type-footer-mono m-0">{sleep}</p>}
 <div class="flex items-baseline justify-between gap-4 max-sm:flex-col max-sm:items-start">
-  {
-    commit && (
-      <p class="type-footer-mono m-0">
-        <a class="text-inherit no-underline hover:text-primary" href={commit.href}>
-          {commit.text}
-        </a>
-      </p>
-    )
-  }
+  {lastCommit && <FooterCommit commit={lastCommit} age={commitAgeText} />}
   <nav class="flex gap-4" aria-label="Social">
     {
       links.map((link) => (
