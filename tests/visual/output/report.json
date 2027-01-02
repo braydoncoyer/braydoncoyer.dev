@@ -1,0 +1,72 @@
+{
+  "url": "http://127.0.0.1:4321/",
+  "status": 200,
+  "baseline": {
+    "width": 2880,
+    "height": 3534
+  },
+  "screenshot": {
+    "width": 2880,
+    "height": 3534
+  },
+  "fullPageDiffPct": 0,
+  "fullPageMismatched": 0,
+  "sharedDiffPct": 0,
+  "regions": {
+    "headerThroughIntro": {
+      "y0": 0,
+      "y1": 700,
+      "mismatched": 0,
+      "pct": 0
+    },
+    "projects": {
+      "y0": 700,
+      "y1": 1220,
+      "mismatched": 0,
+      "pct": 0
+    },
+    "writing": {
+      "y0": 1220,
+      "y1": 1680,
+      "mismatched": 0,
+      "pct": 0
+    },
+    "speaking": {
+      "y0": 1680,
+      "y1": 2034,
+      "mismatched": 0,
+      "pct": 0
+    }
+  },
+  "widths": [
+    {
+      "width": 320,
+      "scrollWidth": 320,
+      "clientWidth": 320,
+      "overlaps": [],
+      "markOverlap": false
+    },
+    {
+      "width": 390,
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "overlaps": [],
+      "markOverlap": false
+    },
+    {
+      "width": 640,
+      "scrollWidth": 640,
+      "clientWidth": 640,
+      "overlaps": [],
+      "markOverlap": false
+    },
+    {
+      "width": 768,
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "overlaps": [],
+      "markOverlap": false
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,151 @@
+---
+import { getCollection } from "astro:content";
+import { getImage } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import HeroHeading from "../components/HeroHeading.astro";
+import Logo from "../components/Logo.astro";
+import MuseumCollage from "../components/MuseumCollage.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import SectionHead from "../components/SectionHead.astro";
+import PreviewCard from "../components/PreviewCard.astro";
+import SpeakingList from "../components/SpeakingList.astro";
+import WritingList from "../components/WritingList.astro";
+import FooterCommit from "../components/FooterCommit.astro";
+import FooterLive from "../components/FooterLive.astro";
+import { footer, projects, talks } from "../data/home";
+import { resolveLastCommit } from "../lib/last-commit";
+import { MUSEUM_ORIGIN } from "../lib/museum";
+import { formatWritingDate, type WritingPreview } from "../lib/writing-preview";
+import { resolveTalkPreview } from "../lib/talk-preview";
+
+const posts = (await getCollection("posts", ({ data }) => !data.draft))
+  .sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+  .slice(0, 4);
+
+const writing: WritingPreview[] = await Promise.all(
+  posts.map(async (post) => {
+    const href = `/blog/${post.id}`;
+    const publishedAt = post.data.publishedAt.toISOString();
+    const dateLabel = formatWritingDate(post.data.publishedAt);
+    if (!post.data.image) {
+      return {
+        href,
+        title: post.data.title,
+        summary: post.data.summary,
+        publishedAt,
+        dateLabel,
+        image: null,
+      };
+    }
+    const [w480, w720] = await Promise.all([
+      getImage({ src: post.data.image, width: 480, format: "webp" }),
+      getImage({ src: post.data.image, width: 720, format: "webp" }),
+    ]);
+    return {
+      href,
+      title: post.data.title,
+      summary: post.data.summary,
+      publishedAt,
+      dateLabel,
+      image: {
+        src: w720.src,
+        srcset: `${w480.src} 480w, ${w720.src} 720w`,
+      },
+    };
+  }),
+);
+const speaking = await Promise.all(talks.map(resolveTalkPreview));
+const museum = await getCollection("museum");
+const lastCommit = await resolveLastCommit();
+---
+
+<Base
+  home
+  title="Braydon Coyer"
+  description="I’m a tinkerer at heart. I like taking things apart, figuring out how they work, and putting them back together a little differently. Sometimes, a little better."
+  canonical={Astro.site!.href.replace(/\/$/, "")}
+>
+  <div class="mx-auto box-border w-full max-w-[calc(var(--container-reading)+var(--spacing-12))] px-6 pt-30 pb-16 max-sm:px-5">
+    <main>
+      <div class="mb-6 flex items-center justify-between gap-4">
+        <a class="block w-fit" href="/" aria-label="Braydon Coyer">
+          <Logo />
+        </a>
+        <button
+          class="type-action shrink-0 cursor-pointer whitespace-nowrap hover:text-primary"
+          type="button"
+          hidden
+          data-back-to-today
+          aria-describedby="back-to-today-hint"
+        >
+          back to today
+        </button>
+      </div>
+      <span id="back-to-today-hint" hidden>Reset the heading to the current company</span>
+
+      <HeroHeading />
+
+      <p class="type-body mt-4 mb-0">
+        I’m a tinkerer at heart. I like taking things apart, figuring out how they
+        work, and putting them back together a little differently. Sometimes, a
+        little better.
+      </p>
+
+      <section class="mt-16">
+        <SectionHead label="projects" action="more projects" href="/projects" />
+        <div class="@container flex gap-2 max-wide:flex-col">
+          {projects.map((project) => <ProjectCard {...project} />)}
+        </div>
+      </section>
+
+      <div data-preview-list>
+        <section class="mt-16">
+          <SectionHead label="writing" action="read more" href="/blog" />
+          <WritingList posts={writing} />
+          <PreviewCard />
+        </section>
+
+        <section class="mt-16">
+          <SectionHead label="speaking && videos" action="see all" href="/speaking" />
+          <SpeakingList talks={speaking} />
+        </section>
+      </div>
+
+      <section class="mt-16">
+        <SectionHead
+          label="museum"
+          action="take the tour"
+          href={MUSEUM_ORIGIN}
+        />
+        <MuseumCollage artifacts={museum} />
+      </section>
+    </main>
+
+    <footer class="mt-16 wide:mt-20">
+      <p class="type-footer m-0">{footer.copyright}</p>
+      <div class="mt-3">
+        <FooterLive server:defer lastCommit={lastCommit} links={footer.links}>
+          <div
+            slot="fallback"
+            class="flex items-baseline justify-between gap-4 max-sm:flex-col max-sm:items-start"
+          >
+            {lastCommit && <FooterCommit commit={lastCommit} />}
+            <nav class="flex gap-4" aria-label="Social">
+              {
+                footer.links.map((link) => (
+                  <a
+                    class="type-footer-link relative after:absolute after:-inset-x-2 after:-inset-y-3 hover:text-primary"
+                    href={link.href}
+                    aria-label={link.label === "𝕏" ? "X" : link.label}
+                  >
+                    {link.label}
+                  </a>
+                ))
+              }
+            </nav>
+          </div>
+        </FooterLive>
+      </div>
+    </footer>
+  </div>
+</Base>

@@ -1,0 +1,18 @@
+---
+interface Props {
+  files: Record<string, string>;
+}
+
+const { files } = Astro.props;
+---
+
+{
+  Object.entries(files).map(([name, code]) => (
+    <figure>
+      <figcaption>{name}</figcaption>
+      <pre>
+        <code>{code}</code>
+      </pre>
+    </figure>
+  ))
+}

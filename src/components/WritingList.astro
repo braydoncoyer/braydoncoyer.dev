@@ -1,0 +1,84 @@
+---
+import type { WritingPreview } from "../lib/writing-preview";
+
+interface Props {
+  posts: readonly WritingPreview[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="writing-list m-0 flex list-none flex-col gap-3 p-0 max-sm:gap-5" data-writing-list>
+  {
+    posts.map((post, index) => {
+      const panelId = `writing-preview-${index}`;
+      return (
+        <li>
+          <a
+            class="writing-row list-meta-row type-list-title no-underline hover:text-primary"
+            href={post.href}
+            data-writing-title
+            data-writing-row
+            data-preview-row={post.image ? "" : undefined}
+            data-preview-src={post.image?.src}
+            data-preview-srcset={post.image?.srcset}
+            aria-expanded={post.image ? "false" : undefined}
+            aria-controls={post.image ? panelId : undefined}
+          >
+            <span class="min-w-0">{post.title}</span>
+            <time class="type-meta shrink-0" datetime={post.publishedAt}>
+              {post.dateLabel}
+            </time>
+          </a>
+          {post.image && (
+            <div class="writing-touch" id={panelId} hidden>
+              <div class="writing-touch-cover">
+                <img
+                  alt=""
+                  width="720"
+                  height="405"
+                  decoding="async"
+                  sizes="(min-width: 688px) 640px, calc(100vw - 40px)"
+                />
+                <span class="writing-edge" aria-hidden="true" />
+              </div>
+              <p class="writing-touch-summary">{post.summary}</p>
+              <a class="writing-touch-open" href={post.href}>
+                Open post →
+              </a>
+            </div>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .writing-row {
+    position: relative;
+    z-index: 0;
+  }
+
+  .writing-list li.is-preview .writing-row::before,
+  .writing-row:focus-visible::before {
+    content: "";
+    position: absolute;
+    inset: -4px -8px;
+    z-index: -1;
+    border-radius: 8px;
+    background: #2020200a;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .writing-row:hover::before {
+      content: "";
+      position: absolute;
+      inset: -4px -8px;
+      z-index: -1;
+      border-radius: 8px;
+      background: #2020200a;
+    }
+  }
+
+</style>

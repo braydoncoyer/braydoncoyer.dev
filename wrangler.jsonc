@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "braydoncoyer-blog",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-12-30",
+  "cache": {
+    "enabled": true
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "CF_ACCOUNT_ID": "8010309a5b1cad8859cfa238842c1a4c"
+  },
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "NOW",
+      "id": "7675dd6c00124a66858c7d9b5ae97bd7"
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "drop-trailing-slash",
+    "binding": "ASSETS"
+  }
+}

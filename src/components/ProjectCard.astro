@@ -1,0 +1,44 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { projectShot } from "../data/home";
+
+interface Props {
+  name: string;
+  href: string;
+  bg: ImageMetadata;
+  shotLeft: number;
+  shotTop: number;
+  shotWidth: number;
+  shotHeight: number;
+}
+
+const { name, href, bg, shotLeft, shotTop, shotWidth, shotHeight } = Astro.props;
+---
+
+<a
+  class="project-card relative block aspect-[208/156] w-card overflow-clip no-underline max-wide:w-full"
+  href={href}
+>
+  <Image
+    class="size-full object-cover"
+    src={bg}
+    alt={name}
+    width={208}
+    height={156}
+    densities={[1, 2]}
+    sizes="(max-width: 639px) calc(100vw - 40px), (max-width: 687px) calc(100vw - 48px), 208px"
+    priority
+  />
+  <Image
+    class="absolute rounded-xs object-cover"
+    src={projectShot}
+    alt=""
+    width={shotWidth}
+    height={shotHeight}
+    densities={[1, 2]}
+    sizes={`(max-width: 639px) calc((100vw - 40px) * ${shotWidth} / 208), (max-width: 687px) calc((100vw - 48px) * ${shotWidth} / 208), ${shotWidth}px`}
+    priority
+    style={`max-width:none;left:${(shotLeft / 208) * 100}%;top:${(shotTop / 156) * 100}%;width:${(shotWidth / 208) * 100}%;height:${(shotHeight / 156) * 100}%`}
+  />
+</a>

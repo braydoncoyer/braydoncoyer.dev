@@ -1,0 +1,20 @@
+---
+interface Props {
+  url: string;
+  title: string;
+  height?: number | string;
+}
+
+const { url, title, height = 315 } = Astro.props;
+const id = new URL(url).searchParams.get("v");
+---
+
+<iframe
+  src={`https://www.youtube.com/embed/${id}`}
+  title={title}
+  width="100%"
+  height={height}
+  loading="lazy"
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+  allowfullscreen
+></iframe>

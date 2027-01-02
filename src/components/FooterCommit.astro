@@ -1,0 +1,32 @@
+---
+import {
+  commitAriaLabel,
+  commitStats,
+  type LastCommit,
+} from "../lib/now";
+
+interface Props {
+  commit: LastCommit;
+  age?: string | null;
+}
+
+const { commit, age = null } = Astro.props;
+const stats = commitStats(commit);
+---
+
+<p class="type-footer-mono m-0">
+  Last commit{" "}
+  <a
+    class="text-secondary no-underline hover:text-primary focus-visible:text-primary"
+    href={commit.href}
+    aria-label={commitAriaLabel(commit)}
+  >{commit.shortSha}</a>{
+    stats && (
+      <>
+        {" "}
+        <span class="text-diff-addition">+{stats.additions}</span>{" "}
+        <span class="text-diff-deletion">−{stats.deletions}</span>
+      </>
+    )
+  }{age && <> / {age}</>}
+</p>
