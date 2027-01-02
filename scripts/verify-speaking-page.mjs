@@ -84,6 +84,17 @@ function parseV4(source) {
   return [...talks, ...videos];
 }
 
+function normalize(value) {
+  return value.trim().replace(/\s+/g, " ");
+}
+
+function distinctDescription(entry) {
+  const description = normalize(entry.description || "");
+  if (!description) return "";
+  if (description === normalize(entry.title)) return "";
+  return description;
+}
+
 const fixture = JSON.parse(readFileSync(resolve(root, "fixtures/v4-speaking.json"), "utf8"));
 const v4 = v4Source();
 const expected = (v4 ? parseV4(v4) : fixture).map((entry) => {
@@ -192,32 +203,76 @@ if (/bios|headshots/i.test(metaDescription) || /bios|headshots/i.test(ogDescript
 
 const chrome = process.env.CHROME_PATH || "/usr/local/bin/google-chrome";
 const browser = await chromium.launch({ executablePath: chrome, headless: true });
+const distinct = expected.filter((entry) => distinctDescription(entry));
 for (const width of [1440, 390]) {
   const page = await browser.newPage({ viewport: { width, height: 1100 } });
   await page.goto(speakingUrl, { waitUntil: "networkidle" });
-  for (const entry of expected) {
-    if (!entry.description) {
-      fail(`${entry.title} has no v4 description to check`);
-      continue;
-    }
-    const summary = page.locator("[data-speaking-summary]").filter({ hasText: entry.description });
+  await page.evaluate(() => document.fonts.ready);
+  for (const entry of distinct) {
+    const summary = page.locator("[data-speaking-summary]").filter({ hasText: distinctDescription(entry) });
     const count = await summary.count();
     const visible = count === 1 && (await summary.first().isVisible());
     if (!visible) {
       fail(`${width}px description not visible: ${entry.title}`);
     }
   }
-  const visibleCount = await page.locator("[data-speaking-summary]").count();
-  const missing = expected.filter((entry) =>
+  const visibleSummaries = page.locator("[data-speaking-summary]");
+  const visibleCount = await visibleSummaries.count();
+  const missing = distinct.filter((entry) =>
     failures.some((msg) => msg === `${width}px description not visible: ${entry.title}`),
   );
-  if (visibleCount !== expected.length) {
-    fail(`${width}px speaking summaries ${visibleCount}, expected ${expected.length}`);
+  if (visibleCount !== distinct.length) {
+    fail(`${width}px speaking summaries ${visibleCount}, expected ${distinct.length}`);
   } else if (missing.length) {
     fail(`${width}px missing ${missing.length} visible speaking descriptions`);
   } else {
     pass(`${width}px shows ${visibleCount} visible speaking descriptions`);
   }
+
+  const repeated = [];
+  for (let i = 0; i < visibleCount; i++) {
+    const summary = visibleSummaries.nth(i);
+    if (!(await summary.isVisible())) continue;
+    const text = normalize(await summary.innerText());
+    const row = summary.locator("xpath=ancestor::*[@data-speaking-row][1]");
+    const title = normalize(await row.locator("[data-speaking-title]").innerText());
+    if (text === title) repeated.push(title);
+  }
+  if (repeated.length) fail(`${width}px description repeats its title: ${repeated.join("; ")}`);
+  else pass(`${width}px no visible description equals its title`);
+
+  const gaps = await page.$$eval("[data-speaking-row]", (items) =>
+    items.map((row, index) => {
+      const title = row.querySelector("[data-speaking-title]");
+      const summary = row.querySelector("[data-speaking-summary]");
+      const next = items[index + 1]?.querySelector("[data-speaking-title]");
+      if (!title || !summary || !next) return null;
+      const titleBox = title.getBoundingClientRect();
+      const summaryBox = summary.getBoundingClientRect();
+      const nextBox = next.getBoundingClientRect();
+      const venue = row.querySelector(".type-meta");
+      const venueBox = venue?.getBoundingClientRect();
+      const blockBottom = Math.max(titleBox.bottom, venueBox?.bottom ?? titleBox.bottom);
+      return {
+        title: title.textContent.trim(),
+        own: summaryBox.top - blockBottom,
+        next: nextBox.top - summaryBox.bottom,
+      };
+    }).filter(Boolean),
+  );
+  let tight = true;
+  for (const gap of gaps) {
+    console.log(
+      `NOTE  ${width}px ${gap.title}: title-to-description ${gap.own.toFixed(1)}px, description-to-next ${gap.next.toFixed(1)}px`,
+    );
+    if (!(gap.own < gap.next)) {
+      tight = false;
+      fail(
+        `${width}px ${gap.title} title-to-description ${gap.own.toFixed(1)}px is not smaller than description-to-next ${gap.next.toFixed(1)}px`,
+      );
+    }
+  }
+  if (tight && gaps.length) pass(`${width}px each description sits closer to its own title than to the next title`);
   await page.close();
 }
 await browser.close();
