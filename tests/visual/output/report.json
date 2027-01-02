@@ -7,10 +7,10 @@
   },
   "screenshot": {
     "width": 2880,
-    "height": 3654
+    "height": 3534
   },
-  "fullPageDiffPct": 0.0105,
-  "fullPageMismatched": 1102,
+  "fullPageDiffPct": 0.1221,
+  "fullPageMismatched": 12853,
   "sharedDiffPct": 0,
   "regions": {
     "headerThroughIntro": {
