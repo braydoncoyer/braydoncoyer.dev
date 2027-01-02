@@ -63,7 +63,7 @@ Writing-list previews, after Wrangler is up:
 npm run verify-writing-previews -- http://127.0.0.1:8787/
 ```
 
-This writes `tests/visual/output/writing-previews/`. It checks hover, keyboard, reduced motion, touch expand, JS-disabled links, gzipped feature JS, and that the homepage requests 0 preview images before hover.
+This writes `tests/visual/output/writing-previews/`. It checks hover, a mouse click that must leave the card at the cursor, row-to-row movement that must not hide or replay the scale-in, a fast pass that must not flash the card, keyboard focus that anchors to the row, reduced motion, touch expand, JS-disabled links, gzipped feature JS, and that the homepage requests 0 preview images before hover.
 
 Then fetch the local Cloudflare server:
 
