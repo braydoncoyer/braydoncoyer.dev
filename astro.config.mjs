@@ -21,6 +21,11 @@ export default defineConfig({
   image: {
     service: {
       entrypoint: "./src/image-service.mjs",
+      config: {
+        webp: {
+          quality: 75,
+        },
+      },
     },
     layout: "constrained",
     responsiveStyles: true,
