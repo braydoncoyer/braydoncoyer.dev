@@ -15,7 +15,7 @@ import FooterLive from "../components/FooterLive.astro";
 import { footer, projects, talks } from "../data/home";
 import { resolveLastCommit } from "../lib/last-commit";
 import { MUSEUM_ORIGIN } from "../lib/museum";
-import type { WritingPreview } from "../lib/writing-preview";
+import { formatWritingDate, type WritingPreview } from "../lib/writing-preview";
 import { resolveTalkPreview } from "../lib/talk-preview";
 
 const posts = (await getCollection("posts", ({ data }) => !data.draft))
@@ -25,11 +25,15 @@ const posts = (await getCollection("posts", ({ data }) => !data.draft))
 const writing: WritingPreview[] = await Promise.all(
   posts.map(async (post) => {
     const href = `/blog/${post.id}`;
+    const publishedAt = post.data.publishedAt.toISOString();
+    const dateLabel = formatWritingDate(post.data.publishedAt);
     if (!post.data.image) {
       return {
         href,
         title: post.data.title,
         summary: post.data.summary,
+        publishedAt,
+        dateLabel,
         image: null,
       };
     }
@@ -41,6 +45,8 @@ const writing: WritingPreview[] = await Promise.all(
       href,
       title: post.data.title,
       summary: post.data.summary,
+      publishedAt,
+      dateLabel,
       image: {
         src: w720.src,
         srcset: `${w480.src} 480w, ${w720.src} 720w`,

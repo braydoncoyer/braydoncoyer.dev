@@ -8,14 +8,14 @@ interface Props {
 const { posts } = Astro.props;
 ---
 
-<ul class="writing-list m-0 flex list-none flex-col gap-3 p-0" data-writing-list>
+<ul class="writing-list m-0 flex list-none flex-col gap-3 p-0 max-sm:gap-5" data-writing-list>
   {
     posts.map((post, index) => {
       const panelId = `writing-preview-${index}`;
       return (
         <li>
           <a
-            class="writing-row type-list-title no-underline hover:text-primary"
+            class="writing-row list-meta-row type-list-title no-underline hover:text-primary"
             href={post.href}
             data-writing-title
             data-writing-row
@@ -25,7 +25,10 @@ const { posts } = Astro.props;
             aria-expanded={post.image ? "false" : undefined}
             aria-controls={post.image ? panelId : undefined}
           >
-            {post.title}
+            <span class="min-w-0">{post.title}</span>
+            <time class="type-meta shrink-0" datetime={post.publishedAt}>
+              {post.dateLabel}
+            </time>
           </a>
           {post.image && (
             <div class="writing-touch" id={panelId} hidden>
@@ -53,7 +56,6 @@ const { posts } = Astro.props;
 
 <style>
   .writing-row {
-    display: block;
     position: relative;
     z-index: 0;
   }
