@@ -418,6 +418,130 @@ for (const width of [1440, 390]) {
 
   await page.close();
 }
+
+async function tapCheck(path, width, label) {
+  const context = await browser.newContext({
+    viewport: { width, height: 1100 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  const targets = await page.evaluate(() => {
+    const previewRows = [...document.querySelectorAll("[data-preview-row][aria-controls]")];
+    const silentRows = [...document.querySelectorAll("[data-speaking-title][data-preview-row]:not([aria-controls])")];
+    return [
+      ...previewRows.map((el, index) => ({
+        kind: "preview",
+        index,
+        title: (el.textContent || "").trim().replace(/\s+/g, " "),
+      })),
+      ...silentRows.map((el, index) => ({
+        kind: "silent",
+        index,
+        title: (el.textContent || "").trim().replace(/\s+/g, " "),
+      })),
+    ];
+  });
+  let checked = 0;
+  let previewCount = 0;
+  let silentCount = 0;
+  for (const target of targets) {
+    await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const locator =
+      target.kind === "preview"
+        ? page.locator("[data-preview-row][aria-controls]").nth(target.index)
+        : page.locator("[data-speaking-title][data-preview-row]:not([aria-controls])").nth(target.index);
+    await locator.scrollIntoViewIfNeeded();
+    await locator.tap({ force: true });
+    await page.waitForTimeout(200);
+    const metrics = await page.evaluate(({ kind, index }) => {
+      const el =
+        kind === "preview"
+          ? document.querySelectorAll("[data-preview-row][aria-controls]")[index]
+          : document.querySelectorAll("[data-speaking-title][data-preview-row]:not([aria-controls])")[index];
+      const panelId = el?.getAttribute("aria-controls");
+      const panel = panelId ? document.getElementById(panelId) : null;
+      const img = panel?.querySelector("img");
+      const column = document.querySelector("main");
+      const columnBox = column.getBoundingClientRect();
+      const panelBox = panel && !panel.hidden ? panel.getBoundingClientRect() : null;
+      const imgBox = img && panel && !panel.hidden ? img.getBoundingClientRect() : null;
+      const summary = panel?.querySelector(".writing-touch-summary");
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        innerWidth: window.innerWidth,
+        expanded: el?.getAttribute("aria-expanded") || null,
+        panelRight: panelBox?.right ?? null,
+        panelWidth: panelBox?.width ?? null,
+        imgWidth: imgBox?.width ?? null,
+        columnRight: columnBox.right,
+        columnWidth: columnBox.width,
+        summaryWhiteSpace: summary ? getComputedStyle(summary).whiteSpace : null,
+        coverRatio: (() => {
+          const cover = panel?.querySelector(".writing-touch-cover");
+          if (!cover || panel.hidden) return null;
+          const box = cover.getBoundingClientRect();
+          return box.height ? box.width / box.height : null;
+        })(),
+      };
+    }, target);
+    checked++;
+    if (target.kind === "preview") previewCount++;
+    else silentCount++;
+    const where = `${width}px ${label} ${target.title}`;
+    if (metrics.scrollWidth > metrics.innerWidth) {
+      fail(`${where} scrollWidth ${metrics.scrollWidth} > innerWidth ${metrics.innerWidth}`);
+    }
+    if (metrics.scrollWidth > metrics.clientWidth) {
+      fail(`${where} scrollWidth ${metrics.scrollWidth} > clientWidth ${metrics.clientWidth}`);
+    }
+    if (metrics.scrollWidth > width) {
+      fail(`${where} scrollWidth ${metrics.scrollWidth} > viewport ${width}`);
+    }
+    if (target.kind === "preview") {
+      if (metrics.expanded !== "true") fail(`${where} tap did not expand the panel`);
+      if (metrics.panelRight == null) fail(`${where} expanded panel missing`);
+      else if (metrics.panelRight > metrics.columnRight + 1) {
+        fail(`${where} panel right ${metrics.panelRight.toFixed(1)} > column right ${metrics.columnRight.toFixed(1)}`);
+      }
+      if (metrics.imgWidth != null && metrics.imgWidth > metrics.columnWidth + 1) {
+        fail(`${where} image width ${metrics.imgWidth.toFixed(1)} > column width ${metrics.columnWidth.toFixed(1)}`);
+      }
+      if (metrics.panelWidth != null && metrics.panelWidth > metrics.columnWidth + 1) {
+        fail(`${where} panel width ${metrics.panelWidth.toFixed(1)} > column width ${metrics.columnWidth.toFixed(1)}`);
+      }
+      if (metrics.coverRatio != null && Math.abs(metrics.coverRatio - 16 / 9) > 0.05) {
+        fail(`${where} cover aspect ${metrics.coverRatio.toFixed(3)} is not 16:9`);
+      }
+      console.log(
+        `NOTE  ${where}: scroll ${metrics.scrollWidth}/${metrics.clientWidth} inner ${metrics.innerWidth}, panel ${metrics.panelWidth?.toFixed(1)} / column ${metrics.columnWidth.toFixed(1)}, image ${metrics.imgWidth?.toFixed(1) ?? "none"}`,
+      );
+    } else {
+      if (metrics.expanded === "true") fail(`${where} no-recording tap expanded a panel`);
+      console.log(
+        `NOTE  ${where}: no-recording scroll ${metrics.scrollWidth}/${metrics.clientWidth} inner ${metrics.innerWidth}`,
+      );
+    }
+  }
+  if (!previewCount) fail(`${width}px ${label} found no preview rows to tap`);
+  if (path === "/speaking" && !silentCount) fail(`${width}px ${label} found no no-recording row to tap`);
+  if (path === "/" && previewCount < 5) fail(`${width}px ${label} tapped ${previewCount} homepage preview rows`);
+  if (!checked) fail(`${width}px ${label} found no rows to tap`);
+  else if (!failures.some((msg) => msg.startsWith(`${width}px ${label} `))) {
+    pass(`${width}px ${label} tap panels stay inside the content column`);
+  }
+  await context.close();
+}
+
+for (const width of [390, 834]) {
+  await tapCheck("/speaking", width, "speaking");
+  await tapCheck("/", width, "homepage writing and speaking");
+}
 await browser.close();
 
 if (failures.length) {
