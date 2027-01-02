@@ -89,9 +89,31 @@ const groups = yearRail
                     <li class="speaking-year-entry" data-speaking-row>
                       {appearances ? (
                         <>
-                          <span class="speaking-row type-list-title min-w-0" data-speaking-title>
-                            {talk.title}
-                          </span>
+                          {appearancePreview(appearances[0]) ? (
+                            <a
+                              class="speaking-row type-list-title min-w-0 no-underline hover:text-primary"
+                              href={appearances[0].href}
+                              data-speaking-title
+                              data-preview-row=""
+                              data-preview-src={appearances[0].image?.src}
+                              data-preview-srcset={appearances[0].image?.srcset}
+                              data-preview-kind={appearances[0].media?.kind}
+                              data-preview-host={appearances[0].media?.host}
+                              data-preview-icon={appearances[0].pill?.icon}
+                              data-preview-label={appearances[0].pill?.label}
+                              data-preview-title={talk.title}
+                              data-preview-date={appearances[0].media?.kind === "audio" ? appearances[0].media.date : undefined}
+                              data-preview-venue={appearances[0].venue}
+                              aria-expanded="false"
+                              aria-controls={`${panelId}-0`}
+                            >
+                              {talk.title}
+                            </a>
+                          ) : (
+                            <span class="speaking-row type-list-title min-w-0" data-speaking-title>
+                              {talk.title}
+                            </span>
+                          )}
                           <span class="speaking-venues type-meta">
                             {appearances.map((appearance, appearanceIndex) => {
                               const appearanceId = `${panelId}-${appearanceIndex}`;
@@ -275,9 +297,31 @@ const groups = yearRail
           >
             {appearances ? (
               <>
-                <span class="speaking-row type-list-title min-w-0" data-speaking-title>
-                  {talk.title}
-                </span>
+                {appearancePreview(appearances[0]) ? (
+                  <a
+                    class="speaking-row type-list-title min-w-0 no-underline hover:text-primary"
+                    href={appearances[0].href}
+                    data-speaking-title
+                    data-preview-row=""
+                    data-preview-src={appearances[0].image?.src}
+                    data-preview-srcset={appearances[0].image?.srcset}
+                    data-preview-kind={appearances[0].media?.kind}
+                    data-preview-host={appearances[0].media?.host}
+                    data-preview-icon={appearances[0].pill?.icon}
+                    data-preview-label={appearances[0].pill?.label}
+                    data-preview-title={talk.title}
+                    data-preview-date={appearances[0].media?.kind === "audio" ? appearances[0].media.date : undefined}
+                    data-preview-venue={appearances[0].venue}
+                    aria-expanded="false"
+                    aria-controls={`${panelId}-0`}
+                  >
+                    {talk.title}
+                  </a>
+                ) : (
+                  <span class="speaking-row type-list-title min-w-0" data-speaking-title>
+                    {talk.title}
+                  </span>
+                )}
                 <span class="speaking-venues type-meta">
                   {appearances.map((appearance, appearanceIndex) => {
                     const appearanceId = `${panelId}-${appearanceIndex}`;

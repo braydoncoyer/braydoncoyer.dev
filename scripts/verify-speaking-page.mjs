@@ -542,6 +542,119 @@ for (const width of [390, 834]) {
   await tapCheck("/speaking", width, "speaking");
   await tapCheck("/", width, "homepage writing and speaking");
 }
+
+async function rowFillCheck(width) {
+  const context = await browser.newContext({
+    viewport: { width, height: 1100 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto(`${origin}/speaking`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  const rows = page.locator("[data-speaking-row]");
+  const count = await rows.count();
+  if (!count) fail(`${width}px speaking found no rows for the column width check`);
+  for (let i = 0; i < count; i++) {
+    await page.goto(`${origin}/speaking`, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const row = page.locator("[data-speaking-row]").nth(i);
+    const title = ((await row.locator("[data-speaking-title]").innerText()) || "").trim().replace(/\s+/g, " ");
+    const metrics = await row.evaluate((el) => {
+      const column = document.querySelector("main");
+      const rowBox = el.getBoundingClientRect();
+      const columnBox = column.getBoundingClientRect();
+      const titleEl = el.querySelector("[data-speaking-title]");
+      const titleBox = titleEl.getBoundingClientRect();
+      return {
+        rowWidth: rowBox.width,
+        columnWidth: columnBox.width,
+        columnRight: columnBox.right,
+        titleTop: titleBox.top,
+        titleHeight: titleBox.height,
+        hasPreview: Boolean(el.querySelector("[data-preview-row][aria-controls]")),
+      };
+    });
+    const where = `${width}px speaking ${title}`;
+    if (Math.abs(metrics.rowWidth - metrics.columnWidth) > 1) {
+      fail(`${where} row width ${metrics.rowWidth.toFixed(1)} != column width ${metrics.columnWidth.toFixed(1)}`);
+    } else {
+      console.log(
+        `NOTE  ${where}: row ${metrics.rowWidth.toFixed(1)} / column ${metrics.columnWidth.toFixed(1)}`,
+      );
+    }
+    await row.scrollIntoViewIfNeeded();
+    const titleBox = await row.locator("[data-speaking-title]").boundingBox();
+    const columnRight = await row.evaluate((el) => {
+      return document.querySelector("main").getBoundingClientRect().right;
+    });
+    await page.touchscreen.tap(columnRight - 8, titleBox.y + titleBox.height / 2);
+    await page.waitForTimeout(200);
+    const expanded = await row.evaluate((el) =>
+      [...el.querySelectorAll("[data-preview-row][aria-controls]")].some(
+        (item) => item.getAttribute("aria-expanded") === "true",
+      ),
+    );
+    if (metrics.hasPreview && !expanded) fail(`${where} right-edge tap did not expand the row`);
+    if (!metrics.hasPreview && expanded) fail(`${where} right-edge tap expanded a no-recording row`);
+  }
+  if (!failures.some((msg) => msg.startsWith(`${width}px speaking `) && (msg.includes("row width") || msg.includes("right-edge")))) {
+    pass(`${width}px speaking rows fill the content column and a right-edge tap expands preview rows`);
+  }
+  await context.close();
+}
+
+for (const width of [390, 500, 639]) {
+  await rowFillCheck(width);
+}
+
+{
+  const desktop = await browser.newContext({
+    viewport: { width: 1440, height: 1100 },
+  });
+  const page = await desktop.newPage();
+  await page.goto(`${origin}/speaking`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  const title = page.locator("[data-speaking-title]", { hasText: "Behind the Scenes of Tailwind CSS" }).first();
+  await title.hover();
+  await page.waitForTimeout(200);
+  const cardOpen = await page.locator("[data-writing-card]").getAttribute("data-open");
+  if (cardOpen !== "true") fail("hovering Behind the Scenes of Tailwind CSS did not open the card");
+  else pass("hovering Behind the Scenes of Tailwind CSS opens the card");
+  const titleHref = await title.getAttribute("href");
+  const newestHref = await page.locator("[data-speaking-venue]", { hasText: "React Miami 2026" }).getAttribute("href");
+  if (!titleHref || titleHref !== newestHref) {
+    fail(`Behind the Scenes title href ${titleHref} does not match React Miami 2026 ${newestHref}`);
+  } else pass("Behind the Scenes title links to React Miami 2026");
+  await desktop.close();
+
+  const touch = await browser.newContext({
+    viewport: { width: 390, height: 1100 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+  });
+  const touchPage = await touch.newPage();
+  await touchPage.goto(`${origin}/speaking`, { waitUntil: "networkidle" });
+  await touchPage.evaluate(() => document.fonts.ready);
+  const touchTitle = touchPage.locator("[data-speaking-title]", { hasText: "Behind the Scenes of Tailwind CSS" }).first();
+  await touchTitle.scrollIntoViewIfNeeded();
+  await touchTitle.tap({ force: true });
+  await touchPage.waitForTimeout(200);
+  const expanded = await touchTitle.getAttribute("aria-expanded");
+  const panelHidden = await touchPage.evaluate(() => {
+    const title = [...document.querySelectorAll("[data-speaking-title]")].find((el) =>
+      (el.textContent || "").includes("Behind the Scenes of Tailwind CSS"),
+    );
+    const panel = document.getElementById(title?.getAttribute("aria-controls") || "");
+    return !panel || panel.hidden;
+  });
+  if (expanded !== "true" || panelHidden) fail("first tap on Behind the Scenes of Tailwind CSS did not expand the title");
+  else pass("first tap on Behind the Scenes of Tailwind CSS expands the title");
+  await touch.close();
+}
+
 await browser.close();
 
 if (failures.length) {
