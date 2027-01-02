@@ -1,8 +1,64 @@
 ---
 import Base from "../layouts/Base.astro";
+import PreviewCard from "../components/PreviewCard.astro";
+import SpeakingList from "../components/SpeakingList.astro";
+import { talksAndPresentations, videosAndPodcasts } from "../data/talks";
+import { resolveTalkPreview } from "../lib/talk-preview";
+
+const presentations = await Promise.all(talksAndPresentations.map(resolveTalkPreview));
+const videos = await Promise.all(videosAndPodcasts.map(resolveTalkPreview));
+const canonical = new URL("/speaking", Astro.site).href.replace(/\/$/, "");
+const description =
+  "My conference talks, meetup sessions, podcasts and video appearances.";
 ---
 
-<Base title="Speaking" description="Talks and videos will be listed here.">
+<Base
+  title="Speaking"
+  description={description}
+  canonical={canonical}
+  image="/braydon_coyer_blogfolio_og.jpg"
+>
   <h1 class="type-hero m-0">Speaking</h1>
-  <p class="type-body mt-4 mb-0">Talks and videos will be listed here.</p>
+  <div class="mt-8" data-preview-list>
+    <section data-speaking-section="talks">
+      <div class="speaking-section-head">
+        <h2 class="type-label m-0">talks && presentations</h2>
+        <span class="type-label" data-speaking-count>{presentations.length}</span>
+      </div>
+      <div class="mt-5">
+        <SpeakingList
+          talks={presentations}
+          idPrefix="speaking-talk"
+          showSummary
+          yearRail
+          density="talks"
+        />
+      </div>
+    </section>
+    <section class="mt-20" data-speaking-section="videos">
+      <div class="speaking-section-head">
+        <h2 class="type-label m-0">videos && podcasts</h2>
+        <span class="type-label" data-speaking-count>{videos.length}</span>
+      </div>
+      <div class="mt-5">
+        <SpeakingList
+          talks={videos}
+          idPrefix="speaking-video"
+          showSummary
+          yearRail
+          density="videos"
+        />
+      </div>
+    </section>
+    <PreviewCard />
+  </div>
 </Base>
+
+<style>
+  .speaking-section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+</style>

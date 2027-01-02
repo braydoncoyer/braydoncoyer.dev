@@ -42,21 +42,7 @@ export default defineConfig({
       hastPlugins: [firstImagePriority()],
     }),
   },
-  integrations: [
-    mdx(),
-    {
-      name: "preview-fixtures",
-      hooks: {
-        "astro:config:setup": ({ injectRoute }) => {
-          if (process.env.PREVIEW_FIXTURES !== "1") return;
-          injectRoute({
-            pattern: "/speaking-preview-fixture",
-            entrypoint: "./src/fixtures/speaking-preview-fixture.astro",
-          });
-        },
-      },
-    },
-  ],
+  integrations: [mdx()],
   vite: {
     plugins: [tailwindcss()],
   },

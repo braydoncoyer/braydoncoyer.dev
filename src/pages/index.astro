@@ -12,7 +12,8 @@ import SpeakingList from "../components/SpeakingList.astro";
 import WritingList from "../components/WritingList.astro";
 import FooterCommit from "../components/FooterCommit.astro";
 import FooterLive from "../components/FooterLive.astro";
-import { footer, projects, talks } from "../data/home";
+import { footer, projects } from "../data/home";
+import { homeTalks } from "../data/talks";
 import { resolveLastCommit } from "../lib/last-commit";
 import { MUSEUM_ORIGIN } from "../lib/museum";
 import { formatWritingDate, type WritingPreview } from "../lib/writing-preview";
@@ -54,7 +55,15 @@ const writing: WritingPreview[] = await Promise.all(
     };
   }),
 );
-const speaking = await Promise.all(talks.map(resolveTalkPreview));
+const speaking = await Promise.all(
+  homeTalks.map((talk) =>
+    resolveTalkPreview({
+      ...talk,
+      venue: talk.homeVenue ?? talk.venue,
+      appearances: undefined,
+    }),
+  ),
+);
 const museum = await getCollection("museum");
 const lastCommit = await resolveLastCommit();
 ---
