@@ -135,11 +135,17 @@ for (const entry of expected) {
   const venues = entry.appearances.length
     ? entry.appearances.map((item) => item.venue)
     : [entry.venue];
-  const row = rows.find((html) => html.includes(entry.title));
+  const pageText = decode(speakingHtml).replace(/'/g, "’");
+  const row = rows.find((html) => html.replace(/'/g, "’").includes(entry.title.replace(/'/g, "’")));
   const titleOk = Boolean(row);
   const decoded = decode(speakingHtml);
-  const venueOk = venues.every((venue) => speakingHtml.includes(venue) || decoded.includes(venue));
-  const hrefOk = hrefs.every((href) => speakingHtml.includes(href) || speakingHtml.includes(href.replace(/&/g, "&amp;")));
+  const venueOk = venues.every((venue) => speakingHtml.includes(venue) || decoded.includes(venue) || pageText.includes(venue.replace(/'/g, "’")));
+  const hrefOk = hrefs.every((href) => {
+    const clean = href.replace(/([?&])si=[^&]+&?/, "$1").replace(/[?&]$/, "").replace("?&", "?");
+    return [href, clean, href.replace(/&/g, "&amp;"), clean.replace(/&/g, "&amp;")].some(
+      (candidate) => speakingHtml.includes(candidate),
+    );
+  });
   const noLinkOk = entry.href || entry.appearances.length ? true : row ? !/<a\b/.test(row) : false;
   const ok = titleOk && venueOk && hrefOk && noLinkOk;
   const status = ok ? "ok" : "MISSING";
@@ -159,7 +165,9 @@ for (const entry of expected) {
   );
 }
 
-const extra = rows.filter((html) => !seenTitles.some((title) => html.includes(title)));
+const extra = rows.filter(
+  (html) => !seenTitles.some((title) => html.replace(/'/g, "’").includes(title.replace(/'/g, "’"))),
+);
 if (extra.length) fail(`extra speaking rows: ${extra.length}`);
 else pass(`no extra rows beyond ${expected.length} v4 entries`);
 if (rows.length !== expected.length) {
@@ -209,7 +217,7 @@ for (const width of [1440, 390]) {
   await page.goto(speakingUrl, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   for (const entry of distinct) {
-    const summary = page.locator("[data-speaking-summary]").filter({ hasText: distinctDescription(entry) });
+    const summary = page.locator("[data-speaking-summary]").filter({ hasText: distinctDescription(entry).replace(/'/g, "’") });
     const count = await summary.count();
     const visible = count === 1 && (await summary.first().isVisible());
     if (!visible) {
@@ -281,8 +289,8 @@ for (const width of [1440, 390]) {
       titles: [
         ["Behind the Scenes of Tailwind CSS"],
         [
-          "What's New in Tailwind CSS v4?",
-          "The Power of a Second Brain in a Developer's Workflow",
+          "What’s New in Tailwind CSS v4?",
+          "The Power of a Second Brain in a Developer’s Workflow",
           "Choosing Blog Topics and Boosting Content with SEO",
         ],
         [
@@ -653,6 +661,128 @@ for (const width of [390, 500, 639]) {
   if (expanded !== "true" || panelHidden) fail("first tap on Behind the Scenes of Tailwind CSS did not expand the title");
   else pass("first tap on Behind the Scenes of Tailwind CSS expands the title");
   await touch.close();
+}
+
+{
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 1100 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await context.newPage();
+  await page.goto(`${origin}/speaking`, { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  const rows = page.locator("[data-speaking-row]");
+  const count = await rows.count();
+  let checked = 0;
+  for (let i = 0; i < count; i++) {
+    await page.goto(`${origin}/speaking`, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const row = page.locator("[data-speaking-row]").nth(i);
+    const preview = row.locator("[data-preview-row][aria-controls]").first();
+    if (!(await preview.count())) continue;
+    const title = ((await row.locator("[data-speaking-title]").innerText()) || "").trim().replace(/\s+/g, " ");
+    await preview.scrollIntoViewIfNeeded();
+    await preview.tap({ force: true });
+    await page.waitForTimeout(200);
+    const dupes = await row.evaluate((el) => {
+      const visible = (node) => {
+        if (!(node instanceof HTMLElement) || node.hidden || node.closest("[hidden]")) return false;
+        const style = getComputedStyle(node);
+        return style.display !== "none" && style.visibility !== "hidden";
+      };
+      const panel = el.querySelector(".writing-touch:not([hidden])");
+      const summary = panel?.querySelector(".writing-touch-summary");
+      const description = el.querySelector("[data-speaking-summary]");
+      const descriptionText = description && visible(description)
+        ? (description.textContent || "").trim().replace(/\s+/g, " ")
+        : "";
+      const repeats = [];
+      if (summary && visible(summary)) repeats.push("panel summary is visible");
+      if (descriptionText) {
+        const hits = [...el.querySelectorAll("p, span, a")].filter((node) => {
+          if (!visible(node)) return false;
+          return (node.textContent || "").trim().replace(/\s+/g, " ") === descriptionText;
+        });
+        if (hits.length !== 1) repeats.push(`description appears ${hits.length} times`);
+      }
+      return repeats;
+    });
+    checked++;
+    if (dupes.length) fail(`390px speaking ${title} repeats visible text: ${dupes.join("; ")}`);
+    else console.log(`NOTE  390px speaking ${title}: expanded row has no repeated visible text`);
+  }
+  if (!checked) fail("390px speaking found no preview rows for the duplicate text check");
+  else if (!failures.some((msg) => msg.includes("repeats visible text"))) {
+    pass("390px speaking expanded rows do not repeat visible text");
+  }
+  await context.close();
+
+  const home = await browser.newContext({
+    viewport: { width: 390, height: 1100 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    isMobile: true,
+  });
+  const homePage = await home.newPage();
+  await homePage.goto(`${origin}/`, { waitUntil: "networkidle" });
+  const homeRow = homePage.locator("[data-preview-row]", { hasText: "Second Brain" }).first();
+  await homeRow.tap({ force: true });
+  await homePage.waitForTimeout(200);
+  const homeSummary = await homePage.evaluate(() => {
+    const panel = document.querySelector(".writing-touch:not([hidden])");
+    const summary = panel?.querySelector(".writing-touch-summary");
+    return summary && !panel.hidden ? (summary.textContent || "").trim() : "";
+  });
+  if (!homeSummary) fail("homepage tap panel lost its summary");
+  else pass("homepage tap panel still shows its summary");
+  await home.close();
+}
+
+{
+  const catalog = await import("../src/data/talks.ts");
+  const catalogTalks = [...catalog.talksAndPresentations, ...catalog.videosAndPodcasts];
+  if (catalog.homeTalks.length !== 4) fail(`homepage talks length ${catalog.homeTalks.length}, expected 4`);
+  catalog.homeTalks.forEach((talk, index) => {
+    const match = catalogTalks.find((entry) => entry.id && entry.id === talk.id) || catalogTalks.find((entry) => entry.title === talk.title);
+    if (match !== talk) fail(`homepage talk ${index} is not the catalog object for ${talk.title}`);
+    if (match && (match.title !== talk.title || match.href !== talk.href || match.summary !== talk.summary)) {
+      fail(`homepage talk ${index} strings differ from the catalog entry`);
+    }
+  });
+  if (!failures.some((msg) => msg.startsWith("homepage talk"))) {
+    pass("homepage talks are the catalog objects and strings");
+  }
+  const straight = catalogTalks.filter((talk) => /[']/.test(`${talk.title}${talk.summary}${talk.venue}`));
+  if (straight.length) fail(`catalog still uses a straight apostrophe: ${straight.map((talk) => talk.title).join("; ")}`);
+  else pass("catalog uses the typographic apostrophe");
+  const tracked = catalogTalks.flatMap((talk) => [
+    talk.href,
+    ...(talk.appearances || []).map((appearance) => appearance.href),
+  ]).filter((href) => href && /[?&]si=/.test(href));
+  if (tracked.length) fail(`catalog still has si= share params: ${tracked.join("; ")}`);
+  else pass("catalog URLs have no si= share params");
+
+  const homeHtml = await fetch(`${origin}/`).then((res) => res.text());
+  const speakingHtml = await fetch(`${origin}/speaking`).then((res) => res.text());
+  for (const talk of catalog.homeTalks) {
+    if (!homeHtml.includes(talk.title) || !speakingHtml.includes(talk.title)) {
+      fail(`shared title missing from a page: ${talk.title}`);
+    }
+    if (talk.href && (!homeHtml.includes(talk.href) || !speakingHtml.includes(talk.href))) {
+      fail(`shared href missing from a page: ${talk.href}`);
+    }
+  }
+  if (homeHtml.includes("Developer's Workflow") || speakingHtml.includes("Developer's Workflow")) {
+    fail("a speaking title still uses a straight apostrophe");
+  }
+  if (/[?&]si=/.test(homeHtml) || /[?&](?:amp;)?si=/.test(speakingHtml)) {
+    fail("a speaking URL still includes si=");
+  }
+  if (!failures.some((msg) => msg.includes("shared title") || msg.includes("shared href") || msg.includes("straight apostrophe") || msg.includes("si="))) {
+    pass("homepage and speaking share the catalog titles and hrefs");
+  }
 }
 
 await browser.close();

@@ -299,7 +299,7 @@ async function desktopPage(target, extra = {}) {
   if (previewHits.length) fail(`/speaking loaded preview images before hover: ${previewHits.join(", ")}`);
   else pass("/speaking loaded 0 preview images before hover");
 
-  const youtube = page.locator("[data-preview-row]").filter({ hasText: "What's New in Tailwind CSS v4?" });
+  const youtube = page.locator("[data-preview-row]").filter({ hasText: "What’s New in Tailwind CSS v4?" });
   await youtube.scrollIntoViewIfNeeded();
   await page.waitForTimeout(180);
   const youtubeBox = await youtube.boundingBox();

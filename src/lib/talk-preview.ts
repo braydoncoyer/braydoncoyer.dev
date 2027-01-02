@@ -31,8 +31,10 @@ export type TalkPreviewAppearance = {
 };
 
 export type TalkPreview = {
+  id?: string;
   title: string;
   venue: string;
+  homeVenue?: string;
   href: string | null;
   summary: string;
   media: TalkMedia | null;

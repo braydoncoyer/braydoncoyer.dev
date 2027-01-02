@@ -32,6 +32,10 @@ function distinctSummary(talk: TalkPreview) {
   return showSummary && normalize(talk.summary) !== normalize(talk.title);
 }
 
+function venueLabel(talk: TalkPreview) {
+  return !showSummary && talk.homeVenue ? talk.homeVenue : talk.venue;
+}
+
 const groups = yearRail
   ? groupTalksByYear(talks)
   : [{ year: null as number | null, talks: [...talks] }];
@@ -188,7 +192,7 @@ const groups = yearRail
                                   )}
                                   <span class="writing-edge" aria-hidden="true" />
                                 </div>
-                                <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
+                                {!showSummary && <p class="writing-touch-summary">{talk.summary}</p>}
                                 <a class="writing-touch-open" href={appearance.href}>
                                   {appearance.cta}
                                 </a>
@@ -261,7 +265,7 @@ const groups = yearRail
                             {talk.pill && <HostPill label={talk.pill.label} icon={talk.pill.icon} />}
                             <span class="writing-edge" aria-hidden="true" />
                           </div>
-                          <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
+                          {!showSummary && <p class="writing-touch-summary">{talk.summary}</p>}
                           <a class="writing-touch-open" href={talk.href}>
                             {talk.cta}
                           </a>
@@ -389,7 +393,7 @@ const groups = yearRail
                         )}
                         <span class="writing-edge" aria-hidden="true" />
                       </div>
-                      <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
+                      {!showSummary && <p class="writing-touch-summary">{talk.summary}</p>}
                       <a class="writing-touch-open" href={appearance.href}>
                         {appearance.cta}
                       </a>
@@ -426,7 +430,7 @@ const groups = yearRail
                 {talk.title}
               </span>
             )}
-            {!appearances && <span class="type-meta">{talk.venue}</span>}
+            {!appearances && <span class="type-meta">{venueLabel(talk)}</span>}
             {!appearances && summaryVisible && (
               <p
                 class="speaking-summary type-body m-0"
@@ -462,7 +466,7 @@ const groups = yearRail
                   {talk.pill && <HostPill label={talk.pill.label} icon={talk.pill.icon} />}
                   <span class="writing-edge" aria-hidden="true" />
                 </div>
-                <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
+                {!showSummary && <p class="writing-touch-summary">{talk.summary}</p>}
                 <a class="writing-touch-open" href={talk.href}>
                   {talk.cta}
                 </a>

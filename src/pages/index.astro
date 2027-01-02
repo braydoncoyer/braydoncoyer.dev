@@ -55,7 +55,15 @@ const writing: WritingPreview[] = await Promise.all(
     };
   }),
 );
-const speaking = await Promise.all(homeTalks.map(resolveTalkPreview));
+const speaking = await Promise.all(
+  homeTalks.map((talk) =>
+    resolveTalkPreview({
+      ...talk,
+      venue: talk.homeVenue ?? talk.venue,
+      appearances: undefined,
+    }),
+  ),
+);
 const museum = await getCollection("museum");
 const lastCommit = await resolveLastCommit();
 ---
