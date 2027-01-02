@@ -40,6 +40,7 @@ export type TalkPreview = {
   pill: { label: string; icon: HostIcon } | null;
   cta: "Watch →" | "Listen →" | null;
   appearances: readonly TalkPreviewAppearance[] | null;
+  year?: number | null;
 };
 
 const talkImages = import.meta.glob<{ default: ImageMetadata }>(

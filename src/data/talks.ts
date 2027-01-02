@@ -14,8 +14,35 @@ export type Talk = {
   href: string | null;
   summary: string;
   media: TalkMedia | null;
+  year?: number | null;
   appearances?: readonly TalkAppearance[];
 };
+
+export type TalkYearGroup<T extends { year?: number | null }> = {
+  year: number | null;
+  talks: T[];
+};
+
+export function groupTalksByYear<T extends { year?: number | null }>(
+  talks: readonly T[],
+): TalkYearGroup<T>[] {
+  const dated = new Map<number, T[]>();
+  const undated: T[] = [];
+  for (const talk of talks) {
+    if (talk.year == null) {
+      undated.push(talk);
+      continue;
+    }
+    const group = dated.get(talk.year) ?? [];
+    group.push(talk);
+    dated.set(talk.year, group);
+  }
+  const years = [...dated.keys()].sort((a, b) => b - a);
+  return [
+    ...years.map((year) => ({ year, talks: dated.get(year) ?? [] })),
+    ...(undated.length ? [{ year: null, talks: undated }] : []),
+  ];
+}
 
 export const talksAndPresentations: readonly Talk[] = [
   {
@@ -25,6 +52,7 @@ export const talksAndPresentations: readonly Talk[] = [
     summary:
       "Ever peeked into Tailwind's source code? You'll see exactly how thousands of utility classes get generated, the purging techniques that scan your templates to slash bundle sizes, and how JIT compilation delivers unlimited arbitrary values without tanking performance.",
     media: { kind: "video", host: "youtube", image: "mPcRf-wHOFQ" },
+    year: 2026,
     appearances: [
       {
         venue: "React Miami 2026",
@@ -45,6 +73,7 @@ export const talksAndPresentations: readonly Talk[] = [
     summary:
       "Tailwind CSS v4 brings numerous enhancements to the developer experience. In this session, we'll explore the key changes and new features to help you prepare for the official release of v4.",
     media: { kind: "video", host: "youtube", image: "Ils_dA_fHmY" },
+    year: 2024,
   },
   {
     title: "The Power of a Second Brain in a Developer's Workflow",
@@ -57,6 +86,7 @@ export const talksAndPresentations: readonly Talk[] = [
       host: "gitnation",
       image: "the-power-of-a-second-brain-in-a-developers-workflow",
     },
+    year: 2024,
   },
   {
     title: "Choosing Blog Topics and Boosting Content with SEO",
@@ -65,6 +95,7 @@ export const talksAndPresentations: readonly Talk[] = [
     summary:
       "Learn the art of selecting high-traffic article topics and mastering effective writing and formatting techniques to maximize engagement and readership.",
     media: { kind: "video", host: "youtube", image: "VS01DHSnGV0" },
+    year: 2024,
   },
   {
     title: "The Nest Big Thing in CSS: An Introduction to Native Class Nesting",
@@ -73,6 +104,7 @@ export const talksAndPresentations: readonly Talk[] = [
     summary:
       "Let's explore native class nesting in CSS! We'll cover the fundamentals of nesting, its benefits, and browser support.",
     media: { kind: "video", host: "youtube", image: "4lNEn9bY-GE" },
+    year: 2023,
   },
   {
     title: "Reactivity Without the Headache - An Introduction to Angular Signals",
@@ -81,6 +113,7 @@ export const talksAndPresentations: readonly Talk[] = [
     summary:
       "Learn how Angular Signals introduce a new reactive way to track state across your application. We'll refactor real code to use this new reactive pattern to simplify and minimize the codebase.",
     media: null,
+    year: null,
   },
   {
     title: "Application Confidence - An Introduction to Testing React",
@@ -89,6 +122,7 @@ export const talksAndPresentations: readonly Talk[] = [
     summary:
       "An introducing to testing React Applications with the React Testing Library!",
     media: null,
+    year: null,
   },
   {
     title: "Live Link Previews with Next.js",
@@ -97,6 +131,7 @@ export const talksAndPresentations: readonly Talk[] = [
     summary:
       "Learn how to display a preview of an externally linked site in your Next.js application!",
     media: null,
+    year: null,
   },
   {
     title: "FullStack <development /> Chat",
@@ -105,6 +140,7 @@ export const talksAndPresentations: readonly Talk[] = [
     summary:
       "I was invited by a Shashi Lo to be a speaker on his Twitter Space discussing Fullstack development.",
     media: { kind: "audio", host: "x", date: "Feb 2023" },
+    year: 2023,
   },
 ];
 
@@ -115,6 +151,7 @@ export const videosAndPodcasts: readonly Talk[] = [
     href: "https://www.youtube.com/watch?v=saFS_yVZ5o8",
     summary: "How AI Changed My Workflow as a Frontend Engineer",
     media: { kind: "video", host: "youtube", image: "saFS_yVZ5o8" },
+    year: 2026,
   },
   {
     title: "Build a Devious Web Video Player in 4 Hours",
@@ -122,6 +159,7 @@ export const videosAndPodcasts: readonly Talk[] = [
     href: "https://youtu.be/bF32laUxoK0?si=UW3OGEQ4dYVSzhBV",
     summary: "Build a Devious Web Video Player in 4 Hours",
     media: { kind: "video", host: "youtube", image: "bF32laUxoK0" },
+    year: 2025,
   },
   {
     title:
@@ -131,6 +169,7 @@ export const videosAndPodcasts: readonly Talk[] = [
     summary:
       "Homeless to Software Developer! TailwindCSS Usage and Best Practices!",
     media: { kind: "video", host: "youtube", image: "eQsedvVk9sE" },
+    year: 2023,
   },
 ];
 

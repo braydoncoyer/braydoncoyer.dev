@@ -273,6 +273,149 @@ for (const width of [1440, 390]) {
     }
   }
   if (tight && gaps.length) pass(`${width}px each description sits closer to its own title than to the next title`);
+
+  const expectedGroups = [
+    {
+      section: "talks",
+      years: ["2026", "2024", "2023", "undated"],
+      titles: [
+        ["Behind the Scenes of Tailwind CSS"],
+        [
+          "What's New in Tailwind CSS v4?",
+          "The Power of a Second Brain in a Developer's Workflow",
+          "Choosing Blog Topics and Boosting Content with SEO",
+        ],
+        [
+          "The Nest Big Thing in CSS: An Introduction to Native Class Nesting",
+          "FullStack <development /> Chat",
+        ],
+        [
+          "Reactivity Without the Headache - An Introduction to Angular Signals",
+          "Application Confidence - An Introduction to Testing React",
+          "Live Link Previews with Next.js",
+        ],
+      ],
+    },
+    {
+      section: "videos",
+      years: ["2026", "2025", "2023"],
+      titles: [
+        ["How AI Changed My Workflow as a Frontend Engineer"],
+        ["Build a Devious Web Video Player in 4 Hours"],
+        ["Homeless to Software Developer! TailwindCSS Usage and Best Practices!"],
+      ],
+    },
+  ];
+
+  const grouping = await page.$$eval("[data-speaking-section]", (sections) =>
+    sections.map((section) => ({
+      section: section.getAttribute("data-speaking-section"),
+      count: section.querySelector("[data-speaking-count]")?.textContent?.trim() || "",
+      groups: [...section.querySelectorAll("[data-speaking-year-group]")].map((group) => {
+        const label = group.querySelector("[data-speaking-year]");
+        const titles = [...group.querySelectorAll("[data-speaking-title]")].map((title) =>
+          title.textContent.trim(),
+        );
+        const labelBox = label?.getBoundingClientRect();
+        const firstTitle = group.querySelector("[data-speaking-title]")?.getBoundingClientRect();
+        return {
+          year: group.getAttribute("data-year"),
+          labels: group.querySelectorAll("[data-speaking-year]").length,
+          labelText: label?.textContent?.trim() || "",
+          titles,
+          labelTop: labelBox?.top ?? null,
+          labelBottom: labelBox?.bottom ?? null,
+          titleTop: firstTitle?.top ?? null,
+        };
+      }),
+    })),
+  );
+
+  if (grouping.length !== expectedGroups.length) {
+    fail(`${width}px speaking sections ${grouping.length}, expected ${expectedGroups.length}`);
+  }
+  for (const expected of expectedGroups) {
+    const section = grouping.find((item) => item.section === expected.section);
+    if (!section) {
+      fail(`${width}px missing ${expected.section} section`);
+      continue;
+    }
+    const expectedCount = String(expected.titles.flat().length);
+    if (section.count !== expectedCount) {
+      fail(`${width}px ${expected.section} count ${section.count}, expected ${expectedCount}`);
+    } else pass(`${width}px ${expected.section} count is ${expectedCount}`);
+
+    const years = section.groups.map((group) => group.year);
+    if (years.join(",") !== expected.years.join(",")) {
+      fail(`${width}px ${expected.section} year order ${years.join(", ")}, expected ${expected.years.join(", ")}`);
+    } else pass(`${width}px ${expected.section} years ${years.join(", ")}`);
+
+    expected.years.forEach((year, index) => {
+      const group = section.groups[index];
+      if (!group) {
+        fail(`${width}px ${expected.section} missing ${year} group`);
+        return;
+      }
+      if (group.labels !== 1) {
+        fail(`${width}px ${expected.section} ${year} has ${group.labels} year labels`);
+      } else if (group.labelText !== year) {
+        fail(`${width}px ${expected.section} ${year} label is ${group.labelText}`);
+      }
+      if (group.titles.join("|") !== expected.titles[index].join("|")) {
+        fail(
+          `${width}px ${expected.section} ${year} titles ${group.titles.join(" | ")}, expected ${expected.titles[index].join(" | ")}`,
+        );
+      }
+      if (width === 1440 && year !== "undated") {
+        const delta = Math.abs((group.labelTop ?? 0) - (group.titleTop ?? 0));
+        console.log(
+          `NOTE  1440px ${expected.section} ${year}: year top ${group.labelTop?.toFixed(1)}, title top ${group.titleTop?.toFixed(1)}, delta ${delta.toFixed(1)}px`,
+        );
+        if (delta > 2) {
+          fail(`1440px ${expected.section} ${year} year top is ${delta.toFixed(1)}px from the first title`);
+        }
+      }
+      if (width === 390) {
+        const gap = (group.titleTop ?? 0) - (group.labelBottom ?? 0);
+        console.log(
+          `NOTE  390px ${expected.section} ${year}: label-to-title ${gap.toFixed(1)}px`,
+        );
+        if (!(group.labelBottom != null && group.titleTop != null && group.labelBottom <= group.titleTop)) {
+          fail(`390px ${expected.section} ${year} label is not above its group`);
+        }
+      }
+    });
+    const labelCount = section.groups.reduce((sum, group) => sum + group.labels, 0);
+    if (labelCount === section.groups.length && section.groups.length === expected.years.length) {
+      pass(`${width}px ${expected.section} has one year label per group`);
+    }
+    if (
+      section.groups.every(
+        (group, index) => group.titles.join("|") === expected.titles[index].join("|"),
+      )
+    ) {
+      pass(`${width}px ${expected.section} grouping order matches the year rail`);
+    }
+  }
+  if (width === 1440) {
+    const misaligned = grouping.flatMap((section) =>
+      section.groups.filter((group) => {
+        if (group.year === "undated") return false;
+        return Math.abs((group.labelTop ?? 0) - (group.titleTop ?? 0)) > 2;
+      }),
+    );
+    if (!misaligned.length) pass("1440px each year top matches its group's first title");
+  }
+  if (width === 390) {
+    const misplaced = grouping.flatMap((section) =>
+      section.groups.filter(
+        (group) =>
+          !(group.labelBottom != null && group.titleTop != null && group.labelBottom <= group.titleTop),
+      ),
+    );
+    if (!misplaced.length) pass("390px each year label sits above its group");
+  }
+
   await page.close();
 }
 await browser.close();

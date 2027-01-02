@@ -20,18 +20,45 @@ const description =
 >
   <h1 class="type-hero m-0">Speaking</h1>
   <div class="mt-8" data-preview-list>
-    <section>
-      <h2 class="type-label m-0">talks && presentations</h2>
-      <div class="mt-4">
-        <SpeakingList talks={presentations} idPrefix="speaking-talk" showSummary />
+    <section data-speaking-section="talks">
+      <div class="speaking-section-head">
+        <h2 class="type-label m-0">talks && presentations</h2>
+        <span class="type-label" data-speaking-count>{presentations.length}</span>
+      </div>
+      <div class="mt-5">
+        <SpeakingList
+          talks={presentations}
+          idPrefix="speaking-talk"
+          showSummary
+          yearRail
+          density="talks"
+        />
       </div>
     </section>
-    <section class="mt-16">
-      <h2 class="type-label m-0">videos && podcasts</h2>
-      <div class="mt-4">
-        <SpeakingList talks={videos} idPrefix="speaking-video" showSummary />
+    <section class="mt-20" data-speaking-section="videos">
+      <div class="speaking-section-head">
+        <h2 class="type-label m-0">videos && podcasts</h2>
+        <span class="type-label" data-speaking-count>{videos.length}</span>
+      </div>
+      <div class="mt-5">
+        <SpeakingList
+          talks={videos}
+          idPrefix="speaking-video"
+          showSummary
+          yearRail
+          density="videos"
+        />
       </div>
     </section>
     <PreviewCard />
   </div>
 </Base>
+
+<style>
+  .speaking-section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+</style>

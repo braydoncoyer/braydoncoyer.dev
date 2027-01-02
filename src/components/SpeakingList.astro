@@ -2,14 +2,23 @@
 import HostPill from "./HostPill.astro";
 import type { TalkPreview, TalkPreviewAppearance } from "../lib/talk-preview";
 import { talkHasPreview } from "../lib/talk-preview";
+import { groupTalksByYear } from "../data/talks";
 
 interface Props {
   talks: readonly TalkPreview[];
   idPrefix?: string;
   showSummary?: boolean;
+  yearRail?: boolean;
+  density?: "talks" | "videos";
 }
 
-const { talks, idPrefix = "speaking-preview", showSummary = false } = Astro.props;
+const {
+  talks,
+  idPrefix = "speaking-preview",
+  showSummary = false,
+  yearRail = false,
+  density = "talks",
+} = Astro.props;
 
 function appearancePreview(appearance: TalkPreviewAppearance) {
   return talkHasPreview(appearance);
@@ -22,183 +31,405 @@ function normalize(value: string) {
 function distinctSummary(talk: TalkPreview) {
   return showSummary && normalize(talk.summary) !== normalize(talk.title);
 }
+
+const groups = yearRail
+  ? groupTalksByYear(talks)
+  : [{ year: null as number | null, talks: [...talks] }];
 ---
 
-<ul
-  class:list={[
-    "speaking-list m-0 flex list-none flex-col p-0",
-    showSummary ? "speaking-list-detailed gap-5" : "gap-3 max-sm:gap-5",
-  ]}
-  data-speaking-list
->
-  {
-    talks.map((talk, index) => {
-      const appearances = talk.appearances?.length ? talk.appearances : null;
-      const preview = talkHasPreview(talk);
-      const panelId = `${idPrefix}-${index}`;
-      const audio = talk.media?.kind === "audio" ? talk.media : null;
-      const summaryVisible = distinctSummary(talk);
-      return (
-        <li
-          class="list-meta-row"
-          data-speaking-row
-        >
-          {appearances ? (
-            <>
-              <span class="speaking-row type-list-title min-w-0" data-speaking-title>
-                {talk.title}
-              </span>
-              <span class="speaking-venues type-meta">
+{
+  yearRail ? (
+    <div
+      class:list={[
+        "speaking-years",
+        density === "videos" ? "speaking-years-videos" : "speaking-years-talks",
+      ]}
+      data-speaking-years
+    >
+      {groups.map((group, groupIndex) => {
+        const indexOffset = groups
+          .slice(0, groupIndex)
+          .reduce((sum, item) => sum + item.talks.length, 0);
+        return (
+          <div
+            class:list={["speaking-year-group", group.year == null && "is-undated"]}
+            data-speaking-year-group
+            data-year={group.year ?? "undated"}
+          >
+            {group.year != null ? (
+              <div class="speaking-year-rail">
+                <time
+                  class="speaking-year"
+                  datetime={String(group.year)}
+                  data-speaking-year
+                >
+                  {group.year}
+                </time>
+              </div>
+            ) : (
+              <div class="speaking-year-rail speaking-year-rail-empty" aria-hidden="true" />
+            )}
+            <div class="speaking-year-body">
+              {group.year == null && (
+                <p class="speaking-undated type-label m-0" data-speaking-year>
+                  undated
+                </p>
+              )}
+              <ul
+                class="speaking-list speaking-list-detailed speaking-list-year m-0 flex list-none flex-col p-0"
+                data-speaking-list
+              >
+                {group.talks.map((talk, index) => {
+                  const appearances = talk.appearances?.length ? talk.appearances : null;
+                  const preview = talkHasPreview(talk);
+                  const panelId = `${idPrefix}-${indexOffset + index}`;
+                  const audio = talk.media?.kind === "audio" ? talk.media : null;
+                  const summaryVisible = distinctSummary(talk);
+                  return (
+                    <li class="speaking-year-entry" data-speaking-row>
+                      {appearances ? (
+                        <>
+                          <span class="speaking-row type-list-title min-w-0" data-speaking-title>
+                            {talk.title}
+                          </span>
+                          <span class="speaking-venues type-meta">
+                            {appearances.map((appearance, appearanceIndex) => {
+                              const appearanceId = `${panelId}-${appearanceIndex}`;
+                              const canPreview = appearancePreview(appearance);
+                              const appearanceAudio =
+                                appearance.media?.kind === "audio" ? appearance.media : null;
+                              return (
+                                <>
+                                  {appearanceIndex > 0 && (
+                                    <span class="speaking-venue-sep" aria-hidden="true">
+                                      {" · "}
+                                    </span>
+                                  )}
+                                  <a
+                                    class="speaking-venue type-meta no-underline hover:text-primary"
+                                    href={appearance.href}
+                                    data-speaking-venue
+                                    data-preview-row={canPreview ? "" : undefined}
+                                    data-preview-src={appearance.image?.src}
+                                    data-preview-srcset={appearance.image?.srcset}
+                                    data-preview-kind={canPreview ? appearance.media?.kind : undefined}
+                                    data-preview-host={canPreview ? appearance.media?.host : undefined}
+                                    data-preview-icon={canPreview ? appearance.pill?.icon : undefined}
+                                    data-preview-label={canPreview ? appearance.pill?.label : undefined}
+                                    data-preview-title={canPreview ? talk.title : undefined}
+                                    data-preview-date={appearanceAudio?.date}
+                                    data-preview-venue={canPreview ? appearance.venue : undefined}
+                                    aria-expanded={canPreview ? "false" : undefined}
+                                    aria-controls={canPreview ? appearanceId : undefined}
+                                  >
+                                    {appearance.venue}
+                                  </a>
+                                </>
+                              );
+                            })}
+                          </span>
+                          {summaryVisible && (
+                            <p class="speaking-summary type-body m-0" data-speaking-summary>
+                              {talk.summary}
+                            </p>
+                          )}
+                          {appearances.map((appearance, appearanceIndex) => {
+                            const appearanceId = `${panelId}-${appearanceIndex}`;
+                            const canPreview = appearancePreview(appearance);
+                            const appearanceAudio =
+                              appearance.media?.kind === "audio" ? appearance.media : null;
+                            return canPreview && appearance.cta ? (
+                              <div class="writing-touch speaking-touch" id={appearanceId} hidden>
+                                <div
+                                  class="writing-touch-cover"
+                                  data-preview-icon={appearance.pill?.icon}
+                                >
+                                  {appearance.image ? (
+                                    <img
+                                      alt=""
+                                      width="720"
+                                      height="405"
+                                      decoding="async"
+                                      sizes="(min-width: 688px) 640px, calc(100vw - 40px)"
+                                    />
+                                  ) : (
+                                    <div class="preview-space">
+                                      <div class="preview-space-meta">
+                                        <span>{appearance.venue}</span>
+                                        <span>{appearanceAudio?.date}</span>
+                                      </div>
+                                      <p class="preview-space-title">{talk.title}</p>
+                                    </div>
+                                  )}
+                                  {appearance.pill && (
+                                    <HostPill label={appearance.pill.label} icon={appearance.pill.icon} />
+                                  )}
+                                  <span class="writing-edge" aria-hidden="true" />
+                                </div>
+                                <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
+                                <a class="writing-touch-open" href={appearance.href}>
+                                  {appearance.cta}
+                                </a>
+                              </div>
+                            ) : null;
+                          })}
+                        </>
+                      ) : talk.href ? (
+                        <a
+                          class="speaking-row type-list-title min-w-0 no-underline hover:text-primary"
+                          href={talk.href}
+                          data-speaking-title
+                          data-preview-row={preview ? "" : undefined}
+                          data-preview-src={talk.image?.src}
+                          data-preview-srcset={talk.image?.srcset}
+                          data-preview-kind={preview ? talk.media?.kind : undefined}
+                          data-preview-host={preview ? talk.media?.host : undefined}
+                          data-preview-icon={preview ? talk.pill?.icon : undefined}
+                          data-preview-label={preview ? talk.pill?.label : undefined}
+                          data-preview-title={preview ? talk.title : undefined}
+                          data-preview-date={audio?.date}
+                          data-preview-venue={preview ? talk.venue : undefined}
+                          aria-expanded={preview ? "false" : undefined}
+                          aria-controls={preview ? panelId : undefined}
+                        >
+                          {talk.title}
+                        </a>
+                      ) : (
+                        <span
+                          class="speaking-row type-list-title min-w-0"
+                          data-speaking-title
+                          data-preview-row={talk.href ? undefined : ""}
+                        >
+                          {talk.title}
+                        </span>
+                      )}
+                      {!appearances && <span class="type-meta">{talk.venue}</span>}
+                      {!appearances && summaryVisible && (
+                        <p
+                          class="speaking-summary type-body m-0"
+                          data-speaking-summary
+                          data-preview-row={talk.href ? undefined : ""}
+                        >
+                          {talk.summary}
+                        </p>
+                      )}
+                      {!appearances && preview && talk.cta && (
+                        <div class="writing-touch speaking-touch" id={panelId} hidden>
+                          <div
+                            class="writing-touch-cover"
+                            data-preview-icon={talk.pill?.icon}
+                          >
+                            {talk.image ? (
+                              <img
+                                alt=""
+                                width="720"
+                                height="405"
+                                decoding="async"
+                                sizes="(min-width: 688px) 640px, calc(100vw - 40px)"
+                              />
+                            ) : (
+                              <div class="preview-space">
+                                <div class="preview-space-meta">
+                                  <span>{talk.venue}</span>
+                                  <span>{audio?.date}</span>
+                                </div>
+                                <p class="preview-space-title">{talk.title}</p>
+                              </div>
+                            )}
+                            {talk.pill && <HostPill label={talk.pill.label} icon={talk.pill.icon} />}
+                            <span class="writing-edge" aria-hidden="true" />
+                          </div>
+                          <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
+                          <a class="writing-touch-open" href={talk.href}>
+                            {talk.cta}
+                          </a>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+    <ul
+      class:list={[
+        "speaking-list m-0 flex list-none flex-col p-0",
+        showSummary ? "speaking-list-detailed gap-5" : "gap-3 max-sm:gap-5",
+      ]}
+      data-speaking-list
+    >
+      {talks.map((talk, index) => {
+        const appearances = talk.appearances?.length ? talk.appearances : null;
+        const preview = talkHasPreview(talk);
+        const panelId = `${idPrefix}-${index}`;
+        const audio = talk.media?.kind === "audio" ? talk.media : null;
+        const summaryVisible = distinctSummary(talk);
+        return (
+          <li
+            class="list-meta-row"
+            data-speaking-row
+          >
+            {appearances ? (
+              <>
+                <span class="speaking-row type-list-title min-w-0" data-speaking-title>
+                  {talk.title}
+                </span>
+                <span class="speaking-venues type-meta">
+                  {appearances.map((appearance, appearanceIndex) => {
+                    const appearanceId = `${panelId}-${appearanceIndex}`;
+                    const canPreview = appearancePreview(appearance);
+                    const appearanceAudio =
+                      appearance.media?.kind === "audio" ? appearance.media : null;
+                    return (
+                      <a
+                        class="speaking-venue type-meta no-underline hover:text-primary"
+                        href={appearance.href}
+                        data-speaking-venue
+                        data-preview-row={canPreview ? "" : undefined}
+                        data-preview-src={appearance.image?.src}
+                        data-preview-srcset={appearance.image?.srcset}
+                        data-preview-kind={canPreview ? appearance.media?.kind : undefined}
+                        data-preview-host={canPreview ? appearance.media?.host : undefined}
+                        data-preview-icon={canPreview ? appearance.pill?.icon : undefined}
+                        data-preview-label={canPreview ? appearance.pill?.label : undefined}
+                        data-preview-title={canPreview ? talk.title : undefined}
+                        data-preview-date={appearanceAudio?.date}
+                        data-preview-venue={canPreview ? appearance.venue : undefined}
+                        aria-expanded={canPreview ? "false" : undefined}
+                        aria-controls={canPreview ? appearanceId : undefined}
+                      >
+                        {appearance.venue}
+                      </a>
+                    );
+                  })}
+                </span>
+                {summaryVisible && (
+                  <p class="speaking-summary type-body m-0" data-speaking-summary>
+                    {talk.summary}
+                  </p>
+                )}
                 {appearances.map((appearance, appearanceIndex) => {
                   const appearanceId = `${panelId}-${appearanceIndex}`;
                   const canPreview = appearancePreview(appearance);
                   const appearanceAudio =
                     appearance.media?.kind === "audio" ? appearance.media : null;
-                  return (
-                    <a
-                      class="speaking-venue type-meta no-underline hover:text-primary"
-                      href={appearance.href}
-                      data-speaking-venue
-                      data-preview-row={canPreview ? "" : undefined}
-                      data-preview-src={appearance.image?.src}
-                      data-preview-srcset={appearance.image?.srcset}
-                      data-preview-kind={canPreview ? appearance.media?.kind : undefined}
-                      data-preview-host={canPreview ? appearance.media?.host : undefined}
-                      data-preview-icon={canPreview ? appearance.pill?.icon : undefined}
-                      data-preview-label={canPreview ? appearance.pill?.label : undefined}
-                      data-preview-title={canPreview ? talk.title : undefined}
-                      data-preview-date={appearanceAudio?.date}
-                      data-preview-venue={canPreview ? appearance.venue : undefined}
-                      aria-expanded={canPreview ? "false" : undefined}
-                      aria-controls={canPreview ? appearanceId : undefined}
-                    >
-                      {appearance.venue}
-                    </a>
-                  );
-                })}
-              </span>
-              {summaryVisible && (
-                <p class="speaking-summary type-body m-0" data-speaking-summary>
-                  {talk.summary}
-                </p>
-              )}
-              {appearances.map((appearance, appearanceIndex) => {
-                const appearanceId = `${panelId}-${appearanceIndex}`;
-                const canPreview = appearancePreview(appearance);
-                const appearanceAudio =
-                  appearance.media?.kind === "audio" ? appearance.media : null;
-                return canPreview && appearance.cta ? (
-                  <div class="writing-touch speaking-touch" id={appearanceId} hidden>
-                    <div
-                      class="writing-touch-cover"
-                      data-preview-icon={appearance.pill?.icon}
-                    >
-                      {appearance.image ? (
-                        <img
-                          alt=""
-                          width="720"
-                          height="405"
-                          decoding="async"
-                          sizes="(min-width: 688px) 640px, calc(100vw - 40px)"
-                        />
-                      ) : (
-                        <div class="preview-space">
-                          <div class="preview-space-meta">
-                            <span>{appearance.venue}</span>
-                            <span>{appearanceAudio?.date}</span>
+                  return canPreview && appearance.cta ? (
+                    <div class="writing-touch speaking-touch" id={appearanceId} hidden>
+                      <div
+                        class="writing-touch-cover"
+                        data-preview-icon={appearance.pill?.icon}
+                      >
+                        {appearance.image ? (
+                          <img
+                            alt=""
+                            width="720"
+                            height="405"
+                            decoding="async"
+                            sizes="(min-width: 688px) 640px, calc(100vw - 40px)"
+                          />
+                        ) : (
+                          <div class="preview-space">
+                            <div class="preview-space-meta">
+                              <span>{appearance.venue}</span>
+                              <span>{appearanceAudio?.date}</span>
+                            </div>
+                            <p class="preview-space-title">{talk.title}</p>
                           </div>
-                          <p class="preview-space-title">{talk.title}</p>
-                        </div>
-                      )}
-                      {appearance.pill && (
-                        <HostPill label={appearance.pill.label} icon={appearance.pill.icon} />
-                      )}
-                      <span class="writing-edge" aria-hidden="true" />
+                        )}
+                        {appearance.pill && (
+                          <HostPill label={appearance.pill.label} icon={appearance.pill.icon} />
+                        )}
+                        <span class="writing-edge" aria-hidden="true" />
+                      </div>
+                      <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
+                      <a class="writing-touch-open" href={appearance.href}>
+                        {appearance.cta}
+                      </a>
                     </div>
-                    <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
-                    <a class="writing-touch-open" href={appearance.href}>
-                      {appearance.cta}
-                    </a>
-                  </div>
-                ) : null;
-              })}
-            </>
-          ) : talk.href ? (
-            <a
-              class="speaking-row type-list-title min-w-0 no-underline hover:text-primary"
-              href={talk.href}
-              data-speaking-title
-              data-preview-row={preview ? "" : undefined}
-              data-preview-src={talk.image?.src}
-              data-preview-srcset={talk.image?.srcset}
-              data-preview-kind={preview ? talk.media?.kind : undefined}
-              data-preview-host={preview ? talk.media?.host : undefined}
-              data-preview-icon={preview ? talk.pill?.icon : undefined}
-              data-preview-label={preview ? talk.pill?.label : undefined}
-              data-preview-title={preview ? talk.title : undefined}
-              data-preview-date={audio?.date}
-              data-preview-venue={preview ? talk.venue : undefined}
-              aria-expanded={preview ? "false" : undefined}
-              aria-controls={preview ? panelId : undefined}
-            >
-              {talk.title}
-            </a>
-          ) : (
-            <span
-              class="speaking-row type-list-title min-w-0"
-              data-speaking-title
-              data-preview-row={talk.href ? undefined : ""}
-            >
-              {talk.title}
-            </span>
-          )}
-          {!appearances && <span class="type-meta">{talk.venue}</span>}
-          {!appearances && summaryVisible && (
-            <p
-              class="speaking-summary type-body m-0"
-              data-speaking-summary
-              data-preview-row={talk.href ? undefined : ""}
-            >
-              {talk.summary}
-            </p>
-          )}
-          {!appearances && preview && talk.cta && (
-            <div class="writing-touch speaking-touch" id={panelId} hidden>
-              <div
-                class="writing-touch-cover"
-                data-preview-icon={talk.pill?.icon}
+                  ) : null;
+                })}
+              </>
+            ) : talk.href ? (
+              <a
+                class="speaking-row type-list-title min-w-0 no-underline hover:text-primary"
+                href={talk.href}
+                data-speaking-title
+                data-preview-row={preview ? "" : undefined}
+                data-preview-src={talk.image?.src}
+                data-preview-srcset={talk.image?.srcset}
+                data-preview-kind={preview ? talk.media?.kind : undefined}
+                data-preview-host={preview ? talk.media?.host : undefined}
+                data-preview-icon={preview ? talk.pill?.icon : undefined}
+                data-preview-label={preview ? talk.pill?.label : undefined}
+                data-preview-title={preview ? talk.title : undefined}
+                data-preview-date={audio?.date}
+                data-preview-venue={preview ? talk.venue : undefined}
+                aria-expanded={preview ? "false" : undefined}
+                aria-controls={preview ? panelId : undefined}
               >
-                {talk.image ? (
-                  <img
-                    alt=""
-                    width="720"
-                    height="405"
-                    decoding="async"
-                    sizes="(min-width: 688px) 640px, calc(100vw - 40px)"
-                  />
-                ) : (
-                  <div class="preview-space">
-                    <div class="preview-space-meta">
-                      <span>{talk.venue}</span>
-                      <span>{audio?.date}</span>
-                    </div>
-                    <p class="preview-space-title">{talk.title}</p>
-                  </div>
-                )}
-                {talk.pill && <HostPill label={talk.pill.label} icon={talk.pill.icon} />}
-                <span class="writing-edge" aria-hidden="true" />
-              </div>
-              <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
-              <a class="writing-touch-open" href={talk.href}>
-                {talk.cta}
+                {talk.title}
               </a>
-            </div>
-          )}
-        </li>
-      );
-    })
-  }
-</ul>
+            ) : (
+              <span
+                class="speaking-row type-list-title min-w-0"
+                data-speaking-title
+                data-preview-row={talk.href ? undefined : ""}
+              >
+                {talk.title}
+              </span>
+            )}
+            {!appearances && <span class="type-meta">{talk.venue}</span>}
+            {!appearances && summaryVisible && (
+              <p
+                class="speaking-summary type-body m-0"
+                data-speaking-summary
+                data-preview-row={talk.href ? undefined : ""}
+              >
+                {talk.summary}
+              </p>
+            )}
+            {!appearances && preview && talk.cta && (
+              <div class="writing-touch speaking-touch" id={panelId} hidden>
+                <div
+                  class="writing-touch-cover"
+                  data-preview-icon={talk.pill?.icon}
+                >
+                  {talk.image ? (
+                    <img
+                      alt=""
+                      width="720"
+                      height="405"
+                      decoding="async"
+                      sizes="(min-width: 688px) 640px, calc(100vw - 40px)"
+                    />
+                  ) : (
+                    <div class="preview-space">
+                      <div class="preview-space-meta">
+                        <span>{talk.venue}</span>
+                        <span>{audio?.date}</span>
+                      </div>
+                      <p class="preview-space-title">{talk.title}</p>
+                    </div>
+                  )}
+                  {talk.pill && <HostPill label={talk.pill.label} icon={talk.pill.icon} />}
+                  <span class="writing-edge" aria-hidden="true" />
+                </div>
+                <p class="writing-touch-summary" aria-hidden={summaryVisible ? "true" : undefined}>{talk.summary}</p>
+                <a class="writing-touch-open" href={talk.href}>
+                  {talk.cta}
+                </a>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  )
+}
 
 <style>
   .speaking-list {
@@ -272,5 +503,103 @@ function distinctSummary(talk: TalkPreview) {
 
   .speaking-summary {
     margin-top: 4px;
+  }
+
+  .speaking-years {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .speaking-years-talks {
+    gap: 40px;
+  }
+
+  .speaking-years-videos {
+    gap: 24px;
+  }
+
+  .speaking-year-group {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+
+  .speaking-year-rail {
+    line-height: var(--leading-body);
+  }
+
+  .speaking-year {
+    display: block;
+    color: var(--color-tertiary);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-regular);
+    letter-spacing: var(--tracking-label);
+    line-height: var(--leading-body);
+  }
+
+  .speaking-year-body {
+    min-width: 0;
+  }
+
+  .speaking-undated {
+    margin-bottom: 8px;
+  }
+
+  .speaking-list-year {
+    gap: 24px;
+  }
+
+  .speaking-years-videos .speaking-list-year {
+    gap: 16px;
+  }
+
+  .speaking-year-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .speaking-list-year .speaking-venues {
+    justify-content: flex-start;
+    gap: 0 8px;
+  }
+
+  .speaking-list-year .speaking-summary {
+    margin-top: 8px;
+  }
+
+  .speaking-venue-sep {
+    color: var(--color-tertiary);
+  }
+
+  @media (width < 40rem) {
+    .speaking-years-talks {
+      gap: 32px;
+    }
+
+    .speaking-year-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .speaking-year-rail-empty {
+      display: none;
+    }
+
+    .speaking-year-rail,
+    .speaking-year {
+      line-height: var(--leading-label);
+    }
+
+    .speaking-year {
+      font-size: var(--text-sm);
+      letter-spacing: var(--tracking-label);
+    }
   }
 </style>

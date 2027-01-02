@@ -431,7 +431,7 @@ await touchFlow(390, "mobile");
   await page.screenshot({ path: resolve(outDir, "speaking-twitter-mobile.png"), fullPage: true });
   const none = page.locator("[data-speaking-row]").filter({ hasText: "Live Link Previews" });
   await none.scrollIntoViewIfNeeded();
-  await none.tap();
+  await none.locator("[data-speaking-title]").tap({ force: true });
   await page.waitForTimeout(200);
   if (await none.locator(".speaking-touch:not([hidden])").count()) {
     fail("no-recording tap expanded a panel");
