@@ -238,6 +238,20 @@
   line-height: var(--leading-body);
 }
 
+@utility list-meta-row {
+  display: flex;
+  min-height: var(--leading-body);
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+
+  @media (width < 40rem) {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
 @utility type-label {
   color: var(--color-tertiary);
   font-family: var(--font-mono);

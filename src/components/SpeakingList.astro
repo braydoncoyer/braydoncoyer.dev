@@ -11,7 +11,7 @@ interface Props {
 const { talks, idPrefix = "speaking-preview" } = Astro.props;
 ---
 
-<ul class="speaking-list m-0 flex list-none flex-col gap-3 p-0" data-speaking-list>
+<ul class="speaking-list m-0 flex list-none flex-col gap-3 p-0 max-sm:gap-5" data-speaking-list>
   {
     talks.map((talk, index) => {
       const preview = talkHasPreview(talk);
@@ -19,7 +19,7 @@ const { talks, idPrefix = "speaking-preview" } = Astro.props;
       const audio = talk.media?.kind === "audio" ? talk.media : null;
       return (
         <li
-          class="flex min-h-6 items-start justify-between gap-4 max-sm:flex-col max-sm:gap-0"
+          class="list-meta-row"
           data-speaking-row
         >
           {talk.href ? (
