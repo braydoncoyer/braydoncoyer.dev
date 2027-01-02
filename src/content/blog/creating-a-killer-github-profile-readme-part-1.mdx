@@ -103,6 +103,8 @@ To create your own visits badge, copy the 'Visits Badge' markdown content below 
 [![CodePen Badge](https://img.shields.io/badge/CodePen-Profile-informational?style=flat&logo=codepen&logoColor=white&color=black)](https://codepen.io/braydoncoyer)
 ```
 
+![Visits badge showing 4895 profile visits](../../assets/article-images/creating-a-killer-github-profile-readme-part-1/visits-badge.png)
+
 ### The Introduction Section
 
 Believe it or not, the banner image and social badges don't take up that space. Now that visitors have an optional route to see my other social networks, they need to know a little about me.
@@ -134,33 +136,43 @@ For now, I put the following under the blog post section:
 
 Along with my most recent blog posts, I wanted to shift the spotlight to a few of my other repositories and display some statistics. To accomplish this, I used Anurag Hazra‘s _[GitHub ReadMe Stats](https://github.com/anuraghazra/github-readme-stats) -_ The content you retrieve from his API can be wrapped in an `<img>` tag and styled in various ways. The documentation is easy to follow; I encourage you to check it out!
 
-```
+```html
 <!-- Pinned Repositories -- >
 
 <a href="https://github.com/braydoncoyer/tailwindcss-v2-dark-mode-template">
-  <img align="center" style="margin:1rem 0.5rem" src="https://github-readme-stats..." />
+  <img align="center" style="margin:1rem 0.5rem" src="https://github-readme-stats.vercel.app/api/pin/?username=braydoncoyer&repo=tailwindcss-v2-dark-mode-template&title_color=ffffff&text_color=c9cacc&icon_color=4AB197&bg_color=1A2B34" />
 </a>
 
 <br>
 
 <a href="https://github.com/braydoncoyer/ng-limeade">
-  <img align="center" style="margin:0.5rem" src="https://github-readme-stats..." />
+  <img align="center" style="margin:0.5rem" src="https://github-readme-stats.vercel.app/api/pin/?username=braydoncoyer&repo=ng-limeade&title_color=ffffff&text_color=c9cacc&icon_color=4AB197&bg_color=1A2B34" />
 </a>
 
 <a href="https://github.com/braydoncoyer/officeapi">
-  <img align="center" style="margin:0.5rem" src="https://github-readme-stats..." />
+  <img align="center" style="margin:0.5rem" src="https://github-readme-stats.vercel.app/api/pin/?username=braydoncoyer&repo=officeapi&title_color=ffffff&text_color=c9cacc&icon_color=4AB197&bg_color=1A2B34" />
 </a>
 
 <!-- GitHub Stats -- >
 
 <a href="https://github.com/braydoncoyer">
-  <img align="center" style="margin:0.5rem" src="https://github-readme-stats..." />
+  <img align="center" style="margin:0.5rem" src="https://github-readme-stats.vercel.app/api/top-langs/?username=braydoncoyer&hide=html,css&title_color=ffffff&text_color=c9cacc&icon_color=4AB197&bg_color=1A2B34" />
 </a>
 
 <a href="https://github.com/braydoncoyer">
-  <img align="center" style="margin:0.5rem" src="https://github-readme-stats..." alt="Braydon's GitHub Stats" />
+  <img align="center" style="margin:0.5rem" src="https://github-readme-stats.vercel.app/api?username=braydoncoyer&show_icons=true&line_height=27&count_private=true&title_color=ffffff&text_color=c9cacc&icon_color=4AB097&bg_color=1A2B34" alt="Braydon's GitHub Stats" />
 </a>
 ```
+
+![Pinned repository card for tailwindcss-v2-dark-mode-template](../../assets/article-images/creating-a-killer-github-profile-readme-part-1/pin-tailwindcss-v2-dark-mode-template.png)
+
+![Pinned repository card for ng-limeade](../../assets/article-images/creating-a-killer-github-profile-readme-part-1/pin-ng-limeade.png)
+
+![Pinned repository card for officeapi](../../assets/article-images/creating-a-killer-github-profile-readme-part-1/pin-officeapi.png)
+
+![Most used languages card](../../assets/article-images/creating-a-killer-github-profile-readme-part-1/top-langs.png)
+
+![GitHub stats card for Braydon Coyer](../../assets/article-images/creating-a-killer-github-profile-readme-part-1/github-stats.png)
 
 ### Skills
 
