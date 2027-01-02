@@ -6,9 +6,12 @@ import {
   monthWindow,
   monthsToRefresh,
   parseVisitsRecord,
-  parseVisitsResponse,
+  readVisitsResponse,
   visitsQuery,
+  type GraphQLErrorInfo,
 } from "./visits";
+
+export const GRAPHQL_TIMEOUT_MS = 20_000;
 
 export type VisitsEnv = {
   NOW: KVNamespace;
@@ -56,12 +59,25 @@ export async function refreshVisits(
         month,
         fetchImpl,
       });
+      if (visits === 0) {
+        console.log(
+          JSON.stringify({
+            event: "visits_cron_zero",
+            month,
+            visits: 0,
+          }),
+        );
+      }
       next = mergeMonthVisits(next, month, visits, when);
     }
   } catch (error) {
+    if (error instanceof VisitsCronError) {
+      console.log(JSON.stringify(error.log));
+      return;
+    }
     console.log(
       JSON.stringify({
-        event: "visits_cron_error",
+        event: "visits_cron_transport_error",
         reason: error instanceof Error ? error.message : "unknown error",
       }),
     );
@@ -87,24 +103,119 @@ async function queryMonthVisits(input: {
   fetchImpl: typeof fetch;
 }): Promise<number> {
   const window = monthWindow(input.month);
-  const response = await input.fetchImpl(input.endpoint, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${input.token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      query: visitsQuery(),
-      variables: {
-        accountTag: input.accountId,
-        siteTag: SITE_TAG,
-        start: window.start,
-        end: window.end,
+  let response: Response;
+  try {
+    response = await input.fetchImpl(input.endpoint, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${input.token}`,
+        "Content-Type": "application/json",
       },
-    }),
-  });
-  if (!response.ok) {
-    throw new Error(`GraphQL HTTP ${response.status}`);
+      body: JSON.stringify({
+        query: visitsQuery(),
+        variables: {
+          accountTag: input.accountId,
+          siteTag: SITE_TAG,
+          start: window.start,
+          end: window.end,
+        },
+      }),
+      signal: AbortSignal.timeout(GRAPHQL_TIMEOUT_MS),
+    });
+  } catch (error) {
+    throw new VisitsCronError({
+      event: "visits_cron_transport_error",
+      month: input.month,
+      reason: error instanceof Error ? error.message : "GraphQL request failed",
+    });
   }
-  return parseVisitsResponse(await response.json());
+  if (response.status === 401 || response.status === 403) {
+    throw new VisitsCronError({
+      event: "visits_cron_auth_error",
+      month: input.month,
+      accountsEmpty: true,
+      errors: [
+        {
+          message: `GraphQL HTTP ${response.status}`,
+          path: null,
+          code: String(response.status),
+        },
+      ],
+    });
+  }
+  if (!response.ok) {
+    throw new VisitsCronError({
+      event: "visits_cron_transport_error",
+      month: input.month,
+      reason: `GraphQL HTTP ${response.status}`,
+    });
+  }
+
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch (error) {
+    throw new VisitsCronError({
+      event: "visits_cron_transport_error",
+      month: input.month,
+      reason: error instanceof Error ? error.message : "GraphQL body was not JSON",
+    });
+  }
+
+  let result;
+  try {
+    result = readVisitsResponse(payload);
+  } catch (error) {
+    throw new VisitsCronError({
+      event: "visits_cron_transport_error",
+      month: input.month,
+      reason: error instanceof Error ? error.message : "GraphQL response unreadable",
+    });
+  }
+  if (result.kind === "auth") {
+    throw new VisitsCronError({
+      event: "visits_cron_auth_error",
+      month: input.month,
+      accountsEmpty: result.accountsEmpty,
+      errors: result.errors,
+    });
+  }
+  if (result.kind === "graphql") {
+    throw new VisitsCronError({
+      event: "visits_cron_graphql_error",
+      month: input.month,
+      accountsEmpty: result.accountsEmpty,
+      errors: result.errors,
+    });
+  }
+  if (result.kind === "account") {
+    throw new VisitsCronError({
+      event: "visits_cron_account_empty",
+      month: input.month,
+      accountsEmpty: true,
+      errors: result.errors,
+    });
+  }
+  if (result.kind !== "ok") {
+    throw new VisitsCronError({
+      event: "visits_cron_transport_error",
+      month: input.month,
+      reason: "GraphQL response unreadable",
+    });
+  }
+  return result.visits;
+}
+
+class VisitsCronError extends Error {
+  log: Record<string, unknown>;
+  constructor(log: {
+    event: string;
+    month: string;
+    accountsEmpty?: boolean;
+    errors?: GraphQLErrorInfo[];
+    reason?: string;
+  }) {
+    super(log.reason ?? log.event);
+    this.log = log;
+  }
 }

@@ -12,6 +12,7 @@ import {
   parseVisitsRecord,
   parseVisitsResponse,
   previousMonth,
+  readVisitsResponse,
   visitsLine,
   yearVisits,
 } from "../src/lib/visits.ts";
@@ -70,23 +71,32 @@ function runUnitChecks() {
 
   const parsed = parseVisitsResponse(graphqlOk(24983));
   assert(parsed === 24983, "parseVisitsResponse reads sum.visits");
-  let threw = false;
-  try {
-    parseVisitsResponse({ errors: [{ message: "not authorized" }], data: null });
-  } catch {
-    threw = true;
-  }
-  assert(threw, "parseVisitsResponse rejects GraphQL errors");
-  let emptyThrew = false;
-  try {
-    parseVisitsResponse({
-      data: { viewer: { accounts: [{ rumPageloadEventsAdaptiveGroups: [] }] } },
-      errors: null,
-    });
-  } catch {
-    emptyThrew = true;
-  }
-  assert(emptyThrew, "parseVisitsResponse rejects an empty GraphQL group list");
+  const auth = readVisitsResponse({
+    data: null,
+    errors: [
+      {
+        message: "not authorized for this account",
+        path: ["viewer", "accounts"],
+        extensions: { code: "authz" },
+      },
+    ],
+  });
+  assert(auth.kind === "auth", "null data with auth errors is an auth failure");
+  assert(auth.accountsEmpty === true, "auth failure reports empty accounts");
+  assert(auth.errors[0]?.code === "authz", "auth failure keeps extensions.code");
+  const emptyAccounts = readVisitsResponse({
+    data: { viewer: { accounts: [] } },
+    errors: null,
+  });
+  assert(emptyAccounts.kind === "account", "empty accounts is not a zero");
+  const emptyGroups = readVisitsResponse({
+    data: { viewer: { accounts: [{ rumPageloadEventsAdaptiveGroups: [] }] } },
+    errors: null,
+  });
+  assert(
+    emptyGroups.kind === "ok" && emptyGroups.visits === 0,
+    "empty groups are a real zero",
+  );
 
   let record = mergeMonthVisits(null, "2026-11", 10000, new Date("2026-11-15T12:00:00Z"));
   record = mergeMonthVisits(record, "2026-12", 20000, new Date("2026-12-15T12:00:00Z"));
@@ -102,6 +112,13 @@ function runUnitChecks() {
     "visitsLine formats thousands separators",
   );
   assert(visitsLine(null, jan1) === null, "visitsLine hides when there is no record");
+  assert(
+    visitsLine(
+      { months: { "2027-01": 0 }, updatedAt: jan1.toISOString() },
+      jan1,
+    ) === null,
+    "visitsLine hides when the month has 0 visits",
+  );
   assert(parseVisitsRecord({ months: { "2027-01": 1 }, updatedAt: jan1.toISOString() }), "parse accepts a valid record");
   assert(parseVisitsRecord({ months: { jan: 1 }, updatedAt: jan1.toISOString() }) === null, "parse rejects bad month keys");
 }
@@ -116,14 +133,62 @@ function startMock(state) {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    state.requests.push(body);
+    state.requests.push({
+      body,
+      authorization: req.headers.authorization ?? "",
+      authKey: req.headers["x-auth-key"] ?? "",
+      authEmail: req.headers["x-auth-email"] ?? "",
+    });
     if (state.mode === "error") {
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ data: null, errors: [{ message: "quota exceeded" }] }));
+      res.end(
+        JSON.stringify({
+          data: null,
+          errors: [
+            {
+              message: "not authorized for this account",
+              path: ["viewer", "accounts"],
+              extensions: { code: "authz" },
+            },
+          ],
+        }),
+      );
+      return;
+    }
+    if (state.mode === "empty-accounts") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ data: { viewer: { accounts: [] } }, errors: null }));
+      return;
+    }
+    if (state.mode === "empty-groups") {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          data: {
+            viewer: { accounts: [{ rumPageloadEventsAdaptiveGroups: [] }] },
+          },
+          errors: null,
+        }),
+      );
       return;
     }
     const start = body.variables?.start ?? "";
-    const visits = state.visitsByStart[start] ?? 0;
+    const visits =
+      state.mode === "december-empty" && start.startsWith("2026-12")
+        ? null
+        : (state.visitsByStart[start] ?? 0);
+    if (visits === null) {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          data: {
+            viewer: { accounts: [{ rumPageloadEventsAdaptiveGroups: [] }] },
+          },
+          errors: null,
+        }),
+      );
+      return;
+    }
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify(graphqlOk(visits)));
   });
@@ -381,6 +446,21 @@ async function main() {
     mockState.requests = [];
     const ok = await scheduled(Date.parse("2027-01-01T12:00:00Z"));
     assert(ok.status === 200 && ok.text.trim() === "ok", `happy path scheduled ${ok.path} ${ok.status} ${ok.text}`);
+    assert(
+      mockState.requests.every(
+        (request) =>
+          request.authorization === "Bearer local-test-token" &&
+          request.authKey === "" &&
+          request.authEmail === "",
+      ),
+      `auth header ${JSON.stringify(mockState.requests.map((request) => request.authorization))}`,
+    );
+    assert(
+      mockState.requests.every(
+        (request) => request.body.variables?.accountTag === "8010309a5b1cad8859cfa238842c1a4c",
+      ),
+      "account filter uses CF_ACCOUNT_ID",
+    );
     const shown = await footerHtml();
     assert(
       shown.island.includes("24,983 visitors this month / 24,983 this year"),
@@ -405,10 +485,58 @@ async function main() {
     await waitFor(`http://127.0.0.1:${PORT}/`);
     const failed = await scheduled(Date.parse("2027-01-04T18:00:00Z"));
     assert(failed.status === 200 && failed.text.trim() === "ok", "GraphQL error still exits cleanly");
+    const errorLog = wrangler.log();
+    assert(errorLog.includes("visits_cron_auth_error"), `auth log ${errorLog.slice(-800)}`);
+    assert(errorLog.includes("not authorized for this account"), "auth log includes the GraphQL message");
+    assert(errorLog.includes("authz"), "auth log includes extensions.code");
+    assert(errorLog.includes("accountsEmpty"), "auth log says whether accounts was empty");
+    assert(!errorLog.includes("local-test-token"), "auth log does not include the token");
     await wrangler.stop();
     const kept = parseVisitsRecord(parseKv((await kvGet(persist, "visits"))));
     assert(kept?.months["2027-01"] === 24983, "GraphQL error keeps existing KV");
     assert(kept?.months["2026-12"] === 75889, "GraphQL error keeps prior months");
+
+    mockState.mode = "empty-accounts";
+    wrangler = startWrangler(persist);
+    await waitFor(`http://127.0.0.1:${PORT}/`);
+    const emptyAccountRun = await scheduled(Date.parse("2027-01-04T18:00:00Z"));
+    assert(emptyAccountRun.status === 200 && emptyAccountRun.text.trim() === "ok", "empty accounts exits cleanly");
+    const accountLog = wrangler.log();
+    assert(accountLog.includes("visits_cron_account_empty"), `account log ${accountLog.slice(-800)}`);
+    assert(accountLog.includes('"accountsEmpty":true'), "account log records empty accounts");
+    await wrangler.stop();
+    const afterEmptyAccounts = parseVisitsRecord(parseKv((await kvGet(persist, "visits"))));
+    assert(afterEmptyAccounts?.months["2027-01"] === 24983, "empty accounts keeps existing KV");
+
+    mockState.mode = "empty-groups";
+    wrangler = startWrangler(persist);
+    await waitFor(`http://127.0.0.1:${PORT}/`);
+    const emptyGroupsRun = await scheduled(Date.parse("2027-01-04T18:00:00Z"));
+    assert(emptyGroupsRun.status === 200 && emptyGroupsRun.text.trim() === "ok", "empty groups exits cleanly");
+    const zeroLog = wrangler.log();
+    assert(zeroLog.includes("visits_cron_zero"), `zero log ${zeroLog.slice(-800)}`);
+    const hiddenZero = await footerHtml();
+    assert(!hiddenZero.island.includes("visitors this month"), "footer hides a stored zero");
+    assert(hiddenZero.island.includes("calories burned today"), "health lines remain when visits are zero");
+    await wrangler.stop();
+    const zeroed = parseVisitsRecord(parseKv((await kvGet(persist, "visits"))));
+    assert(zeroed?.months["2027-01"] === 0, `empty groups writes zero ${JSON.stringify(zeroed)}`);
+
+    mockState.mode = "december-empty";
+    mockState.visitsByStart["2027-01-01T06:00:00.000Z"] = 2;
+    wrangler = startWrangler(persist);
+    await waitFor(`http://127.0.0.1:${PORT}/`);
+    const settle = await scheduled(Date.parse("2027-01-02T03:00:00Z"));
+    assert(settle.status === 200 && settle.text.trim() === "ok", "settle-window cron succeeds");
+    const settleFooter = await footerHtml();
+    assert(
+      settleFooter.island.includes("2 visitors this month / 2 this year"),
+      `settle footer ${settleFooter.island}`,
+    );
+    await wrangler.stop();
+    const settled = parseVisitsRecord(parseKv((await kvGet(persist, "visits"))));
+    assert(settled?.months["2026-12"] === 0, `December zero stored ${JSON.stringify(settled)}`);
+    assert(settled?.months["2027-01"] === 2, `January visits stored ${JSON.stringify(settled)}`);
 
     mockState.mode = "ok";
     wrangler = startWrangler(persist);
@@ -417,9 +545,9 @@ async function main() {
     assert(rollover.status === 200 && rollover.text.trim() === "ok", "month rollover cron succeeds");
     await wrangler.stop();
     const rolled = parseVisitsRecord(parseKv((await kvGet(persist, "visits"))));
-    assert(rolled?.months["2027-01"] === 24983, "rollover keeps January");
+    assert(rolled?.months["2027-01"] === 2, "rollover keeps January");
     assert(rolled?.months["2027-02"] === 1000, `February stored ${JSON.stringify(rolled)}`);
-    assert(yearVisits(rolled, "2027") === 25983, "year sum after rollover");
+    assert(yearVisits(rolled, "2027") === 1002, "year sum after rollover");
   } catch (error) {
     failures.push(error instanceof Error ? error.message : String(error));
     failures.push(wrangler.log().slice(-2000));
