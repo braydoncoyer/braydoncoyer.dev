@@ -127,32 +127,76 @@ if (!current) {
 }
 export const currentCompany = current;
 
-export const talks = [
+export type TalkMedia =
+  | { kind: "video"; host: string; image: string }
+  | { kind: "audio"; host: "x"; date: string };
+
+export type Talk = {
+  title: string;
+  venue: string;
+  href: string | null;
+  summary: string;
+  media: TalkMedia | null;
+};
+
+export const talks: readonly Talk[] = [
   {
     title: "Behind the Scenes of Tailwind CSS",
     venue: "React Miami",
     href: "https://www.youtube.com/watch?v=mPcRf-wHOFQ",
-    youtube: true,
+    summary: "Ever peeked into Tailwind's source code?",
+    media: { kind: "video", host: "youtube", image: "mPcRf-wHOFQ" },
   },
   {
     title: "How AI Changed My Workflow as a Frontend Engineer",
     venue: "TuxCare Stream",
     href: "https://www.youtube.com/watch?v=saFS_yVZ5o8",
-    youtube: false,
+    summary: "Braydon is a frontend engineer, and still cares about how the product feels.",
+    media: { kind: "video", host: "youtube", image: "saFS_yVZ5o8" },
   },
   {
     title: "The Power of a Second Brain in a Developer’s Workflow",
     venue: "C3 Dev Fest",
     href: "https://gitnation.com/contents/the-power-of-a-second-brain-in-a-developers-workflow",
-    youtube: false,
+    summary: "Instead of using AI to solve a problem and forgetting the solution moments later…",
+    media: {
+      kind: "video",
+      host: "gitnation",
+      image: "the-power-of-a-second-brain-in-a-developers-workflow",
+    },
   },
   {
     title: "Build a Devious Web Video Player in 4 Hours",
     venue: "CodeTV",
     href: "https://youtu.be/bF32laUxoK0",
-    youtube: true,
+    summary: "What could you create if you had 30 minutes to plan and 4 hours to build?",
+    media: { kind: "video", host: "youtube", image: "bF32laUxoK0" },
   },
-] as const;
+];
+
+export const talkFixtures: readonly Talk[] = [
+  {
+    title: "FullStack <development /> Chat",
+    venue: "Twitter Space",
+    href: "https://x.com/shashiwhocodes/status/1620965070183305216",
+    summary: "Twitter Space",
+    media: { kind: "audio", host: "x", date: "Feb 2023" },
+  },
+  {
+    title: "Live Link Previews with Next.js",
+    venue: "Dallas Software Developer Meetup",
+    href: null,
+    summary: "",
+    media: null,
+  },
+  {
+    title: "Homeless to Software Developer! TailwindCSS Usage and Best Practices!",
+    venue: "Commit Your Code: Ep9",
+    href: "https://youtu.be/eQsedvVk9sE",
+    summary: "Commit Your Code: Ep9",
+    media: { kind: "video", host: "youtube", image: "eQsedvVk9sE" },
+  },
+];
 
 export const footer = {
   copyright: "© Braydon Coyer, 2027",

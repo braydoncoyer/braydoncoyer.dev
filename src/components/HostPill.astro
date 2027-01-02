@@ -1,0 +1,50 @@
+---
+import type { HostIcon } from "../lib/talk-preview";
+
+interface Props {
+  label: string;
+  icon: HostIcon;
+}
+
+const { label, icon } = Astro.props;
+---
+
+<span class="preview-pill">
+  {
+    icon === "youtube" && (
+      <svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
+        <rect width="14" height="10" rx="2.5" fill="#FF0033" />
+        <path d="M5.5 2.75v4.5L9.5 5z" fill="#FFFFFF" />
+      </svg>
+    )
+  }
+  {
+    icon === "play" && (
+      <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true">
+        <path d="M1 1 L9 6 L1 11 Z" fill="#FFFFFF" />
+      </svg>
+    )
+  }
+  {
+    icon === "mic" && (
+      <svg width="10" height="13" viewBox="0 0 10 13" aria-hidden="true">
+        <rect x="3" y="0.5" width="4" height="7" rx="2" fill="#FFFFFF" />
+        <path
+          d="M1.2 6 A3.8 3.8 0 0 0 8.8 6"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="1.2"
+          stroke-linecap="round"
+        />
+        <path
+          d="M5 9.8 V12"
+          fill="none"
+          stroke="#FFFFFF"
+          stroke-width="1.2"
+          stroke-linecap="round"
+        />
+      </svg>
+    )
+  }
+  <span class="preview-pill-label">{label}</span>
+</span>

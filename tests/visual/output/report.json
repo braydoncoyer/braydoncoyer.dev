@@ -3,14 +3,14 @@
   "status": 200,
   "baseline": {
     "width": 2880,
-    "height": 3654
+    "height": 3534
   },
   "screenshot": {
     "width": 2880,
     "height": 3534
   },
-  "fullPageDiffPct": 0.1221,
-  "fullPageMismatched": 12853,
+  "fullPageDiffPct": 0,
+  "fullPageMismatched": 0,
   "sharedDiffPct": 0,
   "regions": {
     "headerThroughIntro": {

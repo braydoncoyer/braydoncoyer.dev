@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/fetch-talk-images.mjs && astro build",
     "preview": "astro preview",
     "check": "wrangler types && astro check",
     "verify": "node scripts/verify-urls.mjs",
@@ -16,6 +16,7 @@
     "verify-last-commit": "node --experimental-strip-types scripts/verify-last-commit.mjs",
     "visual-diff": "node scripts/visual-diff.mjs",
     "verify-writing-previews": "node scripts/verify-writing-previews.mjs",
+    "verify-speaking-previews": "node scripts/verify-speaking-previews.mjs",
     "museum:snapshot": "node --experimental-strip-types scripts/museum-snapshot.ts",
     "museum:parity": "node scripts/museum-parity.mjs"
   },

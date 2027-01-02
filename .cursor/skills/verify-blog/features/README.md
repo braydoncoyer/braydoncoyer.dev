@@ -14,5 +14,6 @@ This directory is the maintained source for verifying the static blog. Read this
 
 - [Home post list](./home.md) lists published posts at `/`.
 - [Home writing previews](./writing-previews.md) covers hover cards, click position, row-to-row motion, touch expand, and the JS budget.
+- [Home speaking previews](./speaking-previews.md) covers host pills, YouTube and GitNation cards, Twitter Space and no-recording fixtures, touch expand, and the shared JS budget.
 - [Post pages](./posts.md) serve every pinned `/blog/<slug>` URL with article HTML and optimized images.
 - [RSS and redirects](./rss-and-redirects.md) covers `/rss.xml`, `_redirects`, and 404s.

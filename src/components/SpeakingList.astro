@@ -1,0 +1,131 @@
+---
+import HostPill from "./HostPill.astro";
+import type { TalkPreview } from "../lib/talk-preview";
+import { talkHasPreview } from "../lib/talk-preview";
+
+interface Props {
+  talks: readonly TalkPreview[];
+  idPrefix?: string;
+}
+
+const { talks, idPrefix = "speaking-preview" } = Astro.props;
+---
+
+<ul class="speaking-list m-0 flex list-none flex-col gap-3 p-0" data-speaking-list>
+  {
+    talks.map((talk, index) => {
+      const preview = talkHasPreview(talk);
+      const panelId = `${idPrefix}-${index}`;
+      const audio = talk.media?.kind === "audio" ? talk.media : null;
+      return (
+        <li
+          class="flex min-h-6 items-start justify-between gap-4 max-sm:flex-col max-sm:gap-0"
+          data-speaking-row
+        >
+          {talk.href ? (
+            <a
+              class="speaking-row type-list-title min-w-0 no-underline hover:text-primary"
+              href={talk.href}
+              data-speaking-title
+              data-preview-row={preview ? "" : undefined}
+              data-preview-src={talk.image?.src}
+              data-preview-srcset={talk.image?.srcset}
+              data-preview-kind={preview ? talk.media?.kind : undefined}
+              data-preview-host={preview ? talk.media?.host : undefined}
+              data-preview-icon={preview ? talk.pill?.icon : undefined}
+              data-preview-label={preview ? talk.pill?.label : undefined}
+              data-preview-title={preview ? talk.title : undefined}
+              data-preview-date={audio?.date}
+              data-preview-venue={preview ? talk.venue : undefined}
+              aria-expanded={preview ? "false" : undefined}
+              aria-controls={preview ? panelId : undefined}
+            >
+              {talk.title}
+            </a>
+          ) : (
+            <span class="speaking-row type-list-title min-w-0" data-speaking-title>
+              {talk.title}
+            </span>
+          )}
+          <span class="type-meta">{talk.venue}</span>
+          {preview && talk.cta && (
+            <div class="writing-touch speaking-touch" id={panelId} hidden>
+              <div
+                class="writing-touch-cover"
+                data-preview-icon={talk.pill?.icon}
+              >
+                {talk.image ? (
+                  <img
+                    alt=""
+                    width="720"
+                    height="405"
+                    decoding="async"
+                    sizes="(min-width: 688px) 640px, calc(100vw - 40px)"
+                  />
+                ) : (
+                  <div class="preview-space">
+                    <div class="preview-space-meta">
+                      <span>{talk.venue}</span>
+                      <span>{audio?.date}</span>
+                    </div>
+                    <p class="preview-space-title">{talk.title}</p>
+                  </div>
+                )}
+                {talk.pill && <HostPill label={talk.pill.label} icon={talk.pill.icon} />}
+                <span class="writing-edge" aria-hidden="true" />
+              </div>
+              <p class="writing-touch-summary">{talk.summary}</p>
+              <a class="writing-touch-open" href={talk.href}>
+                {talk.cta}
+              </a>
+            </div>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .speaking-list {
+    width: 100%;
+  }
+
+  .speaking-list li {
+    flex-wrap: wrap;
+  }
+
+  .speaking-row {
+    display: block;
+    position: relative;
+    z-index: 0;
+  }
+
+  .speaking-list li.is-preview .speaking-row::before,
+  .speaking-row:focus-visible::before {
+    content: "";
+    position: absolute;
+    inset: -4px -8px;
+    z-index: -1;
+    border-radius: 8px;
+    background: #2020200a;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .speaking-row:hover::before,
+    li:hover .speaking-row::before {
+      content: "";
+      position: absolute;
+      inset: -4px -8px;
+      z-index: -1;
+      border-radius: 8px;
+      background: #2020200a;
+    }
+  }
+
+  .speaking-touch {
+    flex: 1 0 100%;
+    align-self: stretch;
+    width: 100%;
+  }
+</style>
