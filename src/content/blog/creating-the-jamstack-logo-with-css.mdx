@@ -14,7 +14,7 @@ Here’s a pen showing the final result!
 
 At first glance, this logo may look complex but it can actually be recreated with a few divs (it could probably be done with a single div, but that’s another article for another day). When considering how to tackle a piece like this, it's best to break it up into shapes. What shapes do you see in this logo? I see a circle and several squares.
 
-![JAMstackLogoDeconstruction-01.jpeg](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/A35F0928-2784-4DF1-B4C0-088346A4DE98_2)
+![JAMstack logo split into a pink circle and three white squares labeled CIRCLE and SQUARE](../../assets/article-images/creating-the-jamstack-logo-with-css/1.png)
 
 Now that the seemingly complex logo has been broken down into shapes, we can start to build each part individually.
 
@@ -61,7 +61,7 @@ We achieve the circle by setting the `border-radius` to `100%` (you're no doubt 
 
 The last line of CSS sets the top-right `border-radius` to `0`, creating a smooth transition from circle to a pointed corner in that quadrant of the element. Pretty cool, right?
 
-![The logo shell](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/2CE5D41C-7A3E-4702-9FF7-D365745DB492_2)
+![The logo shell](../../assets/article-images/creating-the-jamstack-logo-with-css/2.png)
 
 ### The inner squares
 
@@ -126,7 +126,7 @@ Next, let's give the squares a `width` and `height` so we can see them on the sc
 
 Because we're using SCSS, the class name nesting comes in handy and makes it easier to see which styles are associated with which elements.
 
-![The inner squares](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/0BBD6C24-87FB-4F86-97B8-C8E900D67C9A_2)
+![The inner squares](../../assets/article-images/creating-the-jamstack-logo-with-css/3.png)
 
 The squares show up, but they certainly aren't positioned correctly.
 
@@ -147,7 +147,7 @@ We can take a giant leap towards the desired look if we target the `&-bottom` ne
 
 With that single change, our piece is starting to take form.
 
-![The inner squares](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/FFC13270-5FA2-4EDB-8DBB-99490DA789AE_2)
+![The inner squares](../../assets/article-images/creating-the-jamstack-logo-with-css/4.png)
 
 The top square is sitting on the left instead of the right-side of our logo. Let’s fix that and add a bit of bottom-margin, creating a gap between the top and bottom squares.
 
@@ -165,7 +165,7 @@ The top square is sitting on the left instead of the right-side of our logo. Let
 }
 ```
 
-![The inner squares](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/1F4ADB5D-2A81-4F05-A29E-2FD68C12B0E3_2)
+![The inner squares](../../assets/article-images/creating-the-jamstack-logo-with-css/5.png)
 
 You may be wondering how we'll achieve that rounded look on the bottom squares. If you're thinking we can use the same `border-radius` trick we used earlier, you're right!
 
@@ -181,7 +181,7 @@ You may be wondering how we'll achieve that rounded look on the bottom squares. 
 }
 ```
 
-![The inner squares](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/8CB7FC40-C372-4FD8-8004-27E8D853B8D3_2)
+![The inner squares](../../assets/article-images/creating-the-jamstack-logo-with-css/6.png)
 
 We're almost there! All we need to do is make a bit of a gap between the bottom squares. That’s easy enough.
 
@@ -192,7 +192,7 @@ We're almost there! All we need to do is make a bit of a gap between the bottom 
 }
 ```
 
-![The inner squares](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/FA700C3B-69F9-45F5-806C-0B2C3F667E44_2)
+![The inner squares](../../assets/article-images/creating-the-jamstack-logo-with-css/7.png)
 
 ### Interactive Demo
 

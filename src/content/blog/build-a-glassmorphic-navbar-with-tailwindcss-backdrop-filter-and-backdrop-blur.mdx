@@ -12,7 +12,26 @@ While the design trend has only recently gained traction, it is something we’v
 
 I'm all for trying new things and one of the things I did over the weekend was utilize the new backdrop utility classes in TailwindCSS v2.1 to give my website's navbar a frosted glass feel! It turned out so well, I thought I’d show you how to make this yourself! Check it out!
 
-![Build a Glassmorphic Navbar with TailwindCSS backdrop-filter & backdrop-blur](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/ED1F9B33-ABEE-419E-B096-AA8B7D398210_2)
+<video autoplay muted loop playsinline preload="metadata" poster="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-poster.webp" aria-label="Build a Glassmorphic Navbar with TailwindCSS backdrop-filter & backdrop-blur" width="1678" height="878">
+  <source media="(min-width: 648px) and (max-resolution: 1.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-600.webm" type="video/webm" />
+  <source media="(min-width: 648px) and (max-resolution: 1.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-600.mp4" type="video/mp4" />
+  <source media="(min-width: 648px) and (max-resolution: 2.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1200.webm" type="video/webm" />
+  <source media="(min-width: 648px) and (max-resolution: 2.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1200.mp4" type="video/mp4" />
+  <source media="(min-width: 648px)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1678.webm" type="video/webm" />
+  <source media="(min-width: 648px)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1678.mp4" type="video/mp4" />
+  <source media="(max-width: 390px) and (max-resolution: 1.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-350.webm" type="video/webm" />
+  <source media="(max-width: 390px) and (max-resolution: 1.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-350.mp4" type="video/mp4" />
+  <source media="(max-resolution: 1.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-600.webm" type="video/webm" />
+  <source media="(max-resolution: 1.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-600.mp4" type="video/mp4" />
+  <source media="(max-width: 420px) and (max-resolution: 2.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-700.webm" type="video/webm" />
+  <source media="(max-width: 420px) and (max-resolution: 2.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-700.mp4" type="video/mp4" />
+  <source media="(max-resolution: 2.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1200.webm" type="video/webm" />
+  <source media="(max-resolution: 2.5dppx)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1200.mp4" type="video/mp4" />
+  <source media="(max-width: 420px)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1050.webm" type="video/webm" />
+  <source media="(max-width: 420px)" src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1050.mp4" type="video/mp4" />
+  <source src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1678.webm" type="video/webm" />
+  <source src="/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/demo-1678.mp4" type="video/mp4" />
+</video>
 
 ## TailwindCSS v2.1 and the new backdrop utility classes
 
@@ -66,7 +85,7 @@ A lot of these styles are self-explanatory, but let me hit on a few things:
 - The nav element is sticky - there’s no point in giving the navbar a glassy feel if we don’t see it when we scroll down the page!
 - A z-index is applied to the nav, just so other elements don’t break the illusion.
 
-![The basic structure of the Navbar](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/4D49D590-E1E0-4640-B777-31D4DCFD65B2_2)
+![The basic structure of the Navbar](../../assets/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/2.png)
 
 At this point, the navbar should look something like the above picture. If you scroll down the page, it should stick to the top of the screen. Nice!
 
@@ -82,7 +101,7 @@ Add the `backdrop-filter` and `backdrop-blur-lg` utility classes to the nav elem
 
 If you scroll down the page at this point, nothing seems to have changed. Although the utility classes are at work, we need to adjust the background-opacity of the navbar for them to be revealed.
 
-![Applying the backdrop-filter and backdrop-blur utility classes](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/B18BBAC5-AAD6-47EF-91A0-BB5165CD4271_2)
+![Applying the backdrop-filter and backdrop-blur utility classes](../../assets/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/3.png)
 
 The lower the background-opacity, the more content shows through the element. Feel free to play with the value a bit. I've add the `bg-opacity-30` class to my navbar.
 
@@ -90,7 +109,7 @@ The lower the background-opacity, the more content shows through the element. Fe
 <nav className="... bg-opacity-30">...</nav>
 ```
 
-![Applying the backdrop-filter and backdrop-blur utility classes](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/733D4B37-8CC1-476E-BF19-101B2F52BF44_2)
+![Applying the backdrop-filter and backdrop-blur utility classes](../../assets/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/4.png)
 
 The navbar now has a glassy feel, and adds a cool effect without taking too much away from the user’s experience on the website. We could stop there, but there’s one more thing we could do.
 
@@ -102,7 +121,7 @@ Adding a slight bottom-border allows the harsh color to contrast the blurry back
 <nav className="... border-b border-gray-200">...</nav>
 ```
 
-![Applying the backdrop-filter and backdrop-blur utility classes](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/7CB12B25-8D55-435E-9D3D-F2646E54BE63_2)
+![Applying the backdrop-filter and backdrop-blur utility classes](../../assets/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/5.png)
 
 Great job! We've now added all of the styles required to achieve the glassmorphic effect on the navbar!
 
@@ -112,7 +131,7 @@ But, if you’re testing your changes on multiple modern browsers, you may have 
 
 That’s right. If you preview your changes on Firefox, you’ll see that the blur doesn’t show up at all.
 
-![Don't leave out Firefox](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/E54FB8D7-1DFA-436C-8E02-A08A89878166_2)
+![Don't leave out Firefox](../../assets/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/6.png)
 
 Turns out, Firefox doesn’t support CSS backdrop-blur. So what’s the workaround?
 
@@ -152,7 +171,7 @@ Now head back to the navbar and include the following class:
 <nav className="... firefox:bg-opacity-90">...</nav>
 ```
 
-![Don't leave out Firefox](https://res.craft.do/user/full/2f1f2003-c717-014a-0ff0-8172b22b7eda/doc/73A1CACD-6700-44EC-AA0C-EB4E3E3BD383/8A5ED97B-43A5-4EF5-9D4A-E303E7E02DCC_2)
+![Don't leave out Firefox](../../assets/article-images/build-a-glassmorphic-navbar-with-tailwindcss-backdrop-filter-and-backdrop-blur/7.png)
 
 Although the navbar isn’t blurred, the opacity is bumped up a bit but still maintains the translucent effect.
 

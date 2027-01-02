@@ -2,6 +2,10 @@
 import { getCollection, render } from "astro:content";
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
+import {
+  POST_IMAGE_SIZES,
+  POST_IMAGE_WIDTHS,
+} from "../../markdown/post-image-sizes.mjs";
 import Ideaquote from "../../components/Ideaquote.astro";
 import Infoquote from "../../components/Infoquote.astro";
 import Thoughtquote from "../../components/Thoughtquote.astro";
@@ -40,7 +44,13 @@ const canonical =
     </header>
     {
       post.data.image && (
-        <Image src={post.data.image} alt={post.data.title} priority />
+        <Image
+          src={post.data.image}
+          alt={post.data.title}
+          priority
+          sizes={POST_IMAGE_SIZES}
+          widths={POST_IMAGE_WIDTHS}
+        />
       )
     }
     {
